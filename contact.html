@@ -11,6 +11,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<!-- MailerLite Universal -->
+<script>
+    (function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[])
+    .push(arguments);},l=d.createElement(e),l.async=1,l.src=u,
+    n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})
+    (window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
+    ml('account', '2816980');
+</script>
+<!-- End MailerLite Universal -->
+
 <style>
 :root {
   --bg: #090b10;
@@ -120,14 +130,15 @@ h1 {
   margin: 0 0 25px;
 }
 
-form {
+/* Existing booking form */
+.contact-form {
   background: var(--panel);
   border: 1px solid #252c38;
   border-radius: 10px;
   padding: 32px;
 }
 
-label {
+.contact-form label {
   display: block;
   color: var(--muted);
   font-size: 12px;
@@ -138,7 +149,8 @@ label {
 
 .field { margin-bottom: 22px; }
 
-input, textarea {
+.contact-form input,
+.contact-form textarea {
   width: 100%;
   background: var(--field);
   border: 1px solid #343c49;
@@ -149,12 +161,14 @@ input, textarea {
   font-size: 14px;
 }
 
-input:focus, textarea:focus {
+.contact-form input:focus,
+.contact-form textarea:focus {
   outline: none;
   border-color: var(--blue);
 }
 
-input::placeholder, textarea::placeholder {
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
   color: #858d9b;
 }
 
@@ -172,13 +186,13 @@ input::placeholder, textarea::placeholder {
   margin: 0 0 18px;
 }
 
-textarea {
+.contact-form textarea {
   min-height: 190px;
   resize: vertical;
   line-height: 1.6;
 }
 
-button {
+.contact-form button {
   display: block;
   width: 100%;
   background: var(--blue);
@@ -194,7 +208,7 @@ button {
   transition: background .2s;
 }
 
-button:hover { background: #126bc4; }
+.contact-form button:hover { background: #126bc4; }
 
 .form-note {
   text-align: center;
@@ -203,6 +217,34 @@ button:hover { background: #126bc4; }
   margin: 16px 0 0;
 }
 
+/* MailerLite newsletter section */
+.newsletter-section {
+  margin-top: 60px;
+  padding: 32px;
+  background: var(--panel);
+  border: 1px solid #252c38;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.newsletter-section h2 {
+  color: var(--yellow);
+  font-size: 30px;
+  margin: 0 0 12px;
+}
+
+.newsletter-section p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 24px;
+}
+
+.newsletter-section .ml-embedded {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Social links */
 .social {
   text-align: center;
   margin-top: 65px;
@@ -244,9 +286,7 @@ footer {
     gap: 10px;
   }
 
-  .logo {
-    max-width: 155px;
-  }
+  .logo { max-width: 155px; }
 
   nav {
     justify-content: center;
@@ -257,7 +297,9 @@ footer {
 
   main { padding: 45px 18px 65px; }
 
-  form { padding: 22px 18px; }
+  .contact-form { padding: 22px 18px; }
+
+  .newsletter-section { padding: 24px 18px; }
 }
 </style>
 </head>
@@ -291,7 +333,8 @@ footer {
     <p>Tell me a little about what you have in mind. I'll get back to you personally so we can discuss the details and see what makes sense.</p>
   </div>
 
-  <form action="https://formspree.io/f/mgaalpja" method="POST">
+  <!-- Existing Formspree booking inquiry form -->
+  <form class="contact-form" action="https://formspree.io/f/mgaalpja" method="POST">
 
     <input type="hidden" name="_subject" value="New Dave Graham Live Website Inquiry">
 
@@ -333,8 +376,18 @@ footer {
       I'll review your message and get back to you personally.
     </p>
 
-  
-</form>
+  </form>
+
+  <!-- Dave Graham Live newsletter signup -->
+  <section class="newsletter-section">
+
+    <h2>GET DAVE GRAHAM LIVE UPDATES</h2>
+
+    <p>Upcoming shows, new music, and special events — delivered occasionally.</p>
+
+    <div class="ml-embedded" data-form="kOe1Kh"></div>
+
+  </section>
 
   <section class="social">
     <h2>FOLLOW DAVE GRAHAM LIVE</h2>
@@ -355,7 +408,20 @@ footer {
 </footer>
 
 <!-- Metricool tracking -->
-<script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"614b01daeb55d11d075bc2dde9e0e705"})});</script>
+<script>
+function loadScript(a){
+  var b=document.getElementsByTagName("head")[0],
+      c=document.createElement("script");
+  c.type="text/javascript";
+  c.src="https://tracker.metricool.com/resources/be.js";
+  c.onreadystatechange=a;
+  c.onload=a;
+  b.appendChild(c);
+}
+loadScript(function(){
+  beTracker.t({hash:"614b01daeb55d11d075bc2dde9e0e705"});
+});
+</script>
 
 </body>
 </html>
