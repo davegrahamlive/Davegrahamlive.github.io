@@ -341,27 +341,18 @@ footer {
     </form>
 
     <div class="email-area">
-      <label class="email-label" for="shared-email">EMAIL ADDRESS *</label>
-      <input
-        type="email"
-        id="shared-email"
-        name="shared-email"
-        placeholder="Your email address"
-        autocomplete="email"
-        required
-      >
-      <!-- MailerLite's native form processes mailing-list subscriptions. -->
-      <div class="ml-embedded ml-embedded-hidden" data-form="kOe1Kh" aria-hidden="true"></div>
-    </div>
+  <label class="email-label">EMAIL ADDRESS *</label>
+  <div class="ml-embedded" data-form="kOe1Kh"></div>
+</div>
 
-    <div class="action-buttons">
-      <button type="button" class="action-button" id="send-inquiry">SEND AN EVENT INQUIRY</button>
-      <button type="button" class="action-button" id="join-mailing-list">JOIN THE MAILING LIST</button>
-    </div>
-    <p class="form-status" id="inquiry-status" aria-live="polite"></p>
-    <p class="form-status" id="mailing-status" aria-live="polite"></p>
-    <p class="form-note">Event inquiries go directly to Dave. Mailing-list subscriptions are handled separately by MailerLite. You can choose either action or submit both.</p>
-  </section>
+<div class="action-buttons">
+  <button type="button" class="action-button" id="send-inquiry">SEND AN EVENT INQUIRY</button>
+  <button type="button" class="action-button" id="join-mailing-list">JOIN THE MAILING LIST</button>
+</div>
+
+<p class="form-status" id="inquiry-status" aria-live="polite"></p>
+<p class="form-status" id="mailing-status" aria-live="polite"></p>
+<p class="form-note">Event inquiries go directly to Dave. Mailing-list subscriptions are handled separately by MailerLite. You can choose either action or submit both.</p></section>
 
   <section class="social">
     <h2>FOLLOW DAVE GRAHAM LIVE</h2>
@@ -380,46 +371,43 @@ footer {
 </footer>
 
 <script>
+
+
 (function () {
   const inquiryForm = document.getElementById('event-inquiry-form');
   const inquiryButton = document.getElementById('send-inquiry');
   const mailingButton = document.getElementById('join-mailing-list');
-  const sharedEmail = document.getElementById('shared-email');
-  const inquiryEmail = document.getElementById('inquiry-email');
   const inquiryStatus = document.getElementById('inquiry-status');
   const mailingStatus = document.getElementById('mailing-status');
-  const embed = document.querySelector('.ml-embedded');
 
-  function getMailerLiteForm() {
-    return embed ? embed.querySelector('form') : null;
-  }
-  function getMailerLiteEmail() {
-    return embed ? embed.querySelector('input[type="email"]') : null;
-  }
-  function getMailerLiteSubmit(form) {
-    return form ? form.querySelector('button[type="submit"], input[type="submit"]') : null;
+  function getEmail() {
+    return document.querySelector('.ml-embedded input[type="email"]');
   }
 
   function validateEmail() {
-    if (!sharedEmail.value.trim()) {
-      sharedEmail.setCustomValidity('Please enter your email address.');
-      sharedEmail.reportValidity();
-      sharedEmail.setCustomValidity('');
-      return false;
+    const email = getEmail();
+
+    if (!email || !email.value.trim() || !email.checkValidity()) {
+      if (email) {
+        email.setCustomValidity('Please enter a valid email address.');
+        email.reportValidity();
+        email.setCustomValidity('');
+      }
+      return null;
     }
-    if (!sharedEmail.checkValidity()) {
-      sharedEmail.reportValidity();
-      return false;
-    }
-    return true;
+
+    return email.value.trim();
   }
 
   inquiryButton.addEventListener('click', async function () {
     inquiryStatus.textContent = '';
-    if (!validateEmail()) return;
-    if (!inquiryForm.reportValidity()) return;
+    mailingStatus.textContent = '';
 
-    inquiryEmail.value = sharedEmail.value.trim();
+    const email = validateEmail();
+    if (!email || !inquiryForm.reportValidity()) return;
+
+    document.getElementById('inquiry-email').value = email;
+
     inquiryButton.disabled = true;
     inquiryButton.textContent = 'SENDING...';
 
@@ -429,61 +417,61 @@ footer {
         body: new FormData(inquiryForm),
         headers: { 'Accept': 'application/json' }
       });
+
       if (response.ok) {
-        inquiryStatus.textContent = 'Your event inquiry has been sent. Dave will get back to you personally.';
+        inquiryStatus.textContent =
+          'Your event inquiry has been sent. Dave will get back to you personally.';
         inquiryForm.reset();
       } else {
-        inquiryStatus.textContent = 'Your inquiry could not be sent. Please try again or contact Dave directly.';
+        inquiryStatus.textContent =
+          'Your inquiry could not be sent. Please try again.';
       }
     } catch (error) {
-      inquiryStatus.textContent = 'There was a connection problem. Please try again.';
+      inquiryStatus.textContent =
+        'There was a connection problem. Please try again.';
+    } finally {
+      inquiryButton.disabled = false;
+      inquiryButton.textContent = 'SEND AN EVENT INQUIRY';
     }
-    inquiryButton.disabled = false;
-    inquiryButton.textContent = 'SEND AN EVENT INQUIRY';
   });
 
   mailingButton.addEventListener('click', function () {
     mailingStatus.textContent = '';
-    if (!validateEmail()) return;
 
-    const form = getMailerLiteForm();
-    const mailerLiteEmail = getMailerLiteEmail();
-    const submit = getMailerLiteSubmit(form);
-    if (!form || !mailerLiteEmail || !submit) {
-      mailingStatus.textContent = 'The mailing-list service has not finished loading. Please wait a moment and try again.';
+    const email = validateEmail();
+    if (!email) return;
+
+    const form = document.querySelector('.ml-embedded form');
+    const mailerLiteEmail = getEmail();
+
+    if (!form || !mailerLiteEmail) {
+      mailingStatus.textContent =
+        'MailerLite is still loading. Please wait a moment and try again.';
       return;
     }
 
-    // Copy the visitor's visible email into MailerLite's native form and
-    // submit through MailerLite so its own validation and subscription flow run.
-    mailerLiteEmail.value = sharedEmail.value.trim();
-    mailerLiteEmail.dispatchEvent(new Event('input', { bubbles: true }));
-    mailerLiteEmail.dispatchEvent(new Event('change', { bubbles: true }));
+    mailerLiteEmail.value = email;
+    mailerLiteEmail.dispatchEvent(
+      new Event('input', { bubbles: true })
+    );
+    mailerLiteEmail.dispatchEvent(
+      new Event('change', { bubbles: true })
+    );
 
     if (typeof form.requestSubmit === 'function') {
-      form.requestSubmit(submit);
+      const submitButton = form.querySelector(
+        'button[type="submit"], input[type="submit"]'
+      );
+
+      if (submitButton) {
+        form.requestSubmit(submitButton);
+      } else {
+        form.requestSubmit();
+      }
     } else {
-      submit.click();
+      mailingStatus.textContent =
+        'Your browser cannot submit this form. Please try an updated browser.';
     }
-    mailingStatus.textContent = 'Your signup has been submitted to MailerLite. Please watch for its confirmation message.';
   });
 })();
-</script>
 
-<!-- Metricool tracking -->
-<script>
-function loadScript(a){
-  var b=document.getElementsByTagName("head")[0],
-      c=document.createElement("script");
-  c.type="text/javascript";
-  c.src="https://tracker.metricool.com/resources/be.js";
-  c.onreadystatechange=a;
-  c.onload=a;
-  b.appendChild(c);
-}
-loadScript(function(){
-  beTracker.t({hash:"614b01daeb55d11d075bc2dde9e0e705"});
-});
-</script>
-</body>
-</html>
