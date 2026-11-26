@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact | Dave Graham Live</title>
-<meta name="description" content="Contact Dave Graham Live about event entertainment, availability, pricing, or join the mailing list for upcoming show announcements.">
+<meta name="description" content="Get in touch with Dave Graham Live about live music for weddings, private parties, corporate events and venues throughout New Hampshire.">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,12 +12,11 @@
 
 <!-- MailerLite Universal -->
 <script>
-(function(w,d,e,u,f,l,n){
-  w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);},
-  l=d.createElement(e),l.async=1,l.src=u,
-  n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);
-})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
-ml('account', '2816980');
+    (function(w,d,e,u,f,l,n){w[f]=w[f]||function(){(w[f].q=w[f].q||[])
+    .push(arguments);},l=d.createElement(e),l.async=1,l.src=u,
+    n=d.getElementsByTagName(e)[0],n.parentNode.insertBefore(l,n);})
+    (window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
+    ml('account', '2816980');
 </script>
 <!-- End MailerLite Universal -->
 
@@ -50,6 +48,7 @@ body {
 
 a { color: inherit; text-decoration: none; }
 
+/* Floating navigation */
 header {
   position: sticky;
   top: 0;
@@ -102,73 +101,43 @@ main {
   padding: 65px 24px 85px;
 }
 
-/* Two-purpose heading */
-
-.purpose-headings {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 30px;
-  align-items: center;
-  margin-bottom: 20px;
-}
-
-.purpose-headings h1 {
+h1, h2 {
   font-family: 'Anton', sans-serif;
   font-weight: 400;
   line-height: 1.15;
   letter-spacing: .5px;
-  color: var(--yellow);
-  font-size: clamp(24px, 3.5vw, 36px);
-  margin: 0;
 }
 
-.purpose-headings h1:last-child {
-  text-align: right;
+h1 {
+  color: var(--yellow);
+  font-size: clamp(38px, 6vw, 58px);
+  margin: 0 0 22px;
 }
 
 .intro {
   color: var(--muted);
-  font-size: 15px;
+  font-size: 16px;
   max-width: 730px;
-  margin-bottom: 35px;
+  margin-bottom: 42px;
 }
 
 .intro strong { color: var(--white); }
 
-/* Unified contact panel */
+.section-title {
+  color: var(--white);
+  font-size: 27px;
+  margin: 0 0 25px;
+}
 
-.contact-panel {
+/* Existing booking form */
+.contact-form {
   background: var(--panel);
   border: 1px solid #252c38;
   border-radius: 10px;
   padding: 32px;
 }
 
-.section-title {
-  color: var(--white);
-  font-family: 'Anton', sans-serif;
-  font-size: 27px;
-  font-weight: 400;
-  margin: 0 0 22px;
-}
-
-.message-heading {
-  color: var(--yellow);
-  font-family: 'Anton', sans-serif;
-  font-size: 25px;
-  font-weight: 400;
-  margin: 0 0 10px;
-}
-
-.message-prompt {
-  color: var(--muted);
-  font-size: 14px;
-  margin: 0 0 18px;
-}
-
-.field { margin-bottom: 22px; }
-
-.contact-panel label {
+.contact-form label {
   display: block;
   color: var(--muted);
   font-size: 12px;
@@ -177,87 +146,52 @@ main {
   margin: 0 0 8px;
 }
 
-.contact-panel input,
-.contact-panel textarea,
-.ml-embedded input[type="email"] {
-  width: 100% !important;
-  background: var(--field) !important;
-  border: 1px solid #343c49 !important;
-  border-radius: 5px !important;
-  color: var(--white) !important;
-  padding: 15px 16px !important;
-  font-family: 'Montserrat', sans-serif !important;
-  font-size: 14px !important;
-  min-height: 50px;
+.field { margin-bottom: 22px; }
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  background: var(--field);
+  border: 1px solid #343c49;
+  border-radius: 5px;
+  color: var(--white);
+  padding: 15px 16px;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 14px;
 }
 
-.contact-panel input:focus,
-.contact-panel textarea:focus,
-.ml-embedded input[type="email"]:focus {
+.contact-form input:focus,
+.contact-form textarea:focus {
   outline: none;
-  border-color: var(--blue) !important;
+  border-color: var(--blue);
 }
 
-.contact-panel input::placeholder,
-.contact-panel textarea::placeholder,
-.ml-embedded input[type="email"]::placeholder {
-  color: #858d9b !important;
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+  color: #858d9b;
 }
 
-.contact-panel textarea {
+.message-heading {
+  color: var(--yellow);
+  font-family: 'Anton', sans-serif;
+  font-size: 25px;
+  font-weight: 400;
+  margin: 35px 0 10px;
+}
+
+.message-prompt {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 18px;
+}
+
+.contact-form textarea {
   min-height: 190px;
   resize: vertical;
   line-height: 1.6;
 }
 
-.contact-panel .message-field {
-  margin-bottom: 32px;
-}
-
-.contact-panel .contact-information {
-  margin-top: 32px;
-}
-
-/* MailerLite email and signup area */
-
-.email-instructions {
-  color: var(--muted);
-  font-size: 13px;
-  margin: -10px 0 18px;
-}
-
-.ml-embedded {
-  max-width: 100% !important;
-  margin: 0 auto !important;
-}
-
-/* Style MailerLite's native signup button */
-
-.ml-embedded button[type="submit"],
-.ml-embedded input[type="submit"] {
-  display: block !important;
-  width: 100% !important;
-  background: var(--blue) !important;
-  color: var(--white) !important;
-  border: 0 !important;
-  border-radius: 5px !important;
-  padding: 17px 20px !important;
-  margin-top: 18px !important;
-  font-family: 'Anton', sans-serif !important;
-  font-size: 22px !important;
-  letter-spacing: 1px !important;
-  cursor: pointer !important;
-  transition: background .2s !important;
-}
-
-.ml-embedded button[type="submit"]:hover,
-.ml-embedded input[type="submit"]:hover {
-  background: #126bc4 !important;
-}
-
-/* Formspree inquiry button */
-
-.inquiry-button {
+.contact-form button {
   display: block;
   width: 100%;
   background: var(--blue);
@@ -265,7 +199,7 @@ main {
   border: 0;
   border-radius: 5px;
   padding: 17px 20px;
-  margin-top: 22px;
+  margin-top: 24px;
   font-family: 'Anton', sans-serif;
   font-size: 22px;
   letter-spacing: 1px;
@@ -273,20 +207,7 @@ main {
   transition: background .2s;
 }
 
-.inquiry-button:hover { background: #126bc4; }
-
-.inquiry-button:disabled {
-  opacity: .6;
-  cursor: wait;
-}
-
-.form-status {
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-  margin: 16px 0 0;
-  min-height: 22px;
-}
+.contact-form button:hover { background: #126bc4; }
 
 .form-note {
   text-align: center;
@@ -295,8 +216,34 @@ main {
   margin: 16px 0 0;
 }
 
-/* Social links */
+/* MailerLite newsletter section */
+.newsletter-section {
+  margin-top: 60px;
+  padding: 32px;
+  background: var(--panel);
+  border: 1px solid #252c38;
+  border-radius: 10px;
+  text-align: center;
+}
 
+.newsletter-section h2 {
+  color: var(--yellow);
+  font-size: 30px;
+  margin: 0 0 12px;
+}
+
+.newsletter-section p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 24px;
+}
+
+.newsletter-section .ml-embedded {
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+/* Social links */
 .social {
   text-align: center;
   margin-top: 65px;
@@ -304,9 +251,7 @@ main {
 
 .social h2 {
   color: var(--yellow);
-  font-family: 'Anton', sans-serif;
   font-size: 27px;
-  font-weight: 400;
   margin-bottom: 22px;
 }
 
@@ -351,26 +296,9 @@ footer {
 
   main { padding: 45px 18px 65px; }
 
-  .purpose-headings {
-    grid-template-columns: 1fr;
-    gap: 5px;
-    margin-bottom: 18px;
-  }
+  .contact-form { padding: 22px 18px; }
 
-  .purpose-headings h1 {
-    font-size: clamp(25px, 7vw, 34px);
-    text-align: left;
-  }
-
-  .purpose-headings h1:last-child {
-    text-align: left;
-  }
-
-  .contact-panel { padding: 22px 18px; }
-
-  .section-title { font-size: 24px; }
-
-  .social-links { gap: 16px; }
+  .newsletter-section { padding: 24px 18px; }
 }
 </style>
 </head>
@@ -396,96 +324,67 @@ footer {
 
 <main>
 
-  <div class="purpose-headings">
-    <h1>EVENT INQUIRIES</h1>
-    <h1>MAILING LIST SIGNUP</h1>
-  </div>
+  <h1>LET'S TALK ABOUT YOUR EVENT.</h1>
 
   <div class="intro">
-    <p><strong>Whether you're planning an event or simply want to stay in the loop, you're in the right place.</strong></p>
-    <p>Tell me about your event, ask about availability or pricing, or sign up for occasional Dave Graham Live updates. You can do either or both.</p>
+    <p><strong>Planning a wedding, private party, corporate event, or looking for live entertainment at your venue?</strong></p>
+
+    <p>Tell me a little about what you have in mind. I'll get back to you personally so we can discuss the details and see what makes sense.</p>
   </div>
 
-  <section class="contact-panel">
+  <!-- Existing Formspree booking inquiry form -->
+  <form class="contact-form" action="https://formspree.io/f/mgaalpja" method="POST">
 
-    <h2 class="message-heading">TELL ME ABOUT YOUR EVENT</h2>
+    <input type="hidden" name="_subject" value="New Dave Graham Live Website Inquiry">
 
-    <p class="message-prompt">
-      If you're looking for availability or pricing, helpful details include the event date, location, approximate hours, type of event, expected crowd, and any special requests.
-    </p>
+    <input type="text" name="_gotcha" style="display:none">
 
-    <!-- Formspree inquiry fields -->
-    <form
-      id="event-inquiry-form"
-      action="https://formspree.io/f/mgaalpja"
-      method="POST"
-    >
-
-      <input type="hidden" name="_subject" value="New Dave Graham Live Website Inquiry">
-      <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
-      <input type="hidden" id="inquiry-email" name="email">
-
-      <div class="field message-field">
-        <textarea
-          id="message"
-          name="message"
-          placeholder="Tell me about your event and what you have in mind for entertainment..."
-          required
-        ></textarea>
-      </div>
-
-      <div class="contact-information">
-
-        <h2 class="section-title">YOUR CONTACT INFORMATION</h2>
-
-        <div class="field">
-          <label for="name">NAME *</label>
-          <input
-            type="text"
-            id="name"
-            name="name"
-            placeholder="Your name"
-            required
-          >
-        </div>
-
-        <div class="field">
-          <label for="phone">PHONE NUMBER (OPTIONAL)</label>
-          <input
-            type="tel"
-            id="phone"
-            name="phone"
-            placeholder="Your phone number"
-          >
-        </div>
-
-      </div>
-
-    </form>
+    <h2 class="section-title">YOUR CONTACT INFORMATION</h2>
 
     <div class="field">
-      <p class="email-instructions">
-        Enter your email address below. The same address will be used for either action.
-      </p>
-
-      <!-- Existing MailerLite signup form -->
-      <div class="ml-embedded" data-form="kOe1Kh"></div>
+      <label for="name">NAME *</label>
+      <input type="text" id="name" name="name" placeholder="Your name" required>
     </div>
 
-    <!-- Separate Formspree inquiry action -->
-    <button
-      type="button"
-      class="inquiry-button"
-      id="send-inquiry"
-    >
-      SEND AN EVENT INQUIRY
-    </button>
+    <div class="field">
+      <label for="email">EMAIL ADDRESS *</label>
+      <input type="email" id="email" name="email" placeholder="Your email address" required>
+    </div>
 
-    <p class="form-status" id="inquiry-status" aria-live="polite"></p>
+    <div class="field">
+      <label for="phone">PHONE NUMBER (OPTIONAL)</label>
+      <input type="tel" id="phone" name="phone" placeholder="Your phone number">
+    </div>
+
+    <h2 class="message-heading">LOOKING FOR AVAILABILITY OR PRICING?</h2>
+
+    <p class="message-prompt">
+      Tell me a little about your plans. Helpful details include the event date, location, approximate hours, type of event, expected crowd, and any special requests.
+    </p>
+
+    <textarea
+      id="message"
+      name="message"
+      placeholder="Tell me about your event and what you have in mind for entertainment..."
+      required
+    ></textarea>
+
+    <button type="submit">SEND INQUIRY</button>
 
     <p class="form-note">
-      Event inquiries go directly to Dave. Mailing-list subscriptions are handled separately by MailerLite.
+      I'll review your message and get back to you personally.
     </p>
+
+  </form>
+
+  <!-- Dave Graham Live newsletter signup -->
+  <section class="newsletter-section">
+
+    <h2>GET DAVE GRAHAM LIVE UPDATES</h2>
+
+    <p>Upcoming shows, new music, and special events — delivered occasionally.</p>
+
+    <div class="ml-embedded" data-form="kOe1Kh"></div>
 
   </section>
 
@@ -506,115 +405,6 @@ footer {
 <footer>
   Dave Graham Live · New Hampshire · © 2026
 </footer>
-
-<!-- Shared email handling and Formspree submission -->
-<script>
-(function () {
-  const inquiryForm = document.getElementById('event-inquiry-form');
-  const inquiryButton = document.getElementById('send-inquiry');
-  const inquiryEmail = document.getElementById('inquiry-email');
-  const inquiryStatus = document.getElementById('inquiry-status');
-
-  function getMailerLiteEmail() {
-    return document.querySelector(
-      '.ml-embedded input[type="email"]'
-    );
-  }
-
-  // Give MailerLite's native button the intended wording.
-  function labelMailerLiteButton() {
-    const embed = document.querySelector('.ml-embedded');
-    if (!embed) return;
-
-    const button = embed.querySelector(
-      'button[type="submit"], input[type="submit"]'
-    );
-
-    if (!button) return;
-
-    if (button.tagName.toLowerCase() === 'input') {
-      button.value = 'JOIN THE MAILING LIST';
-    } else {
-      button.textContent = 'JOIN THE MAILING LIST';
-    }
-  }
-
-  const embed = document.querySelector('.ml-embedded');
-
-  if (embed) {
-    const observer = new MutationObserver(labelMailerLiteButton);
-    observer.observe(embed, {
-      childList: true,
-      subtree: true
-    });
-
-    labelMailerLiteButton();
-  }
-
-  inquiryButton.addEventListener('click', async function () {
-    inquiryStatus.textContent = '';
-
-    const emailField = getMailerLiteEmail();
-
-    if (!emailField) {
-      inquiryStatus.textContent =
-        'The email field has not loaded yet. Please wait a moment and try again.';
-      return;
-    }
-
-    // Validate the event inquiry fields.
-    if (!inquiryForm.reportValidity()) {
-      return;
-    }
-
-    // Validate the shared MailerLite email field.
-    if (!emailField.value.trim()) {
-      emailField.setCustomValidity('Please enter your email address.');
-      emailField.reportValidity();
-      emailField.setCustomValidity('');
-      return;
-    }
-
-    if (!emailField.checkValidity()) {
-      emailField.reportValidity();
-      return;
-    }
-
-    // Copy the shared email into the Formspree submission.
-    inquiryEmail.value = emailField.value.trim();
-
-    inquiryButton.disabled = true;
-    inquiryButton.textContent = 'SENDING...';
-
-    try {
-      const response = await fetch(inquiryForm.action, {
-        method: 'POST',
-        body: new FormData(inquiryForm),
-        headers: {
-          'Accept': 'application/json'
-        }
-      });
-
-      if (response.ok) {
-        inquiryStatus.textContent =
-          'Your inquiry has been sent! Dave will get back to you personally.';
-
-        inquiryForm.reset();
-      } else {
-        inquiryStatus.textContent =
-          'Your inquiry could not be sent. Please try again or contact Dave directly.';
-      }
-
-    } catch (error) {
-      inquiryStatus.textContent =
-        'There was a connection problem. Please try again.';
-    }
-
-    inquiryButton.disabled = false;
-    inquiryButton.textContent = 'SEND AN EVENT INQUIRY';
-  });
-})();
-</script>
 
 <!-- Metricool tracking -->
 <script>
