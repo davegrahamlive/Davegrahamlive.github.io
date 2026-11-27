@@ -267,7 +267,7 @@ main {
   margin: 16px 0 0;
 }
 
-/* Social links and footer */
+/* Social links */
 .social {
   text-align: center;
   margin-top: 65px;
@@ -296,12 +296,46 @@ main {
 
 .social-links a:hover { color: var(--yellow); }
 
+/* Footer and social icon row */
 footer {
-  border-top: 1px solid #252c38;
+  background: #080a0e;
+  border-top: 1px solid rgba(35,133,232,.3);
+  padding: 28px 20px 22px;
+  color: #87909e;
+  font-size: .8rem;
   text-align: center;
-  padding: 25px 15px;
-  color: #9299a5;
-  font-size: 12px;
+}
+
+footer p { margin: 5px 0; }
+
+.footer-social-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #3b4655;
+  border-radius: 8px;
+  background: #151b25;
+  transition: border-color .2s, transform .2s;
+}
+
+.social-link:hover {
+  border-color: var(--yellow);
+  transform: translateY(-2px);
+}
+
+.social-link svg {
+  width: 30px;
+  height: 30px;
 }
 
 @media (max-width: 700px) {
@@ -364,7 +398,7 @@ footer {
       <a href="events.html">EVENTS</a>
       <a href="songs/">SONG LIST</a>
       <a href="merch.html">MERCH</a>
-      <a href="contact.html" class="active">CONTACT</a>
+      <a href="contact.html" class="active" aria-current="page">CONTACT</a>
     </nav>
   </div>
 </header>
@@ -470,7 +504,96 @@ footer {
 </main>
 
 <footer>
-  Dave Graham Live · New Hampshire · © 2026
+
+  <div class="footer-social-row">
+
+    <!-- Facebook Business Page -->
+    <a class="social-link"
+       href="https://www.facebook.com/davegrahamlive/"
+       target="_blank"
+       rel="noopener"
+       aria-label="Dave Graham Live on Facebook">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#1877F2"/>
+        <path d="M22.4 34V21.8h4.1l.6-4.8h-4.7v-3.1c0-1.4.4-2.4 2.4-2.4h2.5V7.2c-.4-.1-2-.2-3.8-.2-3.8 0-6.4 2.3-6.4 6.6V17h-4.3v4.8h4.3V34h5.3z" fill="#fff"/>
+      </svg>
+    </a>
+
+    <!-- Personal Facebook Page -->
+    <a class="social-link"
+       href="https://www.facebook.com/david.graham.139781/"
+       target="_blank"
+       rel="noopener"
+       aria-label="David Graham on Facebook">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#1877F2"/>
+        <path d="M22.4 34V21.8h4.1l.6-4.8h-4.7v-3.1c0-1.4.4-2.4 2.4-2.4h2.5V7.2c-.4-.1-2-.2-3.8-.2-3.8 0-6.4 2.3-6.4 6.6V17h-4.3v4.8h4.3V34h5.3z" fill="#fff"/>
+      </svg>
+    </a>
+
+    <!-- Instagram -->
+    <a class="social-link"
+       href="https://www.instagram.com/dave_graham_live/"
+       target="_blank"
+       rel="noopener"
+       aria-label="Dave Graham Live on Instagram">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="instagram-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FFDC80"/>
+            <stop offset="50%" stop-color="#F56040"/>
+            <stop offset="100%" stop-color="#833AB4"/>
+          </linearGradient>
+        </defs>
+        <rect x="3" y="3" width="34" height="34" rx="10" fill="url(#instagram-gradient)"/>
+        <rect x="10" y="10" width="20" height="20" rx="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="20" cy="20" r="5" fill="none" stroke="#fff" stroke-width="2.5"/>
+        <circle cx="27" cy="13" r="1.7" fill="#fff"/>
+      </svg>
+    </a>
+
+    <!-- TikTok -->
+    <a class="social-link"
+       href="https://www.tiktok.com/@davegrahamlive?lang=en"
+       target="_blank"
+       rel="noopener"
+       aria-label="Dave Graham Live on TikTok">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#050505"/>
+        <path d="M23 8v15.2a5.2 5.2 0 1 1-4.2-5.1" fill="none" stroke="#25F4EE" stroke-width="4" stroke-linecap="round"/>
+        <path d="M25 7.5c.6 3.6 2.6 5.8 6 6.5" fill="none" stroke="#FE2C55" stroke-width="4" stroke-linecap="round"/>
+        <path d="M25 8v15.2a5.2 5.2 0 1 1-4.2-5.1" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </a>
+
+    <!-- YouTube -->
+    <a class="social-link"
+       href="https://www.youtube.com/@davidgraham7139"
+       target="_blank"
+       rel="noopener"
+       aria-label="Dave Graham on YouTube">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="3" y="8" width="34" height="24" rx="7" fill="#FF0033"/>
+        <path d="M17 14.5v11l9-5.5-9-5.5z" fill="#fff"/>
+      </svg>
+    </a>
+
+    <!-- X -->
+    <a class="social-link"
+       href="https://x.com/DaveGrahamLive"
+       target="_blank"
+       rel="noopener"
+       aria-label="Dave Graham Live on X">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="20" r="19" fill="#050505"/>
+        <path d="M11 10h5.7l5.2 7 6.1-7h2.2l-7.3 8.4L32 30h-5.7l-5.8-7.8L13.7 30h-2.2l8-9.2L11 10zm4.6 1.8l12 16.4h1.8l-12-16.4h-1.8z" fill="#fff"/>
+      </svg>
+    </a>
+
+  </div>
+
+  <p>Dave Graham Live · New Hampshire · © 2026</p>
+
 </footer>
 
 <script>
