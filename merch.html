@@ -21,7 +21,9 @@
       --muted: #aab2c0;
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -33,26 +35,42 @@
 
     /* NAVIGATION */
 
-    .site-nav {
+    header {
       position: sticky;
       top: 0;
       z-index: 1000;
       width: 100%;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 22px;
-      padding: 12px max(calc((100% - 1150px) / 2), 24px);
-      background: rgba(9,10,16,.97);
+      background: rgba(9, 11, 16, .97);
       border-bottom: 2px solid var(--blue);
-      box-shadow: 0 4px 18px rgba(0,0,0,.4);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .4);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
     }
 
-    .site-nav a {
+    .header-inner {
+      max-width: 1150px;
+      margin: auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .logo {
+      max-width: 185px;
+      height: auto;
       display: block;
-      padding: 10px 0;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 22px;
+    }
+
+    nav a {
       color: #e8e8f1;
       text-decoration: none;
       text-transform: uppercase;
@@ -63,21 +81,15 @@
       transition: color .2s;
     }
 
-    .site-nav a:hover,
-    .site-nav a[aria-current="page"] {
+    nav a:hover,
+    nav a.active {
       color: var(--yellow);
     }
 
+    /* PAGE HEADER */
 
     .page-header {
       padding: 35px 20px 20px;
-    }
-
-    .logo {
-      display: block;
-      width: min(280px,70vw);
-      height: auto;
-      margin: 0 auto 24px;
     }
 
     .eyebrow {
@@ -96,7 +108,7 @@
     }
 
     h1 {
-      font-size: clamp(2.8rem,7vw,5rem);
+      font-size: clamp(2.8rem, 7vw, 5rem);
       line-height: 1.05;
       margin: 0 0 12px;
       color: var(--yellow);
@@ -109,8 +121,10 @@
       line-height: 1.7;
     }
 
+    /* STORE CONTENT */
+
     main {
-      width: min(1100px,92%);
+      width: min(1100px, 92%);
       margin: 0 auto;
       padding: 10px 0 70px;
     }
@@ -131,7 +145,7 @@
       letter-spacing: .05em;
       border-radius: 5px;
       box-shadow: 0 4px 0 #a99f00;
-      transition: transform .2s,filter .2s;
+      transition: transform .2s, filter .2s;
     }
 
     .button:hover {
@@ -148,20 +162,20 @@
 
     .products {
       display: grid;
-      grid-template-columns: repeat(3,minmax(0,1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 22px;
     }
 
     .product {
       display: block;
       overflow: hidden;
-      background: linear-gradient(145deg,#182131,#10151e);
+      background: linear-gradient(145deg, #182131, #10151e);
       border: 1px solid rgba(35,133,232,.5);
       border-radius: 10px;
       color: var(--white);
       text-decoration: none;
       box-shadow: 0 12px 30px rgba(0,0,0,.3);
-      transition: transform .2s,border-color .2s;
+      transition: transform .2s, border-color .2s;
     }
 
     .product:hover {
@@ -172,7 +186,7 @@
     .product img {
       display: block;
       width: 100%;
-      aspect-ratio: 1/1;
+      aspect-ratio: 1 / 1;
       object-fit: contain;
       background: #fff;
     }
@@ -192,6 +206,8 @@
       text-transform: uppercase;
       padding: 0 10px 18px;
     }
+
+    /* FOOTER */
 
     footer {
       background: #080a0e;
@@ -218,7 +234,7 @@
       border: 1px solid #3b4655;
       border-radius: 8px;
       background: #151b25;
-      transition: border-color .2s,transform .2s;
+      transition: border-color .2s, transform .2s;
     }
 
     .social-link:hover {
@@ -231,7 +247,28 @@
       height: 30px;
     }
 
-    @media(max-width:700px) {
+    /* MOBILE */
+
+    @media (max-width: 700px) {
+      .header-inner {
+        flex-direction: column;
+        padding: 12px 12px 14px;
+        gap: 10px;
+      }
+
+      .logo {
+        max-width: 155px;
+      }
+
+      nav {
+        justify-content: center;
+        gap: 12px 16px;
+      }
+
+      nav a {
+        font-size: 10px;
+      }
+
       .products {
         grid-template-columns: 1fr;
         max-width: 440px;
@@ -240,44 +277,38 @@
       }
 
       .product img {
-        aspect-ratio: 1.2/1;
+        aspect-ratio: 1.2 / 1;
       }
-
-    .site-nav {
-  gap: 1px;
-  padding: 6px 6px;
-  flex-wrap: nowrap;
-  justify-content: center;
-}
-
-.site-nav a {
-  font-size: .62rem;
-  padding: 8px 5px;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
+    }
   </style>
 </head>
 
 <body>
 
-  <nav class="site-nav" aria-label="Main navigation">
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-    <a href="events.html">Events</a>
-    <a href="songs/">Song List</a>
-    <a href="merch.html" class="active" aria-current="page">Merch</a>
-    <a href="contact.html">Contact</a>
-  </nav>
+  <header>
+    <div class="header-inner">
+      <a href="index.html">
+        <img class="logo" src="LOGO3.png" alt="Dave Graham Live logo">
+      </a>
 
-  <header class="page-header">
-    <img class="logo" src="LOGO3.png" alt="Dave Graham Live logo">
+      <nav aria-label="Main navigation">
+        <a href="index.html">HOME</a>
+        <a href="about.html">ABOUT</a>
+        <a href="events.html">EVENTS</a>
+        <a href="songs/">SONG LIST</a>
+        <a href="merch.html" class="active" aria-current="page">MERCH</a>
+        <a href="contact.html">CONTACT</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="page-header">
     <div class="eyebrow">Official Dave Graham Live Gear</div>
     <h1>Wear the Music</h1>
     <p class="subtitle">
       Show your support and take a little Dave Graham Live with you.
     </p>
-  </header>
+  </section>
 
   <main>
 
@@ -395,11 +426,21 @@
   </footer>
 
   <!-- Metricool tracking -->
-  <script>function loadScript(a){var b=document.getElementsByTagName("head")[0],c=document.createElement("script");c.type="text/javascript",c.src="https://tracker.metricool.com/resources/be.js",c.onreadystatechange=a,c.onload=a,b.appendChild(c)}loadScript(function(){beTracker.t({hash:"614b01daeb55d11d075bc2dde9e0e705"})});</script>
+  <script>
+    function loadScript(a) {
+      var b = document.getElementsByTagName("head")[0],
+          c = document.createElement("script");
+      c.type = "text/javascript";
+      c.src = "https://tracker.metricool.com/resources/be.js";
+      c.onreadystatechange = a;
+      c.onload = a;
+      b.appendChild(c);
+    }
+
+    loadScript(function() {
+      beTracker.t({hash:"614b01daeb55d11d075bc2dde9e0e705"});
+    });
+  </script>
 
 </body>
 </html>
-
-</body>
-</html>
-
