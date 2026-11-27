@@ -40,50 +40,61 @@
 
     /* NAVIGATION */
 
-.site-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 22px;
-  padding: 12px max(calc((100% - 1150px) / 2), 24px);
-  background: rgba(9,10,16,.97);
-  border-bottom: 2px solid var(--blue);
-  box-shadow: 0 4px 18px rgba(0,0,0,.4);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: rgba(9, 11, 16, .97);
+      border-bottom: 2px solid var(--blue);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, .4);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
 
-.site-nav a {
-  display: block;
-  padding: 10px 0;
-  color: #e8e8f1;
-  text-decoration: none;
-  text-transform: uppercase;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  white-space: nowrap;
-  transition: color .2s;
-}
-
-.site-nav a:hover,
-.site-nav a[aria-current="page"] {
-  color: var(--yellow);
-}
-
-    .page-header {
-      padding: 35px 20px 24px;
+    .header-inner {
+      max-width: 1150px;
+      margin: auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
     }
 
     .logo {
-      display: block;
-      width: min(300px, 70vw);
+      max-width: 185px;
       height: auto;
-      margin: 0 auto 25px;
+      display: block;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 22px;
+    }
+
+    nav a {
+      color: #e8e8f1;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color .2s;
+      white-space: nowrap;
+    }
+
+    nav a:hover,
+    nav a.active {
+      color: var(--yellow);
+    }
+
+    /* PAGE HEADER */
+
+    .page-header {
+      padding: 35px 20px 24px;
     }
 
     .eyebrow {
@@ -118,6 +129,8 @@
       margin: 0 auto;
       max-width: 700px;
     }
+
+    /* CALENDAR */
 
     .calendar-section {
       width: min(1100px, 94%);
@@ -158,6 +171,8 @@
       transform: translateY(-2px);
     }
 
+    /* INFORMATION SECTION */
+
     .info-section {
       background: linear-gradient(180deg, #111722, #0b0e14);
       border-top: 1px solid rgba(35,133,232,.25);
@@ -183,6 +198,8 @@
       margin: 0 auto 18px;
     }
 
+    /* BOOKING SECTION */
+
     .booking-section {
       padding: 55px 20px 65px;
     }
@@ -199,6 +216,8 @@
       margin: 0 auto 25px;
       line-height: 1.8;
     }
+
+    /* FOOTER */
 
     footer {
       padding: 25px 15px 30px;
@@ -228,20 +247,27 @@
       margin-top: 18px;
     }
 
-    @media (max-width: 650px) {
-      .site-nav {
-  gap: 1px;
-  padding: 6px;
-  flex-wrap: nowrap;
-  justify-content: center;
-}
+    /* MOBILE */
 
-.site-nav a {
-  font-size: .62rem;
-  padding: 8px 5px;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
+    @media (max-width: 700px) {
+      .header-inner {
+        flex-direction: column;
+        padding: 12px 12px 14px;
+        gap: 10px;
+      }
+
+      .logo {
+        max-width: 155px;
+      }
+
+      nav {
+        justify-content: center;
+        gap: 12px 16px;
+      }
+
+      nav a {
+        font-size: 10px;
+      }
 
       .page-header {
         padding-top: 28px;
@@ -266,24 +292,30 @@
 
 <body>
 
-  <nav class="site-nav">
-    <a href="index.html">Home</a>
-    <a href="about.html">About</a>
-  <a href="events.html" class="active" aria-current="page">Events</a>
-    <a href="songs/">Song List</a>
-    <a href="merch.html">Merch</a>
-    <a href="contact.html">Contact</a>
-  </nav>
+  <header>
+    <div class="header-inner">
+      <a href="index.html">
+        <img class="logo" src="LOGO3.png" alt="Dave Graham Live">
+      </a>
 
-  <header class="page-header">
-    <img class="logo" src="LOGO3.png" alt="Dave Graham Live">
+      <nav>
+        <a href="index.html">HOME</a>
+        <a href="about.html">ABOUT</a>
+        <a href="events.html" class="active" aria-current="page">EVENTS</a>
+        <a href="songs/">SONG LIST</a>
+        <a href="merch.html">MERCH</a>
+        <a href="contact.html">CONTACT</a>
+      </nav>
+    </div>
+  </header>
 
+  <section class="page-header">
     <div class="eyebrow">Live Music · New Hampshire</div>
     <h1>Catch Dave Graham Live</h1>
     <p class="subtitle">
       Find an upcoming show and come enjoy the music.
     </p>
-  </header>
+  </section>
 
   <main>
 
@@ -340,9 +372,7 @@
 
   </main>
 
- 
-  
-<footer>
+  <footer>
     <a href="https://www.facebook.com/davegrahamlive/" aria-label="Facebook">
       <svg viewBox="0 0 24 24" fill="none">
         <rect width="24" height="24" rx="5" fill="#1877F3"/>
@@ -411,17 +441,11 @@
       c.onload = a;
       b.appendChild(c);
     }
+
     loadScript(function() {
       beTracker.t({hash:"614b01daeb55d11d075bc2dde9e0e705"});
     });
   </script>
 
-</body>
-</html>
-
-
-
-
-  </footer>
 </body>
 </html>
