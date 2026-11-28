@@ -213,6 +213,31 @@ td {
     color: #e2e7ee;
 }
 
+
+/* Song request selection */
+.request-intro { margin: 24px 0 12px; color: var(--muted); font-size: 14px; }
+.request-cart { margin: 18px 0 22px; padding: 18px; background: #121722; border: 1px solid #39475a; border-radius: 10px; }
+.request-cart h2 { margin: 0 0 8px; color: var(--yellow); font-size: 18px; }
+.request-cart p { margin: 6px 0 12px; color: var(--muted); font-size: 13px; }
+.request-cart ul { margin: 0 0 12px; padding-left: 20px; }
+.request-cart li { margin: 5px 0; font-size: 13px; }
+.request-cart button, .add-song {
+    border: 1px solid var(--blue); border-radius: 5px; padding: 8px 11px;
+    background: #10243a; color: var(--white); font: inherit; font-size: 12px;
+    font-weight: 700; cursor: pointer;
+}
+.request-cart button:hover, .add-song:hover { background: var(--blue); }
+.request-cart button:disabled { opacity: .45; cursor: not-allowed; }
+.add-song { padding: 6px 9px; white-space: nowrap; }
+.add-song[aria-pressed="true"] { background: #1c633f; border-color: #43bd7d; }
+.request-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.request-name { max-width: 360px; margin: 12px 0; }
+.request-note { color: var(--muted); font-size: 12px; }
+@media (max-width: 650px) {
+    th:last-child, td:last-child { display: table-cell; }
+    .add-song { font-size: 11px; padding: 6px; }
+}
+
 /* Mobile layout */
 
 @media (max-width: 700px) {
@@ -292,6 +317,17 @@ td {
         Get a feel for the music you'll hear at a Dave Graham Live show.
     </p>
 
+
+    <section class="request-cart" aria-live="polite">
+        <h2>Your Song Requests <span id="request-total">(0)</span></h2>
+        <p>Select songs from the catalog below. You can add up to three songs to a standard request. Larger requests and contribution options will be explained when the secure submission service is connected.</p>
+        <ul id="request-list"><li>No songs selected yet.</li></ul>
+        <div class="request-actions">
+            <button type="button" id="clear-requests" disabled>Clear selections</button>
+        </div>
+        <p class="request-note">Requests are not guaranteed performances. Dave decides whether and when to play each request.</p>
+    </section>
+
     <section class="catalog-panel">
 
         <p class="catalog-heading">FIND YOUR FAVORITE SONGS</p>
@@ -333,6 +369,7 @@ td {
                 <th>Decade</th>
                 <th>Genre</th>
                 <th>Categories</th>
+                <th>Select</th>
             </tr>
         </thead>
 
@@ -3390,6 +3427,50 @@ for (const [id, vals] of [
         $(id).append(o);
     }
 
+
+const requestSelections = [];
+
+function updateRequestCart() {
+    $('request-total').textContent = '(' + requestSelections.length + ')';
+    const list = $('request-list');
+    if (!requestSelections.length) {
+        list.innerHTML = '<li>No songs selected yet.</li>';
+    } else {
+        list.replaceChildren(...requestSelections.map((item, index) => {
+            const li = document.createElement('li');
+            li.textContent = item.song['Song Title'] + ' — ' + item.song.Artist + ' ';
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = 'Remove';
+            remove.addEventListener('click', () => {
+                requestSelections.splice(index, 1);
+                updateRequestCart();
+                render();
+            });
+            li.append(remove);
+            return li;
+        }));
+    }
+    $('clear-requests').disabled = requestSelections.length === 0;
+}
+
+function toggleRequest(song) {
+    const index = requestSelections.findIndex(item => item.song === song);
+    if (index >= 0) {
+        requestSelections.splice(index, 1);
+    } else {
+        requestSelections.push({ song });
+    }
+    updateRequestCart();
+    render();
+}
+
+$('clear-requests').addEventListener('click', () => {
+    requestSelections.length = 0;
+    updateRequestCart();
+    render();
+});
+
 function render() {
     const q = $('q').value.toLowerCase(),
         g = $('genre').value,
@@ -3420,6 +3501,16 @@ function render() {
             td.textContent = v || '';
             tr.append(td);
         }
+        const action = document.createElement('td');
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'add-song';
+        const selected = requestSelections.some(item => item.song === s);
+        button.textContent = selected ? 'Added' : 'Add';
+        button.setAttribute('aria-pressed', String(selected));
+        button.addEventListener('click', () => toggleRequest(s));
+        action.append(button);
+        tr.append(action);
         return tr;
     }));
 }
@@ -3428,6 +3519,7 @@ function render() {
     $(id).addEventListener(id === 'q' ? 'input' : 'change', render)
 );
 
+updateRequestCart();
 render();
 </script>
 
