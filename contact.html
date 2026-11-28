@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -210,6 +209,34 @@ main {
   line-height: 1.6;
 }
 
+.permission-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+
+.contact-panel .permission-field input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px !important;
+  min-height: 18px;
+  height: 18px;
+  margin: 3px 0 0;
+  padding: 0 !important;
+  accent-color: var(--blue);
+}
+
+.contact-panel .permission-field label {
+  display: inline;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.5;
+  margin: 0;
+  cursor: pointer;
+}
+
 /* Shared MailerLite email field */
 .email-area { margin-top: 28px; }
 
@@ -391,7 +418,7 @@ footer p { margin: 5px 0; }
     <h2 class="message-heading">TELL ME ABOUT YOUR EVENT</h2>
 
     <p class="message-prompt">
-      If you're looking for availability or pricing, helpful details include the event date, location, approximate hours, type of event, expected crowd, and any special requests.
+      Planning an event? Helpful details include the date, location, approximate hours, type of event, expected crowd, and any special requests. Already had Dave perform? You can also share a few words about your experience. With your permission, your comments may be featured on the website or social media.
     </p>
 
     <!-- Formspree event inquiry -->
@@ -406,8 +433,13 @@ footer p { margin: 5px 0; }
       <div class="field">
         <textarea id="message"
                   name="message"
-                  placeholder="Tell me about your event and what you have in mind for entertainment..."
+                  placeholder="Tell me about your event and what you have in mind for entertainment—or share a few words about a past show..."
                   required></textarea>
+      </div>
+
+      <div class="permission-field">
+        <input type="checkbox" id="share-permission" name="share_permission" value="Yes — Dave Graham Live may share my comments on its website and social media.">
+        <label for="share-permission">I give Dave Graham Live permission to share my comments on its website or social media.</label>
       </div>
 
       <h2 class="section-title">YOUR CONTACT INFORMATION</h2>
@@ -441,7 +473,7 @@ footer p { margin: 5px 0; }
       <button type="button"
               class="action-button"
               id="send-inquiry">
-        SEND AN EVENT INQUIRY
+        SEND INQUIRY &amp; SHARE FEEDBACK
       </button>
 
       <button type="button"
@@ -455,7 +487,7 @@ footer p { margin: 5px 0; }
     <p class="form-status" id="mailing-status" aria-live="polite"></p>
 
     <p class="form-note">
-      Event inquiries go directly to Dave. Mailing-list subscriptions are handled separately by MailerLite. You can choose either action or submit both.
+      Inquiries and feedback go directly to Dave. Mailing-list subscriptions are handled separately by MailerLite. You can choose either action or submit both.
     </p>
 
   </section>
@@ -619,7 +651,7 @@ footer p { margin: 5px 0; }
         'There was a connection problem. Please try again.';
     } finally {
       inquiryButton.disabled = false;
-      inquiryButton.textContent = 'SEND AN EVENT INQUIRY';
+      inquiryButton.textContent = 'SEND INQUIRY & SHARE FEEDBACK';
     }
   });
 
