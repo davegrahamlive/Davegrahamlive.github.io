@@ -215,6 +215,15 @@ td {
 
 
 /* Song request selection */
+
+.request-checkout { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--border); }
+.request-checkout label { display: block; margin: 10px 0 5px; color: var(--white); font-size: 13px; font-weight: 700; }
+.request-checkout input, .request-checkout select { max-width: 420px; }
+.request-checkout .choice { display: flex; align-items: flex-start; gap: 9px; margin: 9px 0; color: var(--muted); font-size: 13px; }
+.request-checkout .choice input { width: auto; margin-top: 4px; }
+.request-checkout .rule { margin: 10px 0; padding: 10px 12px; background: #090e17; border-left: 3px solid var(--yellow); color: var(--muted); font-size: 12px; }
+.request-checkout .submit-placeholder { opacity: .55; cursor: not-allowed; }
+
 .request-intro { margin: 24px 0 12px; color: var(--muted); font-size: 14px; }
 .request-cart { margin: 18px 0 22px; padding: 18px; background: #121722; border: 1px solid #39475a; border-radius: 10px; }
 .request-cart h2 { margin: 0 0 8px; color: var(--yellow); font-size: 18px; }
@@ -324,6 +333,20 @@ td {
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
+        </div>
+        <div class="request-checkout">
+            <label for="guest-name">Your first name</label>
+            <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name">
+            <div class="rule" id="contribution-rule">Choose songs to see the contribution options.</div>
+            <div id="contribution-options" hidden>
+                <label>Contribution</label>
+                <label class="choice"><input type="radio" name="contribution" value="none" checked> No contribution — available for requests of up to 3 songs.</label>
+                <label class="choice"><input type="radio" name="contribution" value="venmo"> I'll contribute at least $20 through Venmo.</label>
+                <label class="choice"><input type="radio" name="contribution" value="cash"> I've already put at least $20 in Dave's tip jar.</label>
+                <p class="request-note">For four or more songs, choose the $20 Venmo contribution or the cash-tip option if you've already tipped Dave at least $20 in person. Cash-tip selections are claims for Dave to confirm at the venue.</p>
+            </div>
+            <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them. Online submission will be enabled after the secure request service is connected.</p>
+            <button type="button" class="submit-placeholder" disabled>Request submission coming next</button>
         </div>
         <p class="request-note">Requests are not guaranteed performances. Dave decides whether and when to play each request.</p>
     </section>
@@ -3430,6 +3453,30 @@ for (const [id, vals] of [
 
 const requestSelections = [];
 
+
+function updateContributionOptions() {
+    const count = requestSelections.length;
+    const options = $('contribution-options');
+    const rule = $('contribution-rule');
+    options.hidden = count === 0;
+    if (count === 0) {
+        rule.textContent = 'Choose songs to see the contribution options.';
+    } else if (count <= 3) {
+        rule.textContent = count + ' song' + (count === 1 ? '' : 's') + ' selected. A contribution is optional for requests of up to three songs.';
+    } else {
+        rule.textContent = count + ' songs selected. Four or more songs require a minimum $20 contribution, or a $20+ cash tip already placed in Dave’s tip jar.';
+        const noContribution = document.querySelector('input[name="contribution"][value="none"]');
+        if (noContribution.checked) {
+            document.querySelector('input[name="contribution"][value="venmo"]').checked = true;
+        }
+    }
+    const noContribution = document.querySelector('input[name="contribution"][value="none"]');
+    noContribution.disabled = count > 3;
+    if (count <= 3 && noContribution.disabled) {
+        noContribution.checked = true;
+    }
+}
+
 function updateRequestCart() {
     $('request-total').textContent = '(' + requestSelections.length + ')';
     const list = $('request-list');
@@ -3452,6 +3499,7 @@ function updateRequestCart() {
         }));
     }
     $('clear-requests').disabled = requestSelections.length === 0;
+    updateContributionOptions();
 }
 
 function toggleRequest(song) {
