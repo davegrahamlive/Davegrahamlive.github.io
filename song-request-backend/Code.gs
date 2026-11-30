@@ -130,7 +130,7 @@ function guestResponse(ok, message) {
     (ok ? "<p><a style='color:#69b7ff' href='https://davegrahamlive.com/events.html' target='_blank'>See upcoming events</a> · " +
       "<a style='color:#69b7ff' href='https://davegrahamlive.com/' target='_blank'>Dave Graham Live</a></p>" : "") +
     "</body></html>";
-  return HtmlService.createHtmlOutput(html);
+  return HtmlService.createHtmlOutput(html).setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
 function cleanText(value, max) {
