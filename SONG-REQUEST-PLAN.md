@@ -41,5 +41,15 @@ Add a mobile-first song request experience to the existing catalog at `/songs/`.
 - Test the guest flow, backend submission, dashboard access, and mobile layout before requesting review.
 - Do not expose a public dashboard or embed private credentials in website JavaScript.
 
-## Current checkpoint
-Branch created from `main`; the existing catalog and related pages inspected. No application code or backend has been changed yet.
+## Current checkpoint (2026-11-29)
+
+- Branch: `feature/song-request-system`; all implementation commits are confined to this branch.
+- Existing song catalog and request cart retained.
+- Guest checkout now builds a submission payload, applies the contribution rules, displays the existing Venmo QR image when selected, and posts to a configurable Apps Script endpoint in an embedded response frame.
+- Added `song-request-backend/Code.gs`: server-side validation, duplicate-submit suppression, Google Sheets storage, and password-protected dashboard API.
+- Added `song-request-backend/Dashboard.html`: private request list and status controls (New, Accepted, Played, Unable).
+- Added `song-request-backend/README.md`: setup and deployment instructions.
+- The public endpoint is intentionally not configured yet (`REQUEST_ENDPOINT` is blank). No requests can be submitted until Dave authorizes the Apps Script project, runs setup, deploys the web app, and supplies its URL.
+- Dashboard password and spreadsheet ID are kept in Apps Script Script Properties, not public website code.
+- Venmo payment is not automatically verified; cash-tip choices are recorded as claims for Dave to verify in person.
+- No changes to `main`, no merge, and no live deployment.
