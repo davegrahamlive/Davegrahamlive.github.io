@@ -1,97 +1,51 @@
 <!doctype html>
-<html>
-<head>
-  <base target="_top">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    :root{color-scheme:dark;--bg:#090b10;--panel:#121722;--blue:#2385e8;--yellow:#fff000;--white:#f5f7fa;--muted:#aab3c0;--border:#293445}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px/1.5 Arial,sans-serif}
-    main{max-width:1100px;margin:auto;padding:24px 16px}h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px;color:var(--yellow)}
-    p{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin:18px 0}
-    input,button,select{font:inherit;padding:11px;border-radius:6px;border:1px solid var(--border)}
-    input,select{background:#090e17;color:var(--white)}button{background:#10243a;color:var(--white);border-color:var(--blue);font-weight:bold;cursor:pointer}
-    button:hover{background:var(--blue)}.muted{color:var(--muted)}.error{color:#ff9b9b}.success{color:#8ee0ad}
-    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid var(--border)}
-    th{color:var(--yellow);font-size:12px;text-transform:uppercase;letter-spacing:.06em}td.songs{white-space:pre-line;min-width:220px}
-    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar input{width:min(100%,320px)}.status{min-width:120px}
-    #app[hidden],#login[hidden]{display:none}
-  </style>
-</head>
-<body>
-<main>
-  <h1>Dave Graham Live — Song Requests</h1>
-  <p>Private stage dashboard. Keep this link and password private.</p>
-  <section id="login" class="panel">
-    <h2>Dave's sign-in</h2>
-    <form id="login-form">
-      <label for="password">Dashboard password</label><br><br>
-      <input id="password" type="password" autocomplete="current-password" required>
-      <button type="submit">Sign in</button>
-    </form>
-    <p id="login-message" class="error" role="status"></p>
-  </section>
-  <section id="app" hidden>
-    <div class="panel toolbar">
-      <button id="refresh" type="button">Refresh requests</button>
-      <input id="filter" type="search" placeholder="Filter by guest or song">
-      <span id="count" class="muted"></span>
-    </div>
-    <div id="message" role="status" class="muted"></div>
-    <div class="panel table-wrap">
-      <table>
-        <thead><tr><th>Submitted</th><th>Guest</th><th>Songs</th><th>Contribution</th><th>Status</th></tr></thead>
-        <tbody id="requests"><tr><td colspan="5">Loading…</td></tr></tbody>
-      </table>
-    </div>
-  </section>
-</main>
+<html><head><base target="_top"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#121722;--blue:#2385e8;--yellow:#fff000;--white:#f5f7fa;--muted:#aab3c0;--border:#293445}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px/1.5 Arial,sans-serif}main{max-width:1150px;margin:auto;padding:24px 16px}
+h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px;color:var(--yellow)}h2{font-size:19px;margin:0 0 14px}p{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin:18px 0}
+input,button,select{font:inherit;padding:11px;border-radius:6px;border:1px solid var(--border)}input,select{background:#090e17;color:var(--white);min-width:0}
+button{background:#10243a;color:var(--white);border-color:var(--blue);font-weight:bold;cursor:pointer}button:hover{background:var(--blue)}button:disabled{opacity:.5}
+.muted{color:var(--muted)}.error{color:#ff9b9b}.tabs,.toolbar,.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tabs button[aria-selected=true]{background:var(--blue)}
+.toolbar input{width:min(100%,330px)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--border)}th{color:var(--yellow);font-size:12px;text-transform:uppercase;letter-spacing:.05em}td.songs{white-space:pre-line;min-width:220px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}.field label{color:var(--muted);font-size:12px;font-weight:bold}.field input{width:100%}
+.small{padding:7px 9px;font-size:12px}.danger{border-color:#a64b4b;background:#321919}.hidden{display:none!important}#app[hidden],#login[hidden]{display:none}
+@media(max-width:650px){main{padding:18px 10px}.panel{padding:13px}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
+</style></head>
+<body><main><h1>Dave Graham Live — Admin</h1><p>Private tools for managing the song catalog and reviewing guest requests.</p>
+<section id="login" class="panel"><h2>Dave's sign-in</h2><form id="login-form"><label for="password">Admin password</label><br><br><input id="password" type="password" autocomplete="current-password" required> <button type="submit">Sign in</button></form><p id="login-message" class="error" role="status"></p></section>
+<section id="app" hidden>
+<div class="tabs panel" role="tablist"><button id="tab-catalog" type="button" aria-selected="true">Song Catalog</button><button id="tab-requests" type="button" aria-selected="false">Requests</button></div>
+<section id="catalog-panel"><div class="panel"><div class="toolbar"><h2 style="margin:0">Song Catalog Manager</h2><span style="flex:1"></span><button id="new-song" type="button">Add a song</button><button id="refresh-catalog" type="button">Refresh</button></div>
+<p>Add, edit, or remove songs here. Changes update the public Song List when connected.</p>
+<div id="song-editor" class="panel hidden"><h2 id="editor-title">Add a song</h2><form id="song-form" class="form-grid"><input id="song-id" type="hidden">
+<div class="field"><label for="song-title">Song title *</label><input id="song-title" maxlength="120" required></div><div class="field"><label for="song-artist">Artist *</label><input id="song-artist" maxlength="120" required></div>
+<div class="field"><label for="song-year">Original year</label><input id="song-year" inputmode="numeric" maxlength="4" placeholder="e.g. 1984"></div><div class="field"><label for="song-decade">Decade</label><input id="song-decade" maxlength="12" placeholder="e.g. 1980s"></div>
+<div class="field"><label for="song-bpm">BPM</label><input id="song-bpm" inputmode="numeric" maxlength="5"></div><div class="field"><label for="song-genre">Genre</label><input id="song-genre" maxlength="80" placeholder="e.g. Classic Rock"></div>
+<div class="field full"><label for="song-categories">Categories (separate multiple with semicolons)</label><input id="song-categories" maxlength="160" placeholder="Dance / Party; Crowd Pleasers"></div>
+<div class="field full actions"><button type="submit">Save song</button><button id="cancel-song" type="button">Cancel</button></div></form></div>
+<div class="toolbar"><input id="catalog-filter" type="search" placeholder="Find a song or artist"><span id="catalog-count" class="muted"></span></div><p id="catalog-message" class="muted" role="status"></p>
+<div class="table-wrap"><table><thead><tr><th>Song</th><th>Artist</th><th>Year</th><th>Decade</th><th>Genre</th><th>Actions</th></tr></thead><tbody id="catalog-rows"><tr><td colspan="6">Loading catalog…</td></tr></tbody></table></div>
+</div></section>
+<section id="requests-panel" class="hidden"><div class="panel"><div class="toolbar"><h2 style="margin:0">Request Dashboard</h2><button id="refresh-requests" type="button">Refresh requests</button><input id="request-filter" type="search" placeholder="Filter by guest or song"><span id="request-count" class="muted"></span></div><p id="request-message" class="muted" role="status"></p>
+<div class="table-wrap"><table><thead><tr><th>Submitted</th><th>Guest</th><th>Songs</th><th>Contribution</th><th>Status</th></tr></thead><tbody id="request-rows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></div></section>
+</section></main>
 <script>
-let sessionToken = "";
-let allRequests = [];
-const $ = id => document.getElementById(id);
-function message(text, error=false){$("message").textContent=text;$("message").className=error?"error":"muted";}
-$("login-form").addEventListener("submit", event => {
-  event.preventDefault();
-  $("login-message").textContent = "Signing in…";
-  google.script.run.withSuccessHandler(result => {
-    if(!result || !result.ok){$("login-message").textContent="Password not recognized.";return;}
-    sessionToken=result.token;
-    $("login").hidden=true;$("app").hidden=false;
-    loadRequests();
-  }).withFailureHandler(err => {$("login-message").textContent=err.message||"Sign-in failed.";})
-    .authenticateDashboard($("password").value);
-});
-function loadRequests(){
-  message("Loading requests…");
-  google.script.run.withSuccessHandler(rows => {
-    allRequests=rows||[];renderRequests();message("Updated just now.");
-  }).withFailureHandler(err => message(err.message||"Could not load requests.",true))
-    .getDashboardRequests(sessionToken);
-}
-function renderRequests(){
-  const q=$("filter").value.trim().toLowerCase();
-  const rows=allRequests.filter(r=>(r.name+" "+r.songs+" "+r.contribution+" "+r.status).toLowerCase().includes(q));
-  $("count").textContent=rows.length+" shown · "+allRequests.length+" total";
-  const body=$("requests");body.replaceChildren();
-  if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No requests found.";tr.append(td);body.append(tr);return;}
-  rows.forEach(r=>{
-    const tr=document.createElement("tr");
-    for(const value of [r.submitted,r.name,r.songs,r.contribution]){
-      const td=document.createElement("td");td.textContent=value;if(value===r.songs)td.className="songs";tr.append(td);
-    }
-    const td=document.createElement("td"),select=document.createElement("select");select.className="status";
-    ["New","Accepted","Played","Unable"].forEach(status=>{const o=document.createElement("option");o.value=status;o.textContent=status;select.append(o);});
-    select.value=r.status;select.addEventListener("change",()=>{
-      select.disabled=true;
-      google.script.run.withSuccessHandler(()=>{r.status=select.value;select.disabled=false;message("Status saved.");})
-        .withFailureHandler(err=>{select.value=r.status;select.disabled=false;message(err.message||"Could not save status.",true);})
-        .updateRequestStatus(sessionToken,r.id,select.value);
-    });
-    td.append(select);tr.append(td);body.append(tr);
-  });
-}
-$("refresh").addEventListener("click",loadRequests);
-$("filter").addEventListener("input",renderRequests);
-</script>
-</body>
-</html>
+let token="",songs=[],requests=[];const $=id=>document.getElementById(id);
+function msg(id,value,error){$(id).textContent=value;$(id).className=error?"error":"muted";}
+function tab(which){const c=which==="catalog";$("catalog-panel").classList.toggle("hidden",!c);$("requests-panel").classList.toggle("hidden",c);$("tab-catalog").setAttribute("aria-selected",String(c));$("tab-requests").setAttribute("aria-selected",String(!c));if(c)loadSongs();else loadRequests();}
+$("tab-catalog").addEventListener("click",()=>tab("catalog"));$("tab-requests").addEventListener("click",()=>tab("requests"));
+$("login-form").addEventListener("submit",e=>{e.preventDefault();$("login-message").textContent="Signing in…";google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){$("login-message").textContent="Password not recognized.";return;}token=r.token;$("login").hidden=true;$("app").hidden=false;loadSongs();}).withFailureHandler(err=>$("login-message").textContent=err.message||"Sign-in failed.").authenticateDashboard($("password").value);});
+function loadSongs(){msg("catalog-message","Loading catalog…");google.script.run.withSuccessHandler(r=>{songs=r||[];drawSongs();msg("catalog-message","Catalog updated.");}).withFailureHandler(e=>msg("catalog-message",e.message||"Could not load catalog.",true)).getCatalog(token);}
+function drawSongs(){const q=$("catalog-filter").value.trim().toLowerCase(),rows=songs.filter(s=>(s.title+" "+s.artist+" "+s.genre).toLowerCase().includes(q));$("catalog-count").textContent=rows.length+" shown · "+songs.length+" total";const body=$("catalog-rows");body.replaceChildren();if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No songs found.";tr.append(td);body.append(tr);return;}rows.forEach(s=>{const tr=document.createElement("tr");[s.title,s.artist,s.year,s.decade,s.genre].forEach(v=>{const td=document.createElement("td");td.textContent=v||"";tr.append(td);});const td=document.createElement("td"),edit=document.createElement("button"),del=document.createElement("button");edit.type="button";del.type="button";edit.className="small";del.className="small danger";edit.textContent="Edit";del.textContent="Remove";del.style.marginLeft="6px";edit.addEventListener("click",()=>editSong(s));del.addEventListener("click",()=>removeSong(s));td.append(edit,del);tr.append(td);body.append(tr);});}
+function editSong(s){$("song-id").value=s?s.id:"";$("song-title").value=s?s.title:"";$("song-artist").value=s?s.artist:"";$("song-year").value=s?s.year:"";$("song-decade").value=s?s.decade:"";$("song-bpm").value=s?s.bpm:"";$("song-genre").value=s?s.genre:"";$("song-categories").value=s?s.categories:"";$("editor-title").textContent=s?"Edit song":"Add a song";$("song-editor").classList.remove("hidden");$("song-title").focus();}
+function closeEditor(){$("song-editor").classList.add("hidden");$("song-form").reset();$("song-id").value="";}
+$("new-song").addEventListener("click",()=>editSong(null));$("cancel-song").addEventListener("click",closeEditor);$("catalog-filter").addEventListener("input",drawSongs);$("refresh-catalog").addEventListener("click",loadSongs);
+$("song-form").addEventListener("submit",e=>{e.preventDefault();const s={id:$("song-id").value,title:$("song-title").value,artist:$("song-artist").value,year:$("song-year").value,decade:$("song-decade").value,bpm:$("song-bpm").value,genre:$("song-genre").value,categories:$("song-categories").value};msg("catalog-message","Saving song…");google.script.run.withSuccessHandler(()=>{closeEditor();loadSongs();msg("catalog-message","Song saved.");}).withFailureHandler(err=>msg("catalog-message",err.message||"Could not save song.",true)).saveCatalogSong(token,s);});
+function removeSong(s){if(!confirm("Remove "+s.title+" by "+s.artist+" from the public catalog?"))return;msg("catalog-message","Removing song…");google.script.run.withSuccessHandler(()=>{loadSongs();msg("catalog-message","Song removed.");}).withFailureHandler(e=>msg("catalog-message",e.message||"Could not remove song.",true)).deleteCatalogSong(token,s.id);}
+function loadRequests(){msg("request-message","Loading requests…");google.script.run.withSuccessHandler(r=>{requests=r||[];drawRequests();msg("request-message","Updated just now.");}).withFailureHandler(e=>msg("request-message",e.message||"Could not load requests.",true)).getDashboardRequests(token);}
+function drawRequests(){const q=$("request-filter").value.trim().toLowerCase(),rows=requests.filter(r=>(r.name+" "+r.songs+" "+r.contribution+" "+r.status).toLowerCase().includes(q));$("request-count").textContent=rows.length+" shown · "+requests.length+" total";const body=$("request-rows");body.replaceChildren();if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No requests found.";tr.append(td);body.append(tr);return;}rows.forEach(r=>{const tr=document.createElement("tr");[r.submitted,r.name,r.songs,r.contribution].forEach(v=>{const td=document.createElement("td");td.textContent=v;if(v===r.songs)td.className="songs";tr.append(td);});const td=document.createElement("td"),sel=document.createElement("select");["New","Accepted","Played","Unable"].forEach(v=>{const o=document.createElement("option");o.value=v;o.textContent=v;sel.append(o);});sel.value=r.status;sel.addEventListener("change",()=>{const next=sel.value;sel.disabled=true;google.script.run.withSuccessHandler(()=>{r.status=next;sel.disabled=false;msg("request-message","Status saved.");}).withFailureHandler(e=>{sel.value=r.status;sel.disabled=false;msg("request-message",e.message||"Could not save status.",true);}).updateRequestStatus(token,r.id,next);});td.append(sel);tr.append(td);body.append(tr);});}
+$("request-filter").addEventListener("input",drawRequests);$("refresh-requests").addEventListener("click",loadRequests);
+</script></body></html>
