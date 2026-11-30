@@ -347,7 +347,7 @@ td {
                 <label class="choice"><input type="radio" name="contribution" value="cash"> I have already put at least $20 in the tip jar.</label>
                 <p class="request-note">For four or more songs, you must already have placed at least $20 in the tip jar. Cash-tip selections are claims for Dave to confirm at the venue.</p>
             </div>
-            <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them. Your request is sent to Dave for review; payment is not verified automatically.</p>
+            <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them. Any cash-tip claim is checked by Dave at the venue.</p>
             <form id="request-submit-form" method="post" target="request-response">
                 <input type="hidden" name="firstName" id="submit-first-name">
                 <input type="hidden" name="songs" id="submit-songs">
@@ -412,6 +412,7 @@ td {
         <tbody id="body"></tbody>
     </table>
 
+</main>
 <div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center"><a id="admin-link" href="#" hidden style="color:#8793a3;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase">Admin</a></div>
 <script>
 
@@ -3493,6 +3494,7 @@ function updateSubmitState() {
     if (!REQUEST_ENDPOINT) {
         $("submit-status").textContent = "The secure request service is being connected; submissions are not active yet.";
     } else if (!allowed && count >= 4 && contribution === "none") {
+        $("submit-status").textContent = "A $20+ cash tip already placed in the tip jar is required for four or more songs.";
     } else if (!allowed) {
         $("submit-status").textContent = "Choose at least one song and enter your first name to submit.";
     } else {
