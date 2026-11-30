@@ -340,17 +340,12 @@ td {
         <div class="request-checkout">
             <label for="guest-name">Your first name</label>
             <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name">
-            <div class="rule" id="contribution-rule">Choose songs to see the contribution options.</div>
+            <div class="rule" id="contribution-rule">Choose songs to see the contribution requirements.</div>
             <div id="contribution-options" hidden>
                 <label>Contribution</label>
                 <label class="choice"><input type="radio" name="contribution" value="none" checked> No contribution — available for requests of up to 3 songs.</label>
-                <label class="choice"><input type="radio" name="contribution" value="venmo"> I'll contribute at least $20 through Venmo.</label>
-                <label class="choice"><input type="radio" name="contribution" value="cash"> I've already put at least $20 in Dave's tip jar.</label>
-                    <p class="request-note">For four or more songs, choose the $20 Venmo contribution or the cash-tip option if you've already tipped Dave at least $20 in person. Cash-tip selections are claims for Dave to confirm at the venue. Venmo payments are not automatically verified.</p>
-                <div id="venmo-payment" hidden>
-                    <p class="request-note"><strong>Venmo contribution:</strong> Scan this code to send your contribution before submitting your request.</p>
-                    <img src="../Venmo%20QR%20code.jpg" alt="Dave's Venmo payment QR code" width="180" height="180" loading="lazy" style="display:block;max-width:100%;height:auto;border-radius:8px;background:#fff;padding:8px">
-                </div>
+                <label class="choice"><input type="radio" name="contribution" value="cash"> I have already put at least $20 in the tip jar.</label>
+                <p class="request-note">For four or more songs, you must already have placed at least $20 in the tip jar. Cash-tip selections are claims for Dave to confirm at the venue.</p>
             </div>
             <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them. Your request is sent to Dave for review; payment is not verified automatically.</p>
             <form id="request-submit-form" method="post" target="request-response">
@@ -419,7 +414,7 @@ td {
 
 <script>
 
-    const songs = [{
+    let songs = [{
         "Song Title": "(Sittin' on) The Dock of the Bay",
         "Artist": "Otis Redding",
         "Original Year": "",
@@ -3454,25 +3449,22 @@ td {
     }];
   
 const $ = x => document.getElementById(x);
-const unique = a => [...new Set(a.filter(Boolean))].sort((a, b) => a.localeCompare(b));
-
-for (const [id, vals] of [
-    ['genre', songs.map(s => s.Genre)],
-    ['decade', songs.map(s => s.Decade)],
-    ['category', songs.flatMap(s => s.Categories ? s.Categories.split('; ') : [])]
-])
-    for (const v of unique(vals)) {
-        const o = document.createElement('option');
-        o.value = v;
-        o.textContent = v;
-        $(id).append(o);
-    }
-
+const unique = a => [...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+function populateFilters() {
+  for (const id of ["genre","decade","category"]) {
+    const label = id === "genre" ? "All genres" : id === "decade" ? "All decades" : "All categories";
+    $(id).replaceChildren(new Option(label,""));
+  }
+  for (const [id,values] of [["genre",songs.map(s=>s.Genre)],["decade",songs.map(s=>s.Decade)],["category",songs.flatMap(s=>s.Categories?s.Categories.split("; "):[])]]) {
+    for (const value of unique(values)) $(id).add(new Option(value,value));
+  }
+}
+populateFilters();
 
 const requestSelections = [];
 
 // Set this to the deployed Google Apps Script web-app URL after Dave authorizes setup.
-const REQUEST_ENDPOINT = "";
+const APP_SCRIPT_URL = "";\nconst REQUEST_ENDPOINT = APP_SCRIPT_URL;
 const submitButton = $("submit-request");
 const submitForm = $("request-submit-form");
 const responseFrame = $("request-response");
@@ -3496,11 +3488,9 @@ function updateSubmitState() {
     const allowed = count > 0 && name.length > 0 &&
         (count <= 3 || contribution !== "none");
     submitButton.disabled = !REQUEST_ENDPOINT || !allowed || submissionPending;
-    $("venmo-payment").hidden = contribution !== "venmo";
     if (!REQUEST_ENDPOINT) {
         $("submit-status").textContent = "The secure request service is being connected; submissions are not active yet.";
     } else if (!allowed && count >= 4 && contribution === "none") {
-        $("submit-status").textContent = "Choose the $20 Venmo contribution or the eligible cash-tip option to submit four or more songs.";
     } else if (!allowed) {
         $("submit-status").textContent = "Choose at least one song and enter your first name to submit.";
     } else {
@@ -3547,10 +3537,9 @@ function updateContributionOptions() {
     } else if (count <= 3) {
         rule.textContent = count + ' song' + (count === 1 ? '' : 's') + ' selected. A contribution is optional for requests of up to three songs.';
     } else {
-        rule.textContent = count + ' songs selected. Four or more songs require a minimum $20 contribution, or a $20+ cash tip already placed in Dave’s tip jar.';
+        rule.textContent = count + ' songs selected. Four or more songs require a $20+ cash tip already placed in the tip jar.';
         const noContribution = document.querySelector('input[name="contribution"][value="none"]');
         if (noContribution.checked) {
-            document.querySelector('input[name="contribution"][value="venmo"]').checked = true;
         }
     }
     const noContribution = document.querySelector('input[name="contribution"][value="none"]');
@@ -3653,6 +3642,23 @@ function render() {
 
 updateRequestCart();
 render();
+
+window.handleSongCatalog = function(payload) {
+  if (!payload || !Array.isArray(payload.songs) || !payload.songs.length) return;
+  const selected=requestSelections.map(item=>item.song["Song Title"]+"|"+item.song.Artist);
+  songs=payload.songs.map(s=>({"Song Title":s.title,Artist:s.artist,"Original Year":s.year,Decade:s.decade,BPM:s.bpm,Genre:s.genre,Categories:s.categories}));
+  requestSelections.length=0;
+  selected.forEach(key=>{const song=songs.find(s=>s["Song Title"]+"|"+s.Artist===key);if(song)requestSelections.push({song});});
+  populateFilters();updateRequestCart();render();
+};
+function connectCatalog() {
+  if (!APP_SCRIPT_URL) return;
+  const script=document.createElement("script");script.src=APP_SCRIPT_URL+"?callback=handleSongCatalog";
+  script.onerror=()=>$("submit-status").textContent="The live catalog could not be reached. Showing the saved catalog copy for now.";
+  document.head.appendChild(script);
+  const admin=$("admin-link");admin.href=APP_SCRIPT_URL+"?view=dashboard";admin.hidden=false;
+}
+connectCatalog();
 </script>
 
 <!-- Metricool tracking -->
@@ -3671,6 +3677,7 @@ loadScript(function() {
 });
 </script>
 
+<div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center"><a id="admin-link" href="#" hidden style="color:#8793a3;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase">Admin</a></div>
 </body>
 </html>
 
