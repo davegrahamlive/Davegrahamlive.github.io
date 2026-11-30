@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{color-scheme:dark;--bg:#090b10;--panel:#121722;--blue:#2385e8;--yellow:#fff000;--white:#f5f7fa;--muted:#aab3c0;--border:#293445}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px/1.5 Arial,sans-serif}
+    main{max-width:1100px;margin:auto;padding:24px 16px}h1{font-size:clamp(24px,4vw,34px);margin:0 0 8px;color:var(--yellow)}
+    p{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:18px;margin:18px 0}
+    input,button,select{font:inherit;padding:11px;border-radius:6px;border:1px solid var(--border)}
+    input,select{background:#090e17;color:var(--white)}button{background:#10243a;color:var(--white);border-color:var(--blue);font-weight:bold;cursor:pointer}
+    button:hover{background:var(--blue)}.muted{color:var(--muted)}.error{color:#ff9b9b}.success{color:#8ee0ad}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;vertical-align:top;padding:11px;border-bottom:1px solid var(--border)}
+    th{color:var(--yellow);font-size:12px;text-transform:uppercase;letter-spacing:.06em}td.songs{white-space:pre-line;min-width:220px}
+    .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.toolbar input{width:min(100%,320px)}.status{min-width:120px}
+    #app[hidden],#login[hidden]{display:none}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Dave Graham Live — Song Requests</h1>
+  <p>Private stage dashboard. Keep this link and password private.</p>
+  <section id="login" class="panel">
+    <h2>Dave's sign-in</h2>
+    <form id="login-form">
+      <label for="password">Dashboard password</label><br><br>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <button type="submit">Sign in</button>
+    </form>
+    <p id="login-message" class="error" role="status"></p>
+  </section>
+  <section id="app" hidden>
+    <div class="panel toolbar">
+      <button id="refresh" type="button">Refresh requests</button>
+      <input id="filter" type="search" placeholder="Filter by guest or song">
+      <span id="count" class="muted"></span>
+    </div>
+    <div id="message" role="status" class="muted"></div>
+    <div class="panel table-wrap">
+      <table>
+        <thead><tr><th>Submitted</th><th>Guest</th><th>Songs</th><th>Contribution</th><th>Status</th></tr></thead>
+        <tbody id="requests"><tr><td colspan="5">Loading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+let sessionToken = "";
+let allRequests = [];
+const $ = id => document.getElementById(id);
+function message(text, error=false){$("message").textContent=text;$("message").className=error?"error":"muted";}
+$("login-form").addEventListener("submit", event => {
+  event.preventDefault();
+  $("login-message").textContent = "Signing in…";
+  google.script.run.withSuccessHandler(result => {
+    if(!result || !result.ok){$("login-message").textContent="Password not recognized.";return;}
+    sessionToken=result.token;
+    $("login").hidden=true;$("app").hidden=false;
+    loadRequests();
+  }).withFailureHandler(err => {$("login-message").textContent=err.message||"Sign-in failed.";})
+    .authenticateDashboard($("password").value);
+});
+function loadRequests(){
+  message("Loading requests…");
+  google.script.run.withSuccessHandler(rows => {
+    allRequests=rows||[];renderRequests();message("Updated just now.");
+  }).withFailureHandler(err => message(err.message||"Could not load requests.",true))
+    .getDashboardRequests(sessionToken);
+}
+function renderRequests(){
+  const q=$("filter").value.trim().toLowerCase();
+  const rows=allRequests.filter(r=>(r.name+" "+r.songs+" "+r.contribution+" "+r.status).toLowerCase().includes(q));
+  $("count").textContent=rows.length+" shown · "+allRequests.length+" total";
+  const body=$("requests");body.replaceChildren();
+  if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=5;td.textContent="No requests found.";tr.append(td);body.append(tr);return;}
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+    for(const value of [r.submitted,r.name,r.songs,r.contribution]){
+      const td=document.createElement("td");td.textContent=value;if(value===r.songs)td.className="songs";tr.append(td);
+    }
+    const td=document.createElement("td"),select=document.createElement("select");select.className="status";
+    ["New","Accepted","Played","Unable"].forEach(status=>{const o=document.createElement("option");o.value=status;o.textContent=status;select.append(o);});
+    select.value=r.status;select.addEventListener("change",()=>{
+      select.disabled=true;
+      google.script.run.withSuccessHandler(()=>{r.status=select.value;select.disabled=false;message("Status saved.");})
+        .withFailureHandler(err=>{select.value=r.status;select.disabled=false;message(err.message||"Could not save status.",true);})
+        .updateRequestStatus(sessionToken,r.id,select.value);
+    });
+    td.append(select);tr.append(td);body.append(tr);
+  });
+}
+$("refresh").addEventListener("click",loadRequests);
+$("filter").addEventListener("input",renderRequests);
+</script>
+</body>
+</html>
