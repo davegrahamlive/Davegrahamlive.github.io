@@ -242,6 +242,9 @@ td {
 .request-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .request-name { max-width: 360px; margin: 12px 0; }
 .request-note { color: var(--muted); font-size: 12px; }
+#submit-request { margin-top: 10px; border: 1px solid var(--yellow); border-radius: 6px; padding: 11px 16px; background: var(--yellow); color: #090b10; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+#submit-request:disabled { opacity: .45; cursor: not-allowed; }
+#request-response:not([hidden]) { display: block; }
 @media (max-width: 650px) {
     th:last-child, td:last-child { display: table-cell; }
     .add-song { font-size: 11px; padding: 6px; }
@@ -343,10 +346,25 @@ td {
                 <label class="choice"><input type="radio" name="contribution" value="none" checked> No contribution — available for requests of up to 3 songs.</label>
                 <label class="choice"><input type="radio" name="contribution" value="venmo"> I'll contribute at least $20 through Venmo.</label>
                 <label class="choice"><input type="radio" name="contribution" value="cash"> I've already put at least $20 in Dave's tip jar.</label>
-                <p class="request-note">For four or more songs, choose the $20 Venmo contribution or the cash-tip option if you've already tipped Dave at least $20 in person. Cash-tip selections are claims for Dave to confirm at the venue.</p>
+                    <p class="request-note">For four or more songs, choose the $20 Venmo contribution or the cash-tip option if you've already tipped Dave at least $20 in person. Cash-tip selections are claims for Dave to confirm at the venue. Venmo payments are not automatically verified.</p>
+                <div id="venmo-payment" hidden>
+                    <p class="request-note"><strong>Venmo contribution:</strong> Scan this code to send your contribution before submitting your request.</p>
+                    <img src="../Venmo%20QR%20code.jpg" alt="Dave's Venmo payment QR code" width="180" height="180" loading="lazy" style="display:block;max-width:100%;height:auto;border-radius:8px;background:#fff;padding:8px">
+                </div>
             </div>
-            <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them. Online submission will be enabled after the secure request service is connected.</p>
-            <button type="button" class="submit-placeholder" disabled>Request submission coming next</button>
+            <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them. Your request is sent to Dave for review; payment is not verified automatically.</p>
+            <form id="request-submit-form" method="post" target="request-response">
+                <input type="hidden" name="firstName" id="submit-first-name">
+                <input type="hidden" name="songs" id="submit-songs">
+                <input type="hidden" name="contribution" id="submit-contribution">
+                <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+                    <label for="website-field">Leave this field empty</label>
+                    <input type="text" name="website" id="website-field" tabindex="-1" autocomplete="off">
+                </div>
+                <button type="submit" id="submit-request" disabled>Submit song request</button>
+                <p class="request-note" id="submit-status" role="status">The secure request service is being connected.</p>
+            </form>
+            <iframe name="request-response" id="request-response" title="Song request submission result" hidden style="width:100%;min-height:190px;border:1px solid var(--border);border-radius:8px;margin-top:12px;background:#121722"></iframe>
         </div>
         <p class="request-note">Requests are not guaranteed performances. Dave decides whether and when to play each request.</p>
     </section>
@@ -3453,6 +3471,63 @@ for (const [id, vals] of [
 
 const requestSelections = [];
 
+// Set this to the deployed Google Apps Script web-app URL after Dave authorizes setup.
+const REQUEST_ENDPOINT = "";
+const submitButton = $("submit-request");
+const submitForm = $("request-submit-form");
+const responseFrame = $("request-response");
+
+function selectedContribution() {
+    return document.querySelector('input[name="contribution"]:checked')?.value || "none";
+}
+
+function updateSubmitState() {
+    const name = $("guest-name").value.trim();
+    const count = requestSelections.length;
+    const contribution = selectedContribution();
+    const allowed = count > 0 && name.length > 0 &&
+        (count <= 3 || contribution !== "none");
+    submitButton.disabled = !REQUEST_ENDPOINT || !allowed;
+    $("venmo-payment").hidden = contribution !== "venmo";
+    if (!REQUEST_ENDPOINT) {
+        $("submit-status").textContent = "The secure request service is being connected; submissions are not active yet.";
+    } else if (!allowed && count >= 4 && contribution === "none") {
+        $("submit-status").textContent = "Choose the $20 Venmo contribution or the eligible cash-tip option to submit four or more songs.";
+    } else if (!allowed) {
+        $("submit-status").textContent = "Choose at least one song and enter your first name to submit.";
+    } else {
+        $("submit-status").textContent = "Ready to send your request to Dave.";
+    }
+}
+
+submitForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!REQUEST_ENDPOINT) return;
+    const name = $("guest-name").value.trim();
+    const contribution = selectedContribution();
+    if (!name || !requestSelections.length || (requestSelections.length >= 4 && contribution === "none")) {
+        updateSubmitState();
+        return;
+    }
+    $("submit-first-name").value = name;
+    $("submit-songs").value = JSON.stringify(requestSelections.map(item => ({
+        title: item.song["Song Title"],
+        artist: item.song.Artist
+    })));
+    $("submit-contribution").value = contribution;
+    submitForm.action = REQUEST_ENDPOINT;
+    responseFrame.hidden = false;
+    $("submit-status").textContent = "Sending your request… The result will appear below.";
+    submitButton.disabled = true;
+    submitForm.submit();
+    window.setTimeout(() => updateSubmitState(), 1500);
+});
+
+$("guest-name").addEventListener("input", updateSubmitState);
+document.querySelectorAll('input[name="contribution"]').forEach(input =>
+    input.addEventListener("change", updateSubmitState)
+);
+
 
 function updateContributionOptions() {
     const count = requestSelections.length;
@@ -3500,6 +3575,7 @@ function updateRequestCart() {
     }
     $('clear-requests').disabled = requestSelections.length === 0;
     updateContributionOptions();
+    updateSubmitState();
 }
 
 function toggleRequest(song) {
