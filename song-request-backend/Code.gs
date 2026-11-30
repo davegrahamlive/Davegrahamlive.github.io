@@ -114,11 +114,14 @@ function saveCatalogSong(token,song){
   if(year&&!/^\d{4}$/.test(year))throw new Error("Year must be four digits or blank.");
   const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"),sheet=SpreadsheetApp.openById(id).getSheetByName("Songs");
   const last=sheet.getLastRow(),rows=last>1?sheet.getRange(2,1,last-1,SONG_HEADERS.length).getValues():[],songId=cleanText_(song.id,80)||Utilities.getUuid();
+  let existingRow=0;
   for(let i=0;i<rows.length;i++){
-    if(String(rows[i][0])===songId){sheet.getRange(i+2,1,1,SONG_HEADERS.length).setValues([[songId,title,artist,year,cleanText_(song.decade,12),cleanText_(song.bpm,5),cleanText_(song.genre,80),cleanText_(song.categories,160),true]]);return {ok:true,id:songId};}
+    if(String(rows[i][0])===songId){existingRow=i+2;continue;}
     if(String(rows[i][1]).toLowerCase()===title.toLowerCase()&&String(rows[i][2]).toLowerCase()===artist.toLowerCase()&&String(rows[i][8]).toLowerCase()!=="false")throw new Error("That song and artist are already in the catalog.");
   }
-  sheet.appendRow([songId,title,artist,year,cleanText_(song.decade,12),cleanText_(song.bpm,5),cleanText_(song.genre,80),cleanText_(song.categories,160),true]);return {ok:true,id:songId};
+  const values=[songId,title,artist,year,cleanText_(song.decade,12),cleanText_(song.bpm,5),cleanText_(song.genre,80),cleanText_(song.categories,160),true];
+  if(existingRow)sheet.getRange(existingRow,1,1,SONG_HEADERS.length).setValues([values]);else sheet.appendRow(values);
+  return {ok:true,id:songId};
 }
 function deleteCatalogSong(token,songId){
   requireDashboard_(token);
