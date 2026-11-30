@@ -9,22 +9,19 @@ Add a mobile-first song request experience to the existing catalog at `/songs/`.
 - The contact page's Formspree event inquiry and MailerLite signup are separate workflows and must not be repurposed for song requests.
 
 ## Guest experience
-1. Browse and search the existing catalog.
+1. Browse and search the catalog.
 2. Select songs into a request list.
-3. Enter a first name and review the request before submitting.
-4. Show clear contribution rules before submission:
-   - Up to three songs: contribution optional.
-   - Four or more songs: $20 minimum contribution.
-   - A guest who has already placed at least $20 in Dave's physical tip jar can choose the cash-tip option instead of paying through Venmo again.
-5. Explain that requests are not guarantees; Dave decides whether and when to play them.
-6. After submission, show a confirmation and links back into Dave Graham Live: upcoming events, promo video, reviews, mailing list, and merchandise.
+3. Enter a first name and review the request.
+4. Up to three songs: contribution optional. Four or more: a $20+ cash tip must already have been placed in the tip jar; Dave verifies in person.
+5. Requests are not guarantees; Dave decides whether and when to play them.
+6. Venmo is deferred as a future convenience.
 
 ## Dave's stage workflow
 - Private dashboard, not linked publicly or exposed without authentication.
 - Show incoming requests in near-real time.
 - Include guest name, selected songs, submission time, contribution method/claim, and status.
 - Statuses: New, Accepted, Played, Unable.
-- Cash and Venmo contributions must be recorded distinctly.
+- Cash-tip declarations are recorded as claims for Dave to verify. Venmo is deferred.
 - Do not represent Venmo as automatically verified unless a payment-provider integration is implemented and tested.
 
 ## Initial technical direction
@@ -43,13 +40,10 @@ Add a mobile-first song request experience to the existing catalog at `/songs/`.
 
 ## Current checkpoint (2026-11-29)
 
-- Branch: `feature/song-request-system`; all implementation commits are confined to this branch.
-- Existing song catalog and request cart retained.
-- Guest checkout now builds a submission payload, applies the contribution rules, displays the existing Venmo QR image when selected, and posts to a configurable Apps Script endpoint in an embedded response frame.
-- Added `song-request-backend/Code.gs`: server-side validation, duplicate-submit suppression, Google Sheets storage, and password-protected dashboard API.
-- Added `song-request-backend/Dashboard.html`: private request list and status controls (New, Accepted, Played, Unable).
-- Added `song-request-backend/README.md`: setup and deployment instructions.
-- The public endpoint is intentionally not configured yet (`REQUEST_ENDPOINT` is blank). No requests can be submitted until Dave authorizes the Apps Script project, runs setup, deploys the web app, and supplies its URL.
-- Dashboard password and spreadsheet ID are kept in Apps Script Script Properties, not public website code.
-- Venmo payment is not automatically verified; cash-tip choices are recorded as claims for Dave to verify in person.
-- No changes to `main`, no merge, and no live deployment.
+- Branch: `feature/song-request-system`; no merge to `main` or live deployment.
+- Apps Script architecture: a private `Songs` tab is the canonical catalog, with a separate `Requests` tab.
+- The initial 379-song catalog is packaged in `CatalogSeed.gs` for one-time import.
+- The Admin dashboard contains Song Catalog and Requests sections; catalog actions are password-protected.
+- The public Song List uses a read-only JSONP feed from Apps Script when `APP_SCRIPT_URL` is configured, and retains its bundled list as a fallback until then.
+- Venmo is out of scope for this build. Up to three songs are contribution-free; four or more require a $20+ cash tip already placed in the tip jar.
+- Dave must authorize Apps Script setup and deployment. No live site changes have been published.
