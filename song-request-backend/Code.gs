@@ -105,7 +105,7 @@ function getCatalog(token){
   requireDashboard_(token);
   const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"),sheet=SpreadsheetApp.openById(id).getSheetByName("Songs");
   if(!sheet||sheet.getLastRow()<2)return [];
-  return sheet.getRange(2,1,sheet.getLastRow()-1,SONG_HEADERS.length).getValues().map(r=>({id:String(r[0]),title:String(r[1]),artist:String(r[2]),year:String(r[3]),decade:String(r[4]),bpm:String(r[5]),genre:String(r[6]),categories:String(r[7]),active:r[8]===true||String(r[8]).toLowerCase()==="true"})).sort((a,b)=>a.title.localeCompare(b.title));
+  return sheet.getRange(2,1,sheet.getLastRow()-1,SONG_HEADERS.length).getValues().filter(r=>r[8]===true||String(r[8]).toLowerCase()==="true").map(r=>({id:String(r[0]),title:String(r[1]),artist:String(r[2]),year:String(r[3]),decade:String(r[4]),bpm:String(r[5]),genre:String(r[6]),categories:String(r[7]),active:true})).sort((a,b)=>a.title.localeCompare(b.title));
 }
 function saveCatalogSong(token,song){
   requireDashboard_(token);song=song||{};
