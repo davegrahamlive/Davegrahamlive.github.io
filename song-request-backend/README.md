@@ -53,4 +53,4 @@ Sign in with the password stored in Script Properties. Keep this URL and passwor
 
 ## Important release boundary
 
-Do not merge this branch into `main), publish a new GitHub Pages deployment, or announce the feature until Dave has reviewed and explicitly approved it. Updating the Apps Script deployment and configuring the endpoint are separate from the public website release.
+Do not merge this branch into `main`, publish a new GitHub Pages deployment, or announce the feature until Dave has reviewed and explicitly approved it. Updating the Apps Script deployment and configuring the endpoint are separate from the public website release.
