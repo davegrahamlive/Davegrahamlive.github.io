@@ -3542,10 +3542,7 @@ function updateContributionOptions() {
         rule.textContent = count + ' song' + (count === 1 ? '' : 's') + ' selected. A contribution is optional for requests of up to three songs.';
     } else {
         rule.textContent = count + ' songs selected. Four or more songs require a $20+ cash tip already placed in the tip jar.';
-        const noContribution = document.querySelector('input[name="contribution"][value="none"]');
-        if (noContribution.checked) {
-            document.querySelector('input[name="contribution"][value="cash"]').checked = true;
-        }
+        // The guest must actively choose the cash-tip declaration.
     }
     const noContribution = document.querySelector('input[name="contribution"][value="none"]');
     noContribution.disabled = count > 3;
@@ -3658,7 +3655,7 @@ window.handleSongCatalog = function(payload) {
 };
 function connectCatalog() {
   if (!APP_SCRIPT_URL) return;
-  const script=document.createElement("script");script.src=APP_SCRIPT_URL+"?callback=handleSongCatalog";
+  const script=document.createElement("script");script.src=APP_SCRIPT_URL+"?callback=handleSongCatalog&v="+Date.now();
   script.onerror=()=>$("submit-status").textContent="The live catalog could not be reached. Showing the saved catalog copy for now.";
   document.head.appendChild(script);
   const admin=$("admin-link");admin.href=APP_SCRIPT_URL+"?view=dashboard";admin.hidden=false;
