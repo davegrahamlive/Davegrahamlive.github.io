@@ -412,6 +412,7 @@ td {
         <tbody id="body"></tbody>
     </table>
 
+<div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center"><a id="admin-link" href="#" hidden style="color:#8793a3;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase">Admin</a></div>
 <script>
 
     let songs = [{
@@ -3541,6 +3542,7 @@ function updateContributionOptions() {
         rule.textContent = count + ' songs selected. Four or more songs require a $20+ cash tip already placed in the tip jar.';
         const noContribution = document.querySelector('input[name="contribution"][value="none"]');
         if (noContribution.checked) {
+            document.querySelector('input[name="contribution"][value="cash"]').checked = true;
         }
     }
     const noContribution = document.querySelector('input[name="contribution"][value="none"]');
@@ -3678,7 +3680,6 @@ loadScript(function() {
 });
 </script>
 
-<div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center"><a id="admin-link" href="#" hidden style="color:#8793a3;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase">Admin</a></div>
 </body>
 </html>
 
