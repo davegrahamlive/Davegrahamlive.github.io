@@ -332,7 +332,7 @@ td {
 
     <section class="request-cart" aria-live="polite">
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
-        <p>Select songs from the catalog below. You can add up to three songs to a standard request. Larger requests and contribution options will be explained when the secure submission service is connected.</p>
+        <p>Select songs from the catalog below, enter your first name, and review the contribution options before sending your request.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
@@ -3476,6 +3476,14 @@ const REQUEST_ENDPOINT = "";
 const submitButton = $("submit-request");
 const submitForm = $("request-submit-form");
 const responseFrame = $("request-response");
+let submissionPending = false;
+responseFrame.addEventListener("load", () => {
+    if (submissionPending) {
+        submissionPending = false;
+        updateSubmitState();
+        $("submit-status").textContent = "Submission response received. Review the result above.";
+    }
+});
 
 function selectedContribution() {
     return document.querySelector('input[name="contribution"]:checked')?.value || "none";
@@ -3487,7 +3495,7 @@ function updateSubmitState() {
     const contribution = selectedContribution();
     const allowed = count > 0 && name.length > 0 &&
         (count <= 3 || contribution !== "none");
-    submitButton.disabled = !REQUEST_ENDPOINT || !allowed;
+    submitButton.disabled = !REQUEST_ENDPOINT || !allowed || submissionPending;
     $("venmo-payment").hidden = contribution !== "venmo";
     if (!REQUEST_ENDPOINT) {
         $("submit-status").textContent = "The secure request service is being connected; submissions are not active yet.";
@@ -3518,9 +3526,9 @@ submitForm.addEventListener("submit", event => {
     submitForm.action = REQUEST_ENDPOINT;
     responseFrame.hidden = false;
     $("submit-status").textContent = "Sending your request… The result will appear below.";
+    submissionPending = true;
     submitButton.disabled = true;
     submitForm.submit();
-    window.setTimeout(() => updateSubmitState(), 1500);
 });
 
 $("guest-name").addEventListener("input", updateSubmitState);
