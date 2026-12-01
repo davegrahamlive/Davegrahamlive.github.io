@@ -38,7 +38,7 @@ function doGet(e) {
     const cb=String(p.callback);
     if(!/^[A-Za-z_$][0-9A-Za-z_$]*(\.[A-Za-z_$][0-9A-Za-z_$]*)*$/.test(cb))
       return ContentService.createTextOutput("/* invalid callback */").setMimeType(ContentService.MimeType.JAVASCRIPT);
-    const data=JSON.stringify({songs:getPublicCatalog_()}).replace(/</g,"\\u003c");
+    const data=JSON.stringify({songs:getPublicCatalog_(),showMode:isShowModeOn_()}).replace(/</g,"\\u003c");
     return ContentService.createTextOutput(cb+"("+data+");").setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
   if(p.view==="dashboard") return HtmlService.createHtmlOutputFromFile("Dashboard").setTitle("Dave Graham Live — Admin").addMetaTag("viewport","width=device-width, initial-scale=1");
@@ -49,6 +49,7 @@ function doPost(e) {
   try {
     const p=(e&&e.parameter)||{};
     if(String(p.website||"").trim()) return guestResponse(true);
+    if(!isShowModeOn_()) return guestResponse(false,"Dave is not accepting song requests right now. Please check back during a live show.");
     const name=cleanText_(p.firstName,40);
     if(!name) return guestResponse(false,"Please enter your first name.");
     let selected;
@@ -74,6 +75,7 @@ function doPost(e) {
       // Check the duplicate window only after acquiring the lock so simultaneous
       // submissions with the same fingerprint cannot both pass the check.
       if(cache.get("recent:"+fingerprint)) return guestResponse(false,"That request was just received. Please wait a moment before submitting again.");
+      if(!isShowModeOn_()) return guestResponse(false,"Dave has just closed song requests. Please try again during a live show.");
       const sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
       if(!sheet) throw new Error("Requests tab is missing. Run setupRequestSystem().");
       sheet.appendRow([Utilities.getUuid(),new Date(),name,normalized.map(s=>s.title+" — "+s.artist).join("\n"),contribution==="cash"?"Cash tip claimed — verify at venue":"None","New"]);
@@ -98,6 +100,14 @@ function getPublicCatalog_(){
   return sheet.getRange(2,1,sheet.getLastRow()-1,SONG_HEADERS.length).getValues()
     .filter(r=>r[8]===true||String(r[8]).toLowerCase()==="true")
     .map(r=>({id:String(r[0]),title:String(r[1]),artist:String(r[2]),year:String(r[3]),decade:String(r[4]),bpm:String(r[5]),genre:String(r[6]),categories:String(r[7])}));
+}
+
+function isShowModeOn_(){return PropertiesService.getScriptProperties().getProperty("SHOW_MODE")==="ON";}
+function getShowMode(token){requireDashboard_(token);return {enabled:isShowModeOn_()};}
+function setShowMode(token,enabled){
+  requireDashboard_(token);
+  PropertiesService.getScriptProperties().setProperty("SHOW_MODE",enabled===true?"ON":"OFF");
+  return {enabled:isShowModeOn_()};
 }
 
 function authenticateDashboard(password){
