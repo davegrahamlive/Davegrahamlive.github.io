@@ -16,7 +16,8 @@ th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid va
 </style></head>
 <body><main><h1>Dave Graham Live — Admin</h1><p>Private tools for managing the song catalog and reviewing guest requests.</p>
 <section id="login" class="panel"><h2>Dave's sign-in</h2><form id="login-form"><label for="password">Admin password</label><br><br><input id="password" type="password" autocomplete="current-password" required> <button type="submit">Sign in</button></form><p id="login-message" class="error" role="status"></p></section>
-<section id="app" hidden>\n<section class="panel" id="show-mode-panel">
+<section id="app" hidden>
+<section class="panel" id="show-mode-panel">
 <div class="toolbar"><div><h2 style="margin:0">Live Show Controls</h2><p id="show-mode-status" style="margin:5px 0 0">Checking request availability…</p></div><span style="flex:1"></span><button id="show-mode-toggle" type="button" disabled>Loading…</button></div>
 <p>When Show Mode is OFF, guests can browse the catalog but cannot submit new requests. Existing requests remain in your history.</p>
 <p id="show-mode-message" class="muted" role="status"></p>
@@ -61,7 +62,8 @@ $("show-mode-toggle").addEventListener("click",()=>{
   $("show-mode-status").textContent="Updating…";
   google.script.run.withSuccessHandler(r=>renderShowMode(!!(r&&r.enabled))).withFailureHandler(e=>{msg("show-mode-message",e.message||"Could not change Show Mode.",true);loadShowMode();}).setShowMode(token,next);
 });
-\nfunction loadSongs(){msg("catalog-message","Loading catalog…");google.script.run.withSuccessHandler(r=>{songs=r||[];drawSongs();msg("catalog-message","Catalog updated.");}).withFailureHandler(e=>msg("catalog-message",e.message||"Could not load catalog.",true)).getCatalog(token);}
+
+function loadSongs(){msg("catalog-message","Loading catalog…");google.script.run.withSuccessHandler(r=>{songs=r||[];drawSongs();msg("catalog-message","Catalog updated.");}).withFailureHandler(e=>msg("catalog-message",e.message||"Could not load catalog.",true)).getCatalog(token);}
 function drawSongs(){const q=$("catalog-filter").value.trim().toLowerCase(),rows=songs.filter(s=>(s.title+" "+s.artist+" "+s.genre).toLowerCase().includes(q));$("catalog-count").textContent=rows.length+" shown · "+songs.length+" total";const body=$("catalog-rows");body.replaceChildren();if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No songs found.";tr.append(td);body.append(tr);return;}rows.forEach(s=>{const tr=document.createElement("tr");[s.title,s.artist,s.year,s.decade,s.genre].forEach(v=>{const td=document.createElement("td");td.textContent=v||"";tr.append(td);});const td=document.createElement("td"),edit=document.createElement("button"),del=document.createElement("button");edit.type="button";del.type="button";edit.className="small";del.className="small danger";edit.textContent="Edit";del.textContent="Remove";del.style.marginLeft="6px";edit.addEventListener("click",()=>editSong(s));del.addEventListener("click",()=>removeSong(s));td.append(edit,del);tr.append(td);body.append(tr);});}
 function editSong(s){$("song-id").value=s?s.id:"";$("song-title").value=s?s.title:"";$("song-artist").value=s?s.artist:"";$("song-year").value=s?s.year:"";$("song-decade").value=s?s.decade:"";$("song-bpm").value=s?s.bpm:"";$("song-genre").value=s?s.genre:"";$("song-categories").value=s?s.categories:"";$("editor-title").textContent=s?"Edit song":"Add a song";$("song-editor").classList.remove("hidden");$("song-title").focus();}
 function closeEditor(){$("song-editor").classList.add("hidden");$("song-form").reset();$("song-id").value="";}
