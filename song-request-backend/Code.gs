@@ -63,7 +63,7 @@ function doPost(e) {
     if(normalized.length>=4&&contribution!=="cash") return guestResponse(false,"Four or more songs require a $20+ cash tip already placed in the tip jar.");
     const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
     if(!id) return guestResponse(false,"The request service is not configured yet. Please ask Dave for help.");
-    const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,name.toLowerCase()+"|"+normalized.map(s=>s.title.toLowerCase()).join("|")).map(b=>("0"+(b&255).toString(16)).slice(-2)).join("");
+    const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,name.toLowerCase()+"|"+normalized.map(s=>s.title.toLowerCase()+"|"+s.artist.toLowerCase()).join("||")).map(b=>("0"+(b&255).toString(16)).slice(-2)).join("");
     const cache=CacheService.getScriptCache();
     if(cache.get("recent:"+fingerprint)) return guestResponse(false,"That request was just received. Please wait a moment before submitting again.");
     const lock=LockService.getScriptLock();lock.waitLock(10000);
