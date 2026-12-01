@@ -65,9 +65,11 @@ function doPost(e) {
     if(!id) return guestResponse(false,"The request service is not configured yet. Please ask Dave for help.");
     const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,name.toLowerCase()+"|"+normalized.map(s=>s.title.toLowerCase()+"|"+s.artist.toLowerCase()).join("||")).map(b=>("0"+(b&255).toString(16)).slice(-2)).join("");
     const cache=CacheService.getScriptCache();
-    if(cache.get("recent:"+fingerprint)) return guestResponse(false,"That request was just received. Please wait a moment before submitting again.");
     const lock=LockService.getScriptLock();lock.waitLock(10000);
     try{
+      // Check the duplicate window only after acquiring the lock so simultaneous
+      // submissions with the same fingerprint cannot both pass the check.
+      if(cache.get("recent:"+fingerprint)) return guestResponse(false,"That request was just received. Please wait a moment before submitting again.");
       const sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
       if(!sheet) throw new Error("Requests tab is missing. Run setupRequestSystem().");
       sheet.appendRow([Utilities.getUuid(),new Date(),name,normalized.map(s=>s.title+" — "+s.artist).join("\n"),contribution==="cash"?"Cash tip claimed — verify at venue":"None","New"]);
