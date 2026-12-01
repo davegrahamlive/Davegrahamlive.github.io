@@ -24,7 +24,7 @@ Venmo is intentionally out of the current workflow. The contribution field is ke
 4. Add an HTML file named exactly `Dashboard` and paste this folder's `Dashboard.html`.
 5. Add a script file named `CatalogSeed` and paste this folder's `CatalogSeed.gs`.
 6. In **Project Settings → Script Properties**, add `DASHBOARD_PASSWORD` with a strong, unique password.
-7. Run `setupRequestSystem_` once and approve Google's authorization prompt. It creates the private spreadsheet, a `Requests` tab, and a `Songs` tab seeded with the existing catalog. Re-running setup does not overwrite existing rows.
+7. Run `setupRequestSystem` once and approve Google's authorization prompt. It creates the private spreadsheet, a `Requests` tab, and a `Songs` tab seeded with the existing catalog. Re-running setup does not overwrite existing rows.
 8. Select **Deploy → New deployment → Web app**:
    - Execute as: **Me**
    - Who has access: **Anyone**
