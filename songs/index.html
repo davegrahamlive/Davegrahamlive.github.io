@@ -3583,6 +3583,10 @@ function toggleRequest(song) {
     if (index >= 0) {
         requestSelections.splice(index, 1);
     } else {
+        if (requestSelections.length >= 30) {
+            $("submit-status").textContent = "You can select up to 30 songs per request. Remove a song before adding another.";
+            return;
+        }
         requestSelections.push({ song });
     }
     updateRequestCart();
