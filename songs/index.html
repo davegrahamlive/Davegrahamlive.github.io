@@ -3579,6 +3579,7 @@ function updateRequestCart() {
 }
 
 function toggleRequest(song) {
+    if (!showModeOpen) return;
     const index = requestSelections.findIndex(item => item.song === song);
     if (index >= 0) {
         requestSelections.splice(index, 1);
@@ -3635,6 +3636,7 @@ function render() {
         button.className = 'add-song';
         const selected = requestSelections.some(item => item.song === s);
         button.textContent = selected ? 'Added' : 'Add';
+        button.disabled = !showModeOpen;
         button.setAttribute('aria-pressed', String(selected));
         button.addEventListener('click', () => toggleRequest(s));
         action.append(button);
