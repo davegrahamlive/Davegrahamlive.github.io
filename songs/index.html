@@ -330,7 +330,8 @@ td {
     </p>
 
 
-    <section class="request-cart" aria-live="polite">\n        <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
+    <section class="request-cart" aria-live="polite">
+        <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
         <p>Select songs from the catalog below, enter your first name, and review the contribution options before sending your request.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
@@ -3471,7 +3472,8 @@ const REQUEST_ENDPOINT = APP_SCRIPT_URL;
 const submitButton = $("submit-request");
 const submitForm = $("request-submit-form");
 const responseFrame = $("request-response");
-let submissionPending = false;\nlet showModeOpen = false;
+let submissionPending = false;
+let showModeOpen = false;
 responseFrame.addEventListener("load", () => {
     if (submissionPending) {
         submissionPending = false;
@@ -3680,7 +3682,8 @@ function connectCatalog() {
   document.head.appendChild(script);
   const admin=$("admin-link");admin.href=APP_SCRIPT_URL+"?view=dashboard";admin.hidden=false;
 }
-applyShowMode(false);\nconnectCatalog();
+applyShowMode(false);
+connectCatalog();
 </script>
 
 <!-- Metricool tracking -->
