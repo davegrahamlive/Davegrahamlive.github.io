@@ -7,7 +7,7 @@ const REQUEST_HEADERS = ["Request ID","Submitted At","First Name","Songs","Contr
 const SONG_HEADERS = ["Song ID","Song Title","Artist","Original Year","Decade","BPM","Genre","Categories","Active"];
 const VALID_STATUSES = ["New","Accepted","Played","Unable"];
 
-function setupRequestSystem() {
+function setupRequestSystem_() {
   const props=PropertiesService.getScriptProperties();
   let id=props.getProperty("SPREADSHEET_ID"), ss;
   if(id) ss=SpreadsheetApp.openById(id);
