@@ -136,19 +136,28 @@ function getCatalog(token){
 }
 function saveCatalogSong(token,song){
   requireDashboard_(token);song=song||{};
-  const title=cleanText_(song.title,120),artist=cleanText_(song.artist,120),year=cleanText_(song.year,4);
+  const title=cleanText_(song.title,120),artist=cleanText_(song.artist,120),year=cleanText_(song.year,4),bpm=cleanText_(song.bpm,5);
   if(!title||!artist)throw new Error("Song title and artist are required.");
   if(year&&!/^\d{4}$/.test(year))throw new Error("Year must be four digits or blank.");
-  const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"),sheet=SpreadsheetApp.openById(id).getSheetByName("Songs");
-  const last=sheet.getLastRow(),rows=last>1?sheet.getRange(2,1,last-1,SONG_HEADERS.length).getValues():[],songId=cleanText_(song.id,80)||Utilities.getUuid();
-  let existingRow=0;
-  for(let i=0;i<rows.length;i++){
-    if(String(rows[i][0])===songId){existingRow=i+2;continue;}
-    if(String(rows[i][1]).toLowerCase()===title.toLowerCase()&&String(rows[i][2]).toLowerCase()===artist.toLowerCase()&&String(rows[i][8]).toLowerCase()!=="false")throw new Error("That song and artist are already in the catalog.");
-  }
-  const values=[songId,title,artist,year,cleanText_(song.decade,12),cleanText_(song.bpm,5),cleanText_(song.genre,80),cleanText_(song.categories,160),true];
-  if(existingRow)sheet.getRange(existingRow,1,1,SONG_HEADERS.length).setValues([values]);else sheet.appendRow(values);
-  return {ok:true,id:songId};
+  if(bpm&&!/^\d{1,4}$/.test(bpm))throw new Error("BPM must be a whole number or blank.");
+  if(/^[=+@-]/.test(title)||/^[=+@-]/.test(artist))throw new Error("Song title and artist cannot begin with spreadsheet formula characters.");
+  const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  if(!id)throw new Error("The catalog is not configured yet. Run setupRequestSystem().");
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    const sheet=SpreadsheetApp.openById(id).getSheetByName("Songs");
+    if(!sheet)throw new Error("Songs tab is missing. Run setupRequestSystem().");
+    const last=sheet.getLastRow(),rows=last>1?sheet.getRange(2,1,last-1,SONG_HEADERS.length).getValues():[],songId=cleanText_(song.id,80)||Utilities.getUuid();
+    let existingRow=0;
+    for(let i=0;i<rows.length;i++){
+      if(String(rows[i][0])===songId){existingRow=i+2;continue;}
+      if(String(rows[i][1]).toLowerCase()===title.toLowerCase()&&String(rows[i][2]).toLowerCase()===artist.toLowerCase()&&String(rows[i][8]).toLowerCase()!=="false")throw new Error("That song and artist are already in the catalog.");
+    }
+    if(song.id&&!existingRow)throw new Error("This song could not be found. Refresh the catalog and try again.");
+    const values=[songId,title,artist,year,cleanText_(song.decade,12),bpm,cleanText_(song.genre,80),cleanText_(song.categories,160),true];
+    if(existingRow)sheet.getRange(existingRow,1,1,SONG_HEADERS.length).setValues([values]);else sheet.appendRow(values);
+    return {ok:true,id:songId};
+  }finally{lock.releaseLock();}
 }
 function deleteCatalogSong(token,songId){
   requireDashboard_(token);
