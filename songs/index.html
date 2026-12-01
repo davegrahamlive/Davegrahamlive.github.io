@@ -3655,7 +3655,9 @@ updateRequestCart();
 render();
 
 window.handleSongCatalog = function(payload) {
-  if (!payload || !Array.isArray(payload.songs) || !payload.songs.length) return;
+  if (!payload) return;
+  applyShowMode(payload.showMode);
+  if (!Array.isArray(payload.songs) || !payload.songs.length) return;
   const selected=requestSelections.map(item=>item.song["Song Title"]+"|"+item.song.Artist);
   songs=payload.songs.map(s=>({"Song Title":s.title,Artist:s.artist,"Original Year":s.year,Decade:s.decade,BPM:s.bpm,Genre:s.genre,Categories:s.categories}));
   requestSelections.length=0;
