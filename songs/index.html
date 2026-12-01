@@ -445,7 +445,7 @@ td {
         <dl class="song-details-meta" id="song-details-meta"></dl>
         <div class="song-details-actions">
             <button type="button" class="primary" id="song-add-and-request">Add to Request</button>
-            <button type="button" id="song-add-and-continue">Continue Shopping</button>
+            <button type="button" id="song-add-and-continue">Add &amp; Continue Shopping</button>
         </div>
         <button type="button" class="song-details-close" id="song-return-to-list">Return to List</button>
     </div>
@@ -3658,7 +3658,7 @@ function openSongDetails(song, trigger) {
     $("song-add-and-request").disabled = !showModeOpen || alreadySelected;
     $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : "Add to Request";
     $("song-add-and-continue").disabled = !showModeOpen || alreadySelected;
-    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : "Continue Shopping";
+    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : "Add & Continue Shopping";
     if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
     else songDetailsDialog.setAttribute("open", "");
 }
