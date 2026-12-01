@@ -16,7 +16,12 @@ th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid va
 </style></head>
 <body><main><h1>Dave Graham Live — Admin</h1><p>Private tools for managing the song catalog and reviewing guest requests.</p>
 <section id="login" class="panel"><h2>Dave's sign-in</h2><form id="login-form"><label for="password">Admin password</label><br><br><input id="password" type="password" autocomplete="current-password" required> <button type="submit">Sign in</button></form><p id="login-message" class="error" role="status"></p></section>
-<section id="app" hidden>
+<section id="app" hidden>\n<section class="panel" id="show-mode-panel">
+<div class="toolbar"><div><h2 style="margin:0">Live Show Controls</h2><p id="show-mode-status" style="margin:5px 0 0">Checking request availability…</p></div><span style="flex:1"></span><button id="show-mode-toggle" type="button" disabled>Loading…</button></div>
+<p>When Show Mode is OFF, guests can browse the catalog but cannot submit new requests. Existing requests remain in your history.</p>
+<p id="show-mode-message" class="muted" role="status"></p>
+</section>
+
 <div class="tabs panel" role="tablist"><button id="tab-catalog" type="button" aria-selected="true">Song Catalog</button><button id="tab-requests" type="button" aria-selected="false">Requests</button></div>
 <section id="catalog-panel"><div class="panel"><div class="toolbar"><h2 style="margin:0">Song Catalog Manager</h2><span style="flex:1"></span><button id="new-song" type="button">Add a song</button><button id="refresh-catalog" type="button">Refresh</button></div>
 <p>Add, edit, or remove songs here. Changes update the public Song List when connected.</p>
@@ -37,8 +42,26 @@ let token="",songs=[],requests=[];const $=id=>document.getElementById(id);
 function msg(id,value,error){$(id).textContent=value;$(id).className=error?"error":"muted";}
 function tab(which){const c=which==="catalog";$("catalog-panel").classList.toggle("hidden",!c);$("requests-panel").classList.toggle("hidden",c);$("tab-catalog").setAttribute("aria-selected",String(c));$("tab-requests").setAttribute("aria-selected",String(!c));if(c)loadSongs();else loadRequests();}
 $("tab-catalog").addEventListener("click",()=>tab("catalog"));$("tab-requests").addEventListener("click",()=>tab("requests"));
-$("login-form").addEventListener("submit",e=>{e.preventDefault();$("login-message").textContent="Signing in…";google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){$("login-message").textContent="Password not recognized.";return;}token=r.token;$("login").hidden=true;$("app").hidden=false;loadSongs();}).withFailureHandler(err=>$("login-message").textContent=err.message||"Sign-in failed.").authenticateDashboard($("password").value);});
-function loadSongs(){msg("catalog-message","Loading catalog…");google.script.run.withSuccessHandler(r=>{songs=r||[];drawSongs();msg("catalog-message","Catalog updated.");}).withFailureHandler(e=>msg("catalog-message",e.message||"Could not load catalog.",true)).getCatalog(token);}
+$("login-form").addEventListener("submit",e=>{e.preventDefault();$("login-message").textContent="Signing in…";google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){$("login-message").textContent="Password not recognized.";return;}token=r.token;$("login").hidden=true;$("app").hidden=false;loadShowMode();loadSongs();}).withFailureHandler(err=>$("login-message").textContent=err.message||"Sign-in failed.").authenticateDashboard($("password").value);});
+function loadShowMode(){
+  $("show-mode-toggle").disabled=true;
+  google.script.run.withSuccessHandler(r=>{renderShowMode(!!(r&&r.enabled));}).withFailureHandler(e=>{msg("show-mode-message",e.message||"Could not read Show Mode.",true);$("show-mode-status").textContent="Status unavailable";$("show-mode-toggle").textContent="Try again";$("show-mode-toggle").disabled=false;}).getShowMode(token);
+}
+function renderShowMode(enabled){
+  $("show-mode-status").textContent=enabled?"ON — accepting song requests":"OFF — requests are closed";
+  $("show-mode-status").style.color=enabled?"#43bd7d":"#aab3c0";
+  $("show-mode-toggle").textContent=enabled?"Turn Show Mode OFF":"Turn Show Mode ON";
+  $("show-mode-toggle").dataset.enabled=String(enabled);
+  $("show-mode-toggle").disabled=false;
+  msg("show-mode-message",enabled?"Guests can submit requests now.":"Guests can browse the catalog, but cannot submit requests.");
+}
+$("show-mode-toggle").addEventListener("click",()=>{
+  const next=$("show-mode-toggle").dataset.enabled!=="true";
+  $("show-mode-toggle").disabled=true;
+  $("show-mode-status").textContent="Updating…";
+  google.script.run.withSuccessHandler(r=>renderShowMode(!!(r&&r.enabled))).withFailureHandler(e=>{msg("show-mode-message",e.message||"Could not change Show Mode.",true);loadShowMode();}).setShowMode(token,next);
+});
+\nfunction loadSongs(){msg("catalog-message","Loading catalog…");google.script.run.withSuccessHandler(r=>{songs=r||[];drawSongs();msg("catalog-message","Catalog updated.");}).withFailureHandler(e=>msg("catalog-message",e.message||"Could not load catalog.",true)).getCatalog(token);}
 function drawSongs(){const q=$("catalog-filter").value.trim().toLowerCase(),rows=songs.filter(s=>(s.title+" "+s.artist+" "+s.genre).toLowerCase().includes(q));$("catalog-count").textContent=rows.length+" shown · "+songs.length+" total";const body=$("catalog-rows");body.replaceChildren();if(!rows.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No songs found.";tr.append(td);body.append(tr);return;}rows.forEach(s=>{const tr=document.createElement("tr");[s.title,s.artist,s.year,s.decade,s.genre].forEach(v=>{const td=document.createElement("td");td.textContent=v||"";tr.append(td);});const td=document.createElement("td"),edit=document.createElement("button"),del=document.createElement("button");edit.type="button";del.type="button";edit.className="small";del.className="small danger";edit.textContent="Edit";del.textContent="Remove";del.style.marginLeft="6px";edit.addEventListener("click",()=>editSong(s));del.addEventListener("click",()=>removeSong(s));td.append(edit,del);tr.append(td);body.append(tr);});}
 function editSong(s){$("song-id").value=s?s.id:"";$("song-title").value=s?s.title:"";$("song-artist").value=s?s.artist:"";$("song-year").value=s?s.year:"";$("song-decade").value=s?s.decade:"";$("song-bpm").value=s?s.bpm:"";$("song-genre").value=s?s.genre:"";$("song-categories").value=s?s.categories:"";$("editor-title").textContent=s?"Edit song":"Add a song";$("song-editor").classList.remove("hidden");$("song-title").focus();}
 function closeEditor(){$("song-editor").classList.add("hidden");$("song-form").reset();$("song-id").value="";}
