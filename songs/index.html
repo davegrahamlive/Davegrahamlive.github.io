@@ -330,7 +330,7 @@ td {
     </p>
 
 
-    <section class="request-cart" aria-live="polite">
+    <section class="request-cart" aria-live="polite">\n        <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
         <p>Select songs from the catalog below, enter your first name, and review the contribution options before sending your request.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
@@ -3471,7 +3471,7 @@ const REQUEST_ENDPOINT = APP_SCRIPT_URL;
 const submitButton = $("submit-request");
 const submitForm = $("request-submit-form");
 const responseFrame = $("request-response");
-let submissionPending = false;
+let submissionPending = false;\nlet showModeOpen = false;
 responseFrame.addEventListener("load", () => {
     if (submissionPending) {
         submissionPending = false;
@@ -3488,7 +3488,7 @@ function updateSubmitState() {
     const name = $("guest-name").value.trim();
     const count = requestSelections.length;
     const contribution = selectedContribution();
-    const allowed = count > 0 && name.length > 0 &&
+    const allowed = showModeOpen && count > 0 && name.length > 0 &&
         (count <= 3 || contribution !== "none");
     submitButton.disabled = !REQUEST_ENDPOINT || !allowed || submissionPending;
     if (!REQUEST_ENDPOINT) {
@@ -3658,10 +3658,23 @@ window.handleSongCatalog = function(payload) {
   selected.forEach(key=>{const song=songs.find(s=>s["Song Title"]+"|"+s.Artist===key);if(song)requestSelections.push({song});});
   populateFilters();updateRequestCart();render();
 };
+function applyShowMode(enabled) {
+  showModeOpen = enabled === true;
+  $("request-availability").textContent = showModeOpen
+    ? "LIVE SHOW MODE IS ON — Dave is accepting song requests."
+    : "Song requests are currently closed. Please check back during a live show.";
+  $("request-availability").style.color = showModeOpen ? "#43bd7d" : "#aab3c0";
+  $("request-submit-form").hidden = !showModeOpen;
+  $("contribution-options").hidden = !showModeOpen || requestSelections.length === 0;
+  requestSelections.length = 0;
+  updateRequestCart();
+  render();
+}
+
 function connectCatalog() {
   if (!APP_SCRIPT_URL) return;
   const script=document.createElement("script");script.src=APP_SCRIPT_URL+"?callback=handleSongCatalog&v="+Date.now();
-  script.onerror=()=>$("submit-status").textContent="The live catalog could not be reached. Showing the saved catalog copy for now.";
+  script.onerror=()=>{applyShowMode(false);$("submit-status").textContent="The live request service could not be reached. Requests are closed; showing the saved catalog copy for now.";};
   document.head.appendChild(script);
   const admin=$("admin-link");admin.href=APP_SCRIPT_URL+"?view=dashboard";admin.hidden=false;
 }
