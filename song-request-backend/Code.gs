@@ -16,6 +16,8 @@ function setupRequestSystem() {
 }
 
 function setupRequestSystem_() {
+  const dashboardPassword=PropertiesService.getScriptProperties().getProperty("DASHBOARD_PASSWORD")||"";
+  if(dashboardPassword.length<16) throw new Error("Set DASHBOARD_PASSWORD to a unique password of at least 16 characters before running setup.");
   const props=PropertiesService.getScriptProperties();
   let id=props.getProperty("SPREADSHEET_ID"), ss;
   if(id) ss=SpreadsheetApp.openById(id);
