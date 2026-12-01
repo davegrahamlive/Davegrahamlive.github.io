@@ -56,13 +56,13 @@ function doGet(e) {
 function doPost(e) {
   try {
     const p=(e&&e.parameter)||{};
-    if(String(p.website||"").trim()) return guestResponse(true);
-    if(!isShowModeOn_()) return guestResponse(false,"Dave is not accepting song requests right now. Please check back during a live show.");
+    if(String(p.website||"").trim()) return guestResponse_(true);
+    if(!isShowModeOn_()) return guestResponse_(false,"Dave is not accepting song requests right now. Please check back during a live show.");
     const name=cleanText_(p.firstName,40);
-    if(!name) return guestResponse(false,"Please enter your first name.");
+    if(!name) return guestResponse_(false,"Please enter your first name.");
     let selected;
     try{selected=JSON.parse(p.songs||"[]");}catch(_){selected=null;}
-    if(!Array.isArray(selected)||selected.length<1||selected.length>30) return guestResponse(false,"Please review your selected songs and try again.");
+    if(!Array.isArray(selected)||selected.length<1||selected.length>30) return guestResponse_(false,"Please review your selected songs and try again.");
     const catalog=getPublicCatalog_(), normalized=[], seen={};
     selected.forEach(item=>{
       const title=cleanText_(item&&item.title,120), artist=cleanText_(item&&item.artist,120), key=(title+"|"+artist).toLowerCase();
@@ -72,28 +72,28 @@ function doPost(e) {
       seen[key]=true;normalized.push({title:title,artist:artist});
     });
     const contribution=String(p.contribution||"none");
-    if(!["none","cash"].includes(contribution)) return guestResponse(false,"Please choose a valid contribution option.");
-    if(normalized.length>=4&&contribution!=="cash") return guestResponse(false,"Four or more songs require a $20+ cash tip already placed in the tip jar.");
+    if(!["none","cash"].includes(contribution)) return guestResponse_(false,"Please choose a valid contribution option.");
+    if(normalized.length>=4&&contribution!=="cash") return guestResponse_(false,"Four or more songs require a $20+ cash tip already placed in the tip jar.");
     const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
-    if(!id) return guestResponse(false,"The request service is not configured yet. Please ask Dave for help.");
+    if(!id) return guestResponse_(false,"The request service is not configured yet. Please ask Dave for help.");
     const fingerprint=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,name.toLowerCase()+"|"+normalized.map(s=>s.title.toLowerCase()+"|"+s.artist.toLowerCase()).join("||")).map(b=>("0"+(b&255).toString(16)).slice(-2)).join("");
     const cache=CacheService.getScriptCache();
     const lock=LockService.getScriptLock();lock.waitLock(10000);
     try{
       // Check the duplicate window only after acquiring the lock so simultaneous
       // submissions with the same fingerprint cannot both pass the check.
-      if(cache.get("recent:"+fingerprint)) return guestResponse(false,"That request was just received. Please wait a moment before submitting again.");
-      if(!isShowModeOn_()) return guestResponse(false,"Dave has just closed song requests. Please try again during a live show.");
+      if(cache.get("recent:"+fingerprint)) return guestResponse_(false,"That request was just received. Please wait a moment before submitting again.");
+      if(!isShowModeOn_()) return guestResponse_(false,"Dave has just closed song requests. Please try again during a live show.");
       const sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
       if(!sheet) throw new Error("Requests tab is missing. Run setupRequestSystem().");
       sheet.appendRow([Utilities.getUuid(),new Date(),name,normalized.map(s=>s.title+" — "+s.artist).join("\n"),contribution==="cash"?"Cash tip claimed — verify at venue":"None","New"]);
       cache.put("recent:"+fingerprint,"1",90);
     }finally{lock.releaseLock();}
-    return guestResponse(true);
-  }catch(err){console.error(err);return guestResponse(false,err.message||"Something went wrong. Please try again.");}
+    return guestResponse_(true);
+  }catch(err){console.error(err);return guestResponse_(false,err.message||"Something went wrong. Please try again.");}
 }
 
-function guestResponse(ok,message){
+function guestResponse_(ok,message){
   const heading=ok?"Request received!":"Request not submitted";
   const detail=ok?"Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them.":(message||"Please try again.");
   const html="<!doctype html><html><meta name='viewport' content='width=device-width,initial-scale=1'><body style='margin:0;padding:18px;background:#121722;color:#f5f7fa;font:15px/1.6 Arial,sans-serif'><h2 style='color:#fff000'>"+escapeHtml_(heading)+"</h2><p>"+escapeHtml_(detail)+"</p>"+(ok?"<p><a style='color:#69b7ff' href='https://davegrahamlive.com/events.html'>Upcoming events</a> · <a style='color:#69b7ff' href='https://davegrahamlive.com/'>Dave Graham Live</a></p>":"")+"</body></html>";
