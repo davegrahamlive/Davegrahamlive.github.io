@@ -21,6 +21,8 @@ Add a mobile-first song request experience to the existing catalog at `/songs/`.
 - Show incoming requests in near-real time.
 - Include guest name, selected songs, submission time, contribution method/claim, and status.
 - Statuses: New, Accepted, Played, Unable.
+- Show Mode is a server-controlled ON/OFF switch in the Admin dashboard. It defaults to OFF; guests can browse while OFF, but the server rejects new submissions.
+- Turning Show Mode OFF never deletes or clears the Requests history. Existing requests and their contribution records remain available.
 - Cash-tip declarations are recorded as claims for Dave to verify. Venmo is deferred.
 - Do not represent Venmo as automatically verified unless a payment-provider integration is implemented and tested.
 
@@ -38,7 +40,7 @@ Add a mobile-first song request experience to the existing catalog at `/songs/`.
 - Test the guest flow, backend submission, dashboard access, and mobile layout before requesting review.
 - Do not expose a public dashboard or embed private credentials in website JavaScript.
 
-## Current checkpoint (2026-11-29)
+## Current checkpoint (2026-11-30)
 
 - Branch: `feature/song-request-system`; no merge to `main` or live deployment.
 - Apps Script architecture: a private `Songs` tab is the canonical catalog, with a separate `Requests` tab.
@@ -47,3 +49,5 @@ Add a mobile-first song request experience to the existing catalog at `/songs/`.
 - The public Song List uses a read-only JSONP feed from Apps Script when `APP_SCRIPT_URL` is configured, and retains its bundled list as a fallback until then.
 - Venmo is out of scope for this build. Up to three songs are contribution-free; four or more require a $20+ cash tip already placed in the tip jar.
 - Dave must authorize Apps Script setup and deployment. No live site changes have been published.
+
+- Added server-controlled Show Mode: OFF by default; the Admin dashboard can turn submissions ON/OFF, the public page reflects the state, and the server checks the state again at submission time. Turning it OFF does not delete existing request records.
