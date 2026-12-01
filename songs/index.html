@@ -250,6 +250,28 @@ td {
     .add-song { font-size: 11px; padding: 6px; }
 }
 
+
+/* Song details popup */
+.song-title-trigger { padding: 0; border: 0; background: transparent; color: var(--yellow); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; cursor: pointer; }
+.song-title-trigger:hover, .song-title-trigger:focus { color: #fff; text-decoration-color: var(--yellow); outline: none; }
+.song-details-dialog { width: min(520px, calc(100% - 28px)); max-width: 520px; padding: 0; border: 1px solid #43536a; border-radius: 12px; background: var(--panel); color: var(--white); box-shadow: 0 20px 70px rgba(0,0,0,.65); }
+.song-details-dialog::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(3px); }
+.song-details-content { padding: 24px; }
+.song-details-kicker { margin: 0 0 8px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+.song-details-content h2 { margin: 0 0 4px; color: var(--yellow); font-family: 'Anton', sans-serif; font-size: 30px; font-weight: 400; line-height: 1.2; }
+.song-details-artist { margin: 0 0 18px; color: var(--white); font-size: 16px; font-weight: 600; }
+.song-details-meta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0 0 22px; }
+.song-details-meta div { padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: #090e17; }
+.song-details-meta dt { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+.song-details-meta dd { margin: 3px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.song-details-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.song-details-actions button { flex: 1 1 145px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--blue); border-radius: 6px; background: #10243a; color: var(--white); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.song-details-actions button.primary { border-color: var(--yellow); background: var(--yellow); color: #090b10; }
+.song-details-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.song-details-actions button:hover:not(:disabled) { filter: brightness(1.15); }
+.song-details-close { display: block; margin: 14px 0 0 auto; padding: 5px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+@media (max-width: 480px) { .song-details-content { padding: 19px; } .song-details-meta { grid-template-columns: 1fr 1fr; } .song-details-actions { flex-direction: column; } }
+
 /* Mobile layout */
 
 @media (max-width: 700px) {
@@ -330,7 +352,7 @@ td {
     </p>
 
 
-    <section class="request-cart" aria-live="polite">
+    <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
         <p>Select songs from the catalog below, enter your first name, and review the contribution options before sending your request.</p>
@@ -406,7 +428,7 @@ td {
                 <th>Decade</th>
                 <th>Genre</th>
                 <th>Categories</th>
-                <th>Select</th>
+                <th>Details</th>
             </tr>
         </thead>
 
@@ -414,6 +436,20 @@ td {
     </table>
 
 </main>
+
+<dialog id="song-details-dialog" class="song-details-dialog" aria-labelledby="song-details-title">
+    <div class="song-details-content">
+        <p class="song-details-kicker">Song details</p>
+        <h2 id="song-details-title"></h2>
+        <p class="song-details-artist" id="song-details-artist"></p>
+        <dl class="song-details-meta" id="song-details-meta"></dl>
+        <div class="song-details-actions">
+            <button type="button" class="primary" id="song-add-and-request">Add to Request</button>
+            <button type="button" id="song-add-and-continue">Continue Shopping</button>
+        </div>
+        <button type="button" class="song-details-close" id="song-return-to-list">Return to List</button>
+    </div>
+</dialog>
 <div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center"><a id="admin-link" href="#" hidden style="display:inline-block;padding:7px 12px;border:1px solid var(--border);border-radius:5px;color:#8793a3;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase">Admin</a></div>
 <script>
 
@@ -3596,6 +3632,69 @@ function toggleRequest(song) {
     render();
 }
 
+let activeSongForPopup = null;
+let popupTrigger = null;
+const songDetailsDialog = $("song-details-dialog");
+function openSongDetails(song, trigger) {
+    activeSongForPopup = song;
+    popupTrigger = trigger;
+    $("song-details-title").textContent = song["Song Title"] || "Song details";
+    $("song-details-artist").textContent = song.Artist || "";
+    const fields = [
+        ["Original year", song["Original Year"]],
+        ["Decade", song.Decade],
+        ["Genre", song.Genre],
+        ["BPM", song.BPM],
+        ["Categories", song.Categories ? song.Categories.split(";").map(v => v.trim()).filter(Boolean).join(", ") : ""]
+    ].filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== "");
+    const meta = $("song-details-meta");
+    meta.replaceChildren(...fields.map(([label, value]) => {
+        const wrapper = document.createElement("div");
+        const term = document.createElement("dt"); term.textContent = label;
+        const description = document.createElement("dd"); description.textContent = value;
+        wrapper.append(term, description); return wrapper;
+    }));
+    const alreadySelected = requestSelections.some(item => item.song === song);
+    $("song-add-and-request").disabled = !showModeOpen || alreadySelected;
+    $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : "Add to Request";
+    $("song-add-and-continue").disabled = !showModeOpen || alreadySelected;
+    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : "Continue Shopping";
+    if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
+    else songDetailsDialog.setAttribute("open", "");
+}
+function closeSongDetails() {
+    if (typeof songDetailsDialog.close === "function" && songDetailsDialog.open) songDetailsDialog.close();
+    else songDetailsDialog.removeAttribute("open");
+    if (popupTrigger && document.contains(popupTrigger)) popupTrigger.focus();
+    activeSongForPopup = null;
+}
+function addPopupSong(continueShopping) {
+    if (!showModeOpen || !activeSongForPopup) return;
+    if (requestSelections.some(item => item.song === activeSongForPopup)) return;
+    if (requestSelections.length >= 30) {
+        $("submit-status").textContent = "You can select up to 30 songs per request. Remove a song before adding another.";
+        return;
+    }
+    requestSelections.push({ song: activeSongForPopup });
+    updateRequestCart();
+    render();
+    closeSongDetails();
+    if (!continueShopping) {
+        $("request-cart").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("guest-name").focus({ preventScroll: true });
+    }
+}
+$("song-add-and-request").addEventListener("click", () => addPopupSong(false));
+$("song-add-and-continue").addEventListener("click", () => addPopupSong(true));
+$("song-return-to-list").addEventListener("click", closeSongDetails);
+songDetailsDialog.addEventListener("click", event => {
+    if (event.target === songDetailsDialog) closeSongDetails();
+});
+songDetailsDialog.addEventListener("close", () => {
+    if (popupTrigger && document.contains(popupTrigger)) popupTrigger.focus();
+    activeSongForPopup = null;
+});
+
 $('clear-requests').addEventListener('click', () => {
     requestSelections.length = 0;
     updateRequestCart();
@@ -3627,21 +3726,23 @@ function render() {
 
     $('body').replaceChildren(...a.map(s => {
         const tr = document.createElement('tr');
-        for (const v of [s['Song Title'], s.Artist, s.Decade, s.Genre, s.Categories]) {
+        const titleCell = document.createElement('td');
+        const titleButton = document.createElement('button');
+        titleButton.type = 'button';
+        titleButton.className = 'song-title-trigger';
+        titleButton.textContent = s['Song Title'];
+        titleButton.addEventListener('click', () => openSongDetails(s, titleButton));
+        titleCell.append(titleButton);
+        tr.append(titleCell);
+        for (const v of [s.Artist, s.Decade, s.Genre, s.Categories]) {
             const td = document.createElement('td');
             td.textContent = v || '';
             tr.append(td);
         }
         const action = document.createElement('td');
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'add-song';
         const selected = requestSelections.some(item => item.song === s);
-        button.textContent = selected ? 'Added' : 'Add';
-        button.disabled = !showModeOpen;
-        button.setAttribute('aria-pressed', String(selected));
-        button.addEventListener('click', () => toggleRequest(s));
-        action.append(button);
+        action.textContent = selected ? 'Added' : '—';
+        action.setAttribute('aria-label', selected ? 'Already in your request' : 'Open song title for details');
         tr.append(action);
         return tr;
     }));
