@@ -3504,7 +3504,7 @@ function updateSubmitState() {
 
 submitForm.addEventListener("submit", event => {
     event.preventDefault();
-    if (!REQUEST_ENDPOINT) return;
+    if (!REQUEST_ENDPOINT || !showModeOpen) return;
     const name = $("guest-name").value.trim();
     const contribution = selectedContribution();
     if (!name || !requestSelections.length || (requestSelections.length >= 4 && contribution === "none")) {
