@@ -60,7 +60,7 @@ function doPost(e) {
     if(!isShowModeOn_()) return guestResponse_(false,"Dave is not accepting song requests right now. Please check back during a live show.");
     const name=cleanText_(p.firstName,40);
     if(!name) return guestResponse_(false,"Please enter your first name.");
-    if(/^[=+\\-@]/.test(name)) return guestResponse_(false,"Please enter a first name without spreadsheet formula characters.");
+    if(/^[=+@-]/.test(name)) return guestResponse_(false,"Please enter a first name without spreadsheet formula characters.");
     let selected;
     try{selected=JSON.parse(p.songs||"[]");}catch(_){selected=null;}
     if(!Array.isArray(selected)||selected.length<1||selected.length>30) return guestResponse_(false,"Please review your selected songs and try again.");
