@@ -3678,7 +3678,7 @@ function connectCatalog() {
   document.head.appendChild(script);
   const admin=$("admin-link");admin.href=APP_SCRIPT_URL+"?view=dashboard";admin.hidden=false;
 }
-connectCatalog();
+applyShowMode(false);\nconnectCatalog();
 </script>
 
 <!-- Metricool tracking -->
