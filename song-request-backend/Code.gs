@@ -13,7 +13,11 @@ function setupRequestSystem() {
   if(id) ss=SpreadsheetApp.openById(id);
   else {ss=SpreadsheetApp.create("Dave Graham Live — Requests and Song Catalog");id=ss.getId();props.setProperty("SPREADSHEET_ID",id);}
   let requests=ss.getSheetByName("Requests");
-  if(!requests) requests=ss.getSheets()[0].setName("Requests");
+  if(!requests){
+    const existingSongs=ss.getSheetByName("Songs"), sheets=ss.getSheets();
+    if(!existingSongs&&sheets.length===1&&sheets[0].getLastRow()===0) requests=sheets[0].setName("Requests");
+    else requests=ss.insertSheet("Requests");
+  }
   if(requests.getLastRow()===0){requests.appendRow(REQUEST_HEADERS);requests.setFrozenRows(1);requests.getRange(1,1,1,REQUEST_HEADERS.length).setFontWeight("bold");}
   let songs=ss.getSheetByName("Songs");
   if(!songs) songs=ss.insertSheet("Songs");
