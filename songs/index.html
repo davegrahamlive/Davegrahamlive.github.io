@@ -3766,14 +3766,16 @@ window.handleSongCatalog = function(payload) {
   populateFilters();updateRequestCart();render();
 };
 function applyShowMode(enabled) {
+  const wasShowModeOpen = showModeOpen;
   showModeOpen = enabled === true;
   $("request-availability").textContent = showModeOpen
     ? "LIVE SHOW MODE IS ON — Dave is accepting song requests."
     : "Song requests are currently closed. Please check back during a live show.";
   $("request-availability").style.color = showModeOpen ? "#43bd7d" : "#aab3c0";
   $("request-submit-form").hidden = !showModeOpen;
-  $("contribution-options").hidden = !showModeOpen || requestSelections.length === 0;
-  requestSelections.length = 0;
+  // Clear an in-progress guest cart only when the server closes Show Mode.
+  // Repeated catalog/status updates must not discard selections.
+  if (wasShowModeOpen && !showModeOpen) requestSelections.length = 0;
   updateRequestCart();
   render();
 }
