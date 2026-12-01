@@ -7,6 +7,11 @@ const REQUEST_HEADERS = ["Request ID","Submitted At","First Name","Songs","Contr
 const SONG_HEADERS = ["Song ID","Song Title","Artist","Original Year","Decade","BPM","Genre","Categories","Active"];
 const VALID_STATUSES = ["New","Accepted","Played","Unable"];
 
+// Public entry point: private helpers ending in _ cannot be run from the editor.
+function setupRequestSystem() {
+  return setupRequestSystem_();
+}
+
 function setupRequestSystem_() {
   const props=PropertiesService.getScriptProperties();
   let id=props.getProperty("SPREADSHEET_ID"), ss;
