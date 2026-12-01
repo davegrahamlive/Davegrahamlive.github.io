@@ -6,10 +6,12 @@ This folder contains source for a separate Google Apps Script web app. It is not
 
 - Stores the canonical song catalog in a private Google Sheet tab named `Songs`.
 - Seeds that tab with the existing 379-song catalog on first setup.
-- Provides a password-protected Admin area with **Song Catalog** and **Requests** sections.
+- Provides a password-protected Admin area with **Live Show Controls**, **Song Catalog**, and **Requests** sections.
+- Show Mode defaults to OFF. Dave can switch it ON for a performance and OFF afterward; the server enforces the setting, not just the public page.
 - Lets Dave add, edit, and remove songs without editing GitHub files.
 - Publishes a read-only catalog feed for the public Song List page.
 - Stores guest requests in a separate `Requests` tab and tracks New, Accepted, Played, or Unable.
+- Turning Show Mode OFF closes new submissions but does not delete prior request records or contribution details.
 - Allows up to three songs without a contribution. Four or more require a $20+ cash tip already placed in the tip jar; the guest's declaration is recorded for Dave to verify.
 
 Venmo is intentionally out of the current workflow. The contribution field is kept extensible for a future payment option.
@@ -28,7 +30,7 @@ Venmo is intentionally out of the current workflow. The contribution field is ke
    - Who has access: **Anyone**
    - Deploy and copy the web-app URL ending in `/exec`.
 
-The public website uses the endpoint to read the public song catalog and submit requests. The spreadsheet and Admin functions remain private behind the password.
+The public website uses the endpoint to read the public song catalog, display whether Show Mode is open, and submit requests only while Show Mode is ON. The spreadsheet and Admin functions remain private behind the password.
 
 ## Connect the feature-branch website
 
