@@ -40,6 +40,8 @@ In `songs/index.html`, find `const APP_SCRIPT_URL = "";` and place the deployed 
 
 Open the deployed URL with `?view=dashboard` appended. Bookmark it on the stage iPad if useful. Keep the URL and password private.
 
+The dashboard checks for new requests approximately every 15 seconds while the page is open and visible. On the iPad, open the dashboard, sign in, tap **Sound alerts: OFF** to enable and test the chime, and keep the dashboard on screen with the device awake during the show. This is an in-page polling and sound alert, not an operating-system push notification; backgrounded or sleeping tabs may pause checks.
+
 ## Payment scope
 
 Venmo is deferred. Up to three songs are contribution-free; four or more require a $20+ cash tip already placed in the tip jar. The system records the guest's claim, not independent proof of payment.
