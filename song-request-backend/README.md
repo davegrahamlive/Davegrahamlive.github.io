@@ -13,6 +13,7 @@ This folder contains source for a separate Google Apps Script web app. It is not
 - Stores guest requests in a separate `Requests` tab and tracks New, Accepted, Played, or Unable.
 - Turning Show Mode OFF closes new submissions but does not delete prior request records or contribution details.
 - Allows up to three songs without a contribution. Four or more require a $20+ cash tip already placed in the tip jar; the guest's declaration is recorded for Dave to verify.
+- Validates all editable catalog text against spreadsheet-formula prefixes and serializes catalog removals and request-status updates to avoid overlapping writes.
 
 Venmo is intentionally out of the current workflow. The contribution field is kept extensible for a future payment option.
 
@@ -41,6 +42,24 @@ In `songs/index.html`, find `const APP_SCRIPT_URL = "";` and place the deployed 
 Open the deployed URL with `?view=dashboard` appended. Bookmark it on the stage iPad if useful. Keep the URL and password private.
 
 The dashboard checks for new requests approximately every 15 seconds while the page is open and visible. On the iPad, open the dashboard, sign in, tap **Sound alerts: OFF** to enable and test the chime, and keep the dashboard on screen with the device awake during the show. This is an in-page polling and sound alert, not an operating-system push notification; backgrounded or sleeping tabs may pause checks.
+
+## Pre-launch test checklist
+
+After setup and deployment, but before enabling requests at a real show:
+
+1. Confirm the spreadsheet contains the expected catalog and separate Requests tab.
+2. Open the public Song List and verify the live catalog feed loads.
+3. Confirm Show Mode is OFF by default and the guest submit control is unavailable.
+4. Turn Show Mode ON in Admin; refresh the public Song List and verify requests become available.
+5. Submit one request with one song and one with three songs; confirm both appear in Requests.
+6. Submit four songs without selecting the cash-tip claim and confirm the public form blocks it; select the claim and confirm the record is clearly marked for Dave to verify.
+7. Try a duplicate submission and confirm the duplicate guard responds.
+8. Change a request through New, Accepted, Played, and Unable; refresh and confirm the saved status persists.
+9. Add, edit, and remove a test catalog entry; confirm removal is an inactive flag and does not erase history.
+10. Turn Show Mode OFF; verify new submissions are rejected server-side and prior requests remain.
+11. On the iPad, sign in to Admin, enable the sound alert, lock/unlock only during a controlled test, and confirm new requests are detected while the dashboard remains open and visible.
+
+Do not use real guest data during these tests. Use clearly labeled test names and remove test catalog entries afterward. Keep the dashboard password private.
 
 ## Payment scope
 
