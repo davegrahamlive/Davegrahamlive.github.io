@@ -18,7 +18,7 @@ th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid va
 <section id="login" class="panel"><h2>Dave's sign-in</h2><form id="login-form"><label for="password">Admin password</label><br><br><input id="password" type="password" autocomplete="current-password" required> <button type="submit">Sign in</button></form><p id="login-message" class="error" role="status"></p></section>
 <section id="app" hidden>
 <section class="panel" id="show-mode-panel">
-<div class="toolbar"><div><h2 style="margin:0">Live Show Controls</h2><p id="show-mode-status" style="margin:5px 0 0">Checking request availability…</p></div><span style="flex:1"></span><button id="show-mode-toggle" type="button" disabled>Loading…</button></div>
+<div class="toolbar"><div><h2 style="margin:0">Live Show Controls</h2><p id="show-mode-status" style="margin:5px 0 0">Checking request availability…</p></div><span style="flex:1"></span><button id="show-mode-toggle" type="button" disabled>Loading…</button><button id="sound-alert-toggle" type="button">Sound alerts: OFF</button></div>
 <p>When Show Mode is OFF, guests can browse the catalog but cannot submit new requests. Existing requests remain in your history.</p>
 <p id="show-mode-message" class="muted" role="status"></p>
 </section>
@@ -39,11 +39,11 @@ th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid va
 <div class="table-wrap"><table><thead><tr><th>Submitted</th><th>Guest</th><th>Songs</th><th>Contribution</th><th>Status</th></tr></thead><tbody id="request-rows"><tr><td colspan="5">Loading…</td></tr></tbody></table></div></div></section>
 </section></main>
 <script>
-let token="",songs=[],requests=[];const $=id=>document.getElementById(id);
+let token="",songs=[],requests=[],knownRequestIds=null,requestPollBusy=false,soundEnabled=false,audioContext=null;const $=id=>document.getElementById(id);
 function msg(id,value,error){$(id).textContent=value;$(id).className=error?"error":"muted";}
 function tab(which){const c=which==="catalog";$("catalog-panel").classList.toggle("hidden",!c);$("requests-panel").classList.toggle("hidden",c);$("tab-catalog").setAttribute("aria-selected",String(c));$("tab-requests").setAttribute("aria-selected",String(!c));if(c)loadSongs();else loadRequests();}
 $("tab-catalog").addEventListener("click",()=>tab("catalog"));$("tab-requests").addEventListener("click",()=>tab("requests"));
-$("login-form").addEventListener("submit",e=>{e.preventDefault();$("login-message").textContent="Signing in…";google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){$("login-message").textContent="Password not recognized.";return;}token=r.token;$("login").hidden=true;$("app").hidden=false;loadShowMode();loadSongs();}).withFailureHandler(err=>$("login-message").textContent=err.message||"Sign-in failed.").authenticateDashboard($("password").value);});
+$("login-form").addEventListener("submit",e=>{e.preventDefault();$("login-message").textContent="Signing in…";google.script.run.withSuccessHandler(r=>{if(!r||!r.ok){$("login-message").textContent="Password not recognized.";return;}token=r.token;$("login").hidden=true;$("app").hidden=false;loadShowMode();loadSongs();pollRequests();setInterval(pollRequests,15000);}).withFailureHandler(err=>$("login-message").textContent=err.message||"Sign-in failed.").authenticateDashboard($("password").value);});
 function loadShowMode(){
   $("show-mode-toggle").disabled=true;
   google.script.run.withSuccessHandler(r=>{renderShowMode(!!(r&&r.enabled));}).withFailureHandler(e=>{msg("show-mode-message",e.message||"Could not read Show Mode.",true);$("show-mode-status").textContent="Status unavailable";$("show-mode-toggle").textContent="Try again";$("show-mode-toggle").disabled=false;}).getShowMode(token);
@@ -55,6 +55,50 @@ function renderShowMode(enabled){
   $("show-mode-toggle").dataset.enabled=String(enabled);
   $("show-mode-toggle").disabled=false;
   msg("show-mode-message",enabled?"Guests can submit requests now.":"Guests can browse the catalog, but cannot submit requests.");
+}
+$("sound-alert-toggle").addEventListener("click",()=>{
+  soundEnabled=!soundEnabled;
+  $("sound-alert-toggle").textContent="Sound alerts: "+(soundEnabled?"ON":"OFF");
+  if(soundEnabled)playRequestAlert();
+});
+function playRequestAlert(){
+  if(!soundEnabled)return;
+  try{
+    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+    if(!AudioContextClass)return;
+    audioContext=audioContext||new AudioContextClass();
+    if(audioContext.state==="suspended")audioContext.resume();
+    const oscillator=audioContext.createOscillator(),gain=audioContext.createGain();
+    oscillator.type="sine";oscillator.frequency.value=880;
+    gain.gain.setValueAtTime(0.0001,audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.16,audioContext.currentTime+0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001,audioContext.currentTime+0.45);
+    oscillator.connect(gain);gain.connect(audioContext.destination);
+    oscillator.start();oscillator.stop(audioContext.currentTime+0.46);
+  }catch(e){msg("show-mode-message","Sound is unavailable in this browser. Keep the dashboard visible and use the request list.",true);}
+}
+function pollRequests(){
+  if(!token||requestPollBusy||document.hidden)return;
+  requestPollBusy=true;
+  google.script.run.withSuccessHandler(r=>{
+    requestPollBusy=false;
+    const latest=r||[];
+    if(knownRequestIds!==null){
+      const previous=new Set(knownRequestIds);
+      const incoming=latest.filter(item=>!previous.has(item.id));
+      if(incoming.length){
+        playRequestAlert();
+        msg("show-mode-message",incoming.length+" new song request"+(incoming.length===1?"":"s")+" received.");
+        document.title="("+incoming.length+" new) Dave Graham Live — Admin";
+      }
+    }
+    knownRequestIds=latest.map(item=>item.id);
+    requests=latest;
+    if(!$("requests-panel").classList.contains("hidden"))drawRequests();
+  }).withFailureHandler(e=>{
+    requestPollBusy=false;
+    msg("show-mode-message",e.message||"Could not check for new requests.",true);
+  }).getDashboardRequests(token);
 }
 $("show-mode-toggle").addEventListener("click",()=>{
   const next=$("show-mode-toggle").dataset.enabled!=="true";
