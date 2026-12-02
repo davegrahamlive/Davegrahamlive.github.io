@@ -140,7 +140,8 @@ function saveCatalogSong(token,song){
   if(!title||!artist)throw new Error("Song title and artist are required.");
   if(year&&!/^\d{4}$/.test(year))throw new Error("Year must be four digits or blank.");
   if(bpm&&!/^\d{1,4}$/.test(bpm))throw new Error("BPM must be a whole number or blank.");
-  if(/^[=+@-]/.test(title)||/^[=+@-]/.test(artist))throw new Error("Song title and artist cannot begin with spreadsheet formula characters.");
+  const decade=cleanText_(song.decade,12),genre=cleanText_(song.genre,80),categories=cleanText_(song.categories,160);
+  if([title,artist,decade,genre,categories].some(v=>/^[=+@-]/.test(v)))throw new Error("Song fields cannot begin with spreadsheet formula characters.");
   const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
   if(!id)throw new Error("The catalog is not configured yet. Run setupRequestSystem().");
   const lock=LockService.getScriptLock();lock.waitLock(10000);
@@ -154,18 +155,23 @@ function saveCatalogSong(token,song){
       if(String(rows[i][1]).toLowerCase()===title.toLowerCase()&&String(rows[i][2]).toLowerCase()===artist.toLowerCase()&&String(rows[i][8]).toLowerCase()!=="false")throw new Error("That song and artist are already in the catalog.");
     }
     if(song.id&&!existingRow)throw new Error("This song could not be found. Refresh the catalog and try again.");
-    const values=[songId,title,artist,year,cleanText_(song.decade,12),bpm,cleanText_(song.genre,80),cleanText_(song.categories,160),true];
+    const values=[songId,title,artist,year,decade,bpm,genre,categories,true];
     if(existingRow)sheet.getRange(existingRow,1,1,SONG_HEADERS.length).setValues([values]);else sheet.appendRow(values);
     return {ok:true,id:songId};
   }finally{lock.releaseLock();}
 }
 function deleteCatalogSong(token,songId){
   requireDashboard_(token);
-  const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"),sheet=SpreadsheetApp.openById(id).getSheetByName("Songs");
-  if(!sheet||sheet.getLastRow()<2)throw new Error("Song not found.");
-  const ids=sheet.getRange(2,1,sheet.getLastRow()-1,1).getValues();
-  for(let i=0;i<ids.length;i++)if(String(ids[i][0])===String(songId)){sheet.getRange(i+2,9).setValue(false);return {ok:true};}
-  throw new Error("Song not found.");
+  const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  if(!id)throw new Error("The catalog is not configured yet. Run setupRequestSystem().");
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    const sheet=SpreadsheetApp.openById(id).getSheetByName("Songs");
+    if(!sheet||sheet.getLastRow()<2)throw new Error("Song not found.");
+    const ids=sheet.getRange(2,1,sheet.getLastRow()-1,1).getValues();
+    for(let i=0;i<ids.length;i++)if(String(ids[i][0])===String(songId)){sheet.getRange(i+2,9).setValue(false);return {ok:true};}
+    throw new Error("Song not found.");
+  }finally{lock.releaseLock();}
 }
 function getDashboardRequests(token){
   requireDashboard_(token);
@@ -174,12 +180,18 @@ function getDashboardRequests(token){
   return sheet.getRange(2,1,sheet.getLastRow()-1,REQUEST_HEADERS.length).getValues().map(r=>({id:String(r[0]),submitted:r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),"MMM d, yyyy h:mm a"):String(r[1]),name:String(r[2]),songs:String(r[3]),contribution:String(r[4]),status:String(r[5])})).reverse();
 }
 function updateRequestStatus(token,requestId,status){
-  requireDashboard_(token);if(!VALID_STATUSES.includes(status))throw new Error("Invalid request status.");
-  const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"),sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
-  if(!sheet||sheet.getLastRow()<2)throw new Error("Request not found.");
-  const ids=sheet.getRange(2,1,sheet.getLastRow()-1,1).getValues();
-  for(let i=0;i<ids.length;i++)if(String(ids[i][0])===String(requestId)){sheet.getRange(i+2,6).setValue(status);return {ok:true};}
-  throw new Error("Request not found.");
+  requireDashboard_(token);
+  if(!VALID_STATUSES.includes(status))throw new Error("Invalid request status.");
+  const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  if(!id)throw new Error("The request service is not configured yet. Run setupRequestSystem().");
+  const lock=LockService.getScriptLock();lock.waitLock(10000);
+  try{
+    const sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
+    if(!sheet||sheet.getLastRow()<2)throw new Error("Request not found.");
+    const ids=sheet.getRange(2,1,sheet.getLastRow()-1,1).getValues();
+    for(let i=0;i<ids.length;i++)if(String(ids[i][0])===String(requestId)){sheet.getRange(i+2,6).setValue(status);return {ok:true};}
+    throw new Error("Request not found.");
+  }finally{lock.releaseLock();}
 }
 function cleanText_(value,max){return String(value==null?"":value).replace(/[<>\u0000-\u001F\u007F]/g,"").trim().slice(0,max);}
 function escapeHtml_(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
