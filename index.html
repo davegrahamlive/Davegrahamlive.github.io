@@ -553,6 +553,112 @@
 
     .rv-hero { top: -34px; right: -20px; }
 
+    /* Homepage testimonials */
+    .reviews-section {
+      padding: 70px 0;
+      background:
+        radial-gradient(ellipse at 10% 20%, rgba(75,131,196,.12), transparent 42%),
+        #0d1019;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .reviews-intro {
+      max-width: 780px;
+      margin-bottom: 28px;
+    }
+
+    .reviews-intro p:last-child {
+      color: var(--muted);
+      margin-bottom: 0;
+    }
+
+    .reviews-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(230px, .8fr);
+      align-items: stretch;
+      gap: 28px;
+    }
+
+    .full-review {
+      padding: clamp(24px, 4vw, 38px);
+      background: linear-gradient(145deg, #1b2030, #11141e);
+      border: 1px solid rgba(75,131,196,.5);
+      border-left: 4px solid var(--yellow);
+      box-shadow: 0 16px 38px rgba(0,0,0,.25);
+    }
+
+    .full-review-stars {
+      color: var(--yellow);
+      letter-spacing: 3px;
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    .full-review blockquote {
+      margin: 0;
+      color: #e6e7ef;
+      font-size: .98rem;
+      line-height: 1.8;
+    }
+
+    .full-review-attribution {
+      margin-top: 20px;
+      color: var(--white);
+      font-weight: 800;
+    }
+
+    .full-review-source {
+      color: var(--blue);
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .jim-review-wrap {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100%;
+      padding: 24px 12px;
+      background: rgba(255,255,255,.025);
+      border: 1px solid var(--line);
+    }
+
+    .jim-review-wrap .review-note {
+      margin: 0 0 12px;
+      color: var(--blue);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .rv-jim {
+      position: relative;
+      top: auto;
+      right: auto;
+      margin: 10px auto;
+      --w: 260;
+      --r: -3deg;
+    }
+
+    .rv-event-label {
+      color: #fff000;
+      font-family: 'Montserrat', sans-serif;
+      font-size: .64rem;
+      font-weight: 900;
+      letter-spacing: .16em;
+      margin-bottom: 5px;
+    }
+
+    @media (max-width: 800px) {
+      .reviews-layout { grid-template-columns: 1fr; }
+      .jim-review-wrap { min-height: 0; }
+    }
+
     /* Responsive */
 
     @media (max-width: 800px) {
@@ -687,14 +793,15 @@
     <section class="hero wrap" id="show">
       <div class="hero-poster">
 
-        <!-- REVIEW STICKER -->
-        <div class="rv rv-ribbon rv-hero"
-             style="--f:'Lobster';--fs:1.1;--w:290;--r:5deg;--bg:#e63946;--bg2:#a4222d;--fg:#fff;--st:#ffd23f">
+        <!-- KRISTA WEBBER WEDDING REVIEW STICKER -->
+        <div class="rv rv-ribbon rv-hero rv-krista"
+             style="--f:'Lobster';--fs:1.02;--w:310;--r:5deg;--bg:#245b91;--bg2:#173b60;--fg:#fff;--st:#fff000">
           <div class="rv-b">
+            <span class="rv-g rv-event-label">WEDDING REVIEW</span>
             <span class="rv-s" aria-label="5 stars">★★★★★</span>
-            <span class="rv-q">“Book him, you won’t regret it!!”</span>
-            <span class="rv-n">James Hoyt</span>
-            <span class="rv-g">Repeat client · Google review</span>
+            <span class="rv-q">“He didn't just play music... He mingled, interacted with everyone, and made sure the entire room was having a great time.”</span>
+            <span class="rv-n">Krista Webber</span>
+            <span class="rv-g">Google review</span>
           </div>
         </div>
 
@@ -778,6 +885,42 @@
 
         </div>
 
+      </div>
+    </section>
+
+    <!-- CUSTOMER REVIEWS -->
+    <section class="reviews-section">
+      <div class="wrap">
+        <div class="reviews-intro">
+          <p class="section-kicker">Kind words from real clients</p>
+          <h2 class="section-heading chrome-text">The Best Part Is Hearing It From You.</h2>
+          <p>Every event is different. These are a few words from people who have experienced the show firsthand.</p>
+        </div>
+
+        <div class="reviews-layout">
+          <article class="full-review" aria-label="Krista Webber's five-star wedding review">
+            <div class="full-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <div class="section-kicker">Wedding review</div>
+            <blockquote>
+              “If you're looking for a DJ/Wedding MC, look no further! Dave was absolutely incredible at my wedding. He was fun, engaging, and did an amazing job keeping the crowd involved all night. He didn't just play music.. He mingled, interacted with everyone, and made sure the entire room was having a great time. He brought the kind of energy that makes a wedding unforgettable, and we couldn't have asked for anyone better. He will ALWAYS be my go to DJ, and I can't recommend him enough! If I could give more than five stars, I would!”
+            </blockquote>
+            <div class="full-review-attribution">Krista Webber</div>
+            <div class="full-review-source">Google review · Wedding</div>
+          </article>
+
+          <aside class="jim-review-wrap" aria-label="Additional customer review">
+            <p class="review-note">And another happy client</p>
+            <div class="rv rv-ribbon rv-jim"
+                 style="--f:'Lobster';--fs:1.05;--w:260;--r:-3deg;--bg:#e63946;--bg2:#a4222d;--fg:#fff;--st:#ffd23f">
+              <div class="rv-b">
+                <span class="rv-s" aria-label="5 stars">★★★★★</span>
+                <span class="rv-q">“Book him, you won’t regret it!!”</span>
+                <span class="rv-n">James Hoyt</span>
+                <span class="rv-g">Repeat client · Google review</span>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
     </section>
 
