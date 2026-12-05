@@ -5,9 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="Creating Fun Times with professional live entertainment for corporate events, company parties, weddings and private celebrations throughout New Hampshire. Full-band sound from a solo performer.">
+  <meta name="description" content="Live music for weddings, private parties and corporate events throughout New Hampshire. One performer, full-band sound, and professional entertainment from Dave Graham Live.">
 
-  <title>Dave Graham Live | Creating Fun Times | Corporate & Private Event Entertainment in NH</title>
+  <title>Dave Graham Live | New Hampshire Wedding & Event Entertainment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lobster&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -165,7 +165,7 @@
     h1 {
       max-width: 1000px;
       margin: 0;
-      font-size: clamp(4rem, 12vw, 9rem);
+      font-size: clamp(3.1rem, 7.2vw, 6.2rem);
       line-height: .95;
       letter-spacing: -.025em;
     }
@@ -183,6 +183,24 @@
     }
 
     .hero-copy strong { color: var(--white); }
+
+    .hero-identity {
+      max-width: 650px;
+      margin: -10px 0 20px;
+      color: #c1c3d0;
+      font-size: .88rem;
+    }
+
+    .hero-identity strong { color: var(--white); }
+
+    .hero-identity a {
+      display: inline-block;
+      margin-left: 6px;
+      color: var(--yellow);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
 
     .hero-actions {
       display: flex;
@@ -701,7 +719,7 @@
 
       .hero-poster::before { inset: 7px; }
 
-      h1 { font-size: clamp(2.8rem,13vw,6rem); }
+      h1 { font-size: clamp(2.45rem,10.8vw,4.5rem); }
 
       .hero-copy { margin-top: 25px; }
 
@@ -762,6 +780,55 @@
 
   <main>
 
+    <!-- HERO -->
+
+    <section class="hero wrap" id="show">
+      <div class="hero-poster">
+
+        <!-- KRISTA WEBBER WEDDING REVIEW STICKER -->
+        <div class="rv rv-ribbon rv-hero rv-krista"
+             style="--f:'Lobster';--fs:1.02;--w:310;--r:5deg;--bg:#245b91;--bg2:#173b60;--fg:#fff;--st:#fff000">
+          <div class="rv-b">
+            <span class="rv-g rv-event-label">WEDDING REVIEW</span>
+            <span class="rv-s" aria-label="5 stars">★★★★★</span>
+            <span class="rv-q">“He didn't just play music... He mingled, interacted with everyone, and made sure the entire room was having a great time.”</span>
+            <span class="rv-n">Krista Webber</span>
+            <span class="rv-g">Google review</span>
+          </div>
+        </div>
+
+        <p class="eyebrow">Live Music · NH</p>
+
+        <h1 class="chrome-text">
+          Live Music for
+          <span class="line-two">New Hampshire Weddings, Parties &amp; Events</span>
+        </h1>
+
+        <p class="hero-copy">
+          <strong>One performer. Full-band sound. A great time for your guests.</strong>
+          Professional entertainment, familiar favorites, and a personal touch —
+          with someone who's genuinely <strong>easy to work with.</strong>
+        </p>
+
+        <p class="hero-identity">
+          And yes, I'm also known as <strong>the Singing Mailman.</strong>
+          It's a pretty good conversation starter.
+          <a href="about.html">Meet Dave →</a>
+        </p>
+
+        <div class="hero-actions">
+          <a class="button" href="contact.html">
+            Check Availability &amp; Get a Quote
+          </a>
+
+          <a class="text-link" href="#reviews">
+            ★★★★★ Read Client Reviews
+          </a>
+        </div>
+
+      </div>
+    </section>
+
     <!-- VIDEO -->
 
     <section class="video-section wrap">
@@ -785,48 +852,6 @@
           onclick="unmuteShowVideo()">
           TURN SOUND ON
         </button>
-      </div>
-    </section>
-
-    <!-- HERO -->
-
-    <section class="hero wrap" id="show">
-      <div class="hero-poster">
-
-        <!-- KRISTA WEBBER WEDDING REVIEW STICKER -->
-        <div class="rv rv-ribbon rv-hero rv-krista"
-             style="--f:'Lobster';--fs:1.02;--w:310;--r:5deg;--bg:#245b91;--bg2:#173b60;--fg:#fff;--st:#fff000">
-          <div class="rv-b">
-            <span class="rv-g rv-event-label">WEDDING REVIEW</span>
-            <span class="rv-s" aria-label="5 stars">★★★★★</span>
-            <span class="rv-q">“He didn't just play music... He mingled, interacted with everyone, and made sure the entire room was having a great time.”</span>
-            <span class="rv-n">Krista Webber</span>
-            <span class="rv-g">Google review</span>
-          </div>
-        </div>
-
-        <p class="eyebrow">Live Music · NH</p>
-
-        <h1 class="chrome-text">
-          Great
-          <span class="line-two">Entertainment!</span>
-        </h1>
-
-        <p class="hero-copy">
-          Live music for weddings, private parties, corporate events, and more —
-          with a professional who's <strong>easy to work with.</strong>
-        </p>
-
-        <div class="hero-actions">
-          <a class="button" href="contact.html">
-            Check Availability &amp; Get a Quote
-          </a>
-
-          <a class="text-link" href="events.html">
-            See Upcoming Events →
-          </a>
-        </div>
-
       </div>
     </section>
 
@@ -889,7 +914,7 @@
     </section>
 
     <!-- CUSTOMER REVIEWS -->
-    <section class="reviews-section">
+    <section class="reviews-section" id="reviews">
       <div class="wrap">
         <div class="reviews-intro">
           <p class="section-kicker">Kind words from real clients</p>
