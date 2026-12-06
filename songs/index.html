@@ -404,7 +404,6 @@ td {
                 <input type="hidden" name="email" id="submit-email">
                 <input type="hidden" name="songs" id="submit-songs">
                 <input type="hidden" name="contribution" id="submit-contribution" value="none">
-                <input type="hidden" name="newsletterConsent" id="submit-newsletter-consent">
                 <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
                     <label for="website-field">Leave this field empty</label>
                     <input type="text" name="website" id="website-field" tabindex="-1" autocomplete="off">
@@ -3610,7 +3609,6 @@ submitForm.addEventListener("submit", event => {
     })));
     $("submit-contribution").value = requestSelections.length >= 4 ? "cash" : "none";
     const wantsNewsletter = $("newsletter-consent").checked;
-    $("submit-newsletter-consent").value = wantsNewsletter ? "yes" : "";
 
     if (wantsNewsletter && !submitToMailerLite(email)) {
         $("newsletter-submit-status").textContent =
