@@ -36,7 +36,7 @@ th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid va
 <div class="table-wrap"><table><thead><tr><th>Song</th><th>Artist</th><th>Year</th><th>Decade</th><th>Genre</th><th>Actions</th></tr></thead><tbody id="catalog-rows"><tr><td colspan="6">Loading catalog…</td></tr></tbody></table></div>
 </div></section>
 <section id="requests-panel" class="hidden"><div class="panel"><div class="toolbar"><h2 style="margin:0">Request Dashboard</h2><button id="refresh-requests" type="button">Refresh requests</button><input id="request-filter" type="search" placeholder="Filter by guest or song"><span id="request-count" class="muted"></span></div><p id="request-message" class="muted" role="status"></p>
-<div class="table-wrap"><table><thead><tr><th>Submitted</th><th>Guest</th><th>Email</th><th>Songs</th><th>Contribution</th><th>Status</th></tr></thead><tbody id="request-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div></section>
+<div class="table-wrap"><table><thead><tr><th>Submitted</th><th>Guest</th><th>Email (newsletter opt-in)</th><th>Songs</th><th>Contribution</th><th>Status</th></tr></thead><tbody id="request-rows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div></div></section>
 </section></main>
 <script>
 let token="",songs=[],requests=[],knownRequestIds=null,requestPollBusy=false,soundEnabled=false,audioContext=null;const $=id=>document.getElementById(id);
