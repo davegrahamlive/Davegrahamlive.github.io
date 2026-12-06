@@ -3665,7 +3665,7 @@ function openSongDetails(song, trigger) {
     $("song-add-and-request").disabled = !showModeOpen || alreadySelected || atLimit;
     $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : atLimit ? "30-Song Limit Reached" : "Add to Request";
     $("song-add-and-continue").disabled = !showModeOpen || alreadySelected || atLimit;
-    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "3-Song Limit Reached" : "Add & Continue Shopping";
+    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "30-Song Limit Reached" : "Add & Continue Shopping";
     if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
     else songDetailsDialog.setAttribute("open", "");
 }
