@@ -66,6 +66,10 @@ function doPost(e) {
     const email=cleanText_(p.email,254).toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||/^[=+@-]/.test(email))
       return guestResponse_(false,"Please enter a valid email address.");
+    // The email is required for request processing, but is retained only when
+    // the guest explicitly opts in to the newsletter.
+    const newsletterConsent = ["true","on","1","yes"].includes(String(p.newsletterConsent||"").trim().toLowerCase());
+    const retainedEmail = newsletterConsent ? email : "";
     let selected;
     try{selected=JSON.parse(p.songs||"[]");}catch(_){selected=null;}
     if(!Array.isArray(selected)||selected.length<1||selected.length>30) return guestResponse_(false,"Please review your selected songs and try again.");
@@ -93,7 +97,7 @@ function doPost(e) {
       const sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
       if(!sheet) throw new Error("Requests tab is missing. Run setupRequestSystem().");
       ensureRequestEmailColumn_(sheet);
-      sheet.appendRow([Utilities.getUuid(),new Date(),name,normalized.map(s=>s.title+" — "+s.artist).join("\n"),contribution==="cash"?"Cash tip claimed — verify at venue":"None","New",email]);
+      sheet.appendRow([Utilities.getUuid(),new Date(),name,normalized.map(s=>s.title+" — "+s.artist).join("\n"),contribution==="cash"?"Cash tip claimed — verify at venue":"None","New",retainedEmail]);
       cache.put("recent:"+fingerprint,"1",90);
     }finally{lock.releaseLock();}
     return guestResponse_(true);
