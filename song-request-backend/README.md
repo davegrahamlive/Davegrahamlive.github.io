@@ -12,6 +12,7 @@ This folder contains source for a separate Google Apps Script web app. It is not
 - Publishes a read-only catalog feed for the public Song List page.
 - Stores guest requests in a separate `Requests` tab, including the guest's email address for Dave's private request dashboard, and tracks New, Accepted, Played, or Unable.
 - The guest newsletter checkbox submits the same email to the same MailerLite account and signup form used on the Contact page. It is optional and is triggered only by explicit consent; leaving it unchecked does not subscribe the guest.
+- Existing request sheets gain an `Email` column automatically when the Admin request list is opened or a new request is submitted; older records remain intact and have a blank email.
 - Turning Show Mode OFF closes new submissions but does not delete prior request records or contribution details.
 - Allows up to three songs without a contribution. Four or more require a $20+ cash tip already placed in the tip jar; the guest's declaration is recorded for Dave to verify.
 - Validates all editable catalog text against spreadsheet-formula prefixes and serializes catalog removals and request-status updates to avoid overlapping writes.
