@@ -10,7 +10,8 @@ This folder contains source for a separate Google Apps Script web app. It is not
 - Show Mode defaults to OFF. Dave can switch it ON for a performance and OFF afterward; the server enforces the setting, not just the public page.
 - Lets Dave add, edit, and remove songs without editing GitHub files.
 - Publishes a read-only catalog feed for the public Song List page.
-- Stores guest requests in a separate `Requests` tab and tracks New, Accepted, Played, or Unable.
+- Stores guest requests in a separate `Requests` tab, including the guest's email address for Dave's private request dashboard, and tracks New, Accepted, Played, or Unable.
+- The guest newsletter checkbox submits the same email to the same MailerLite account and signup form used on the Contact page. It is optional and is triggered only by explicit consent; leaving it unchecked does not subscribe the guest.
 - Turning Show Mode OFF closes new submissions but does not delete prior request records or contribution details.
 - Allows up to three songs without a contribution. Four or more require a $20+ cash tip already placed in the tip jar; the guest's declaration is recorded for Dave to verify.
 - Validates all editable catalog text against spreadsheet-formula prefixes and serializes catalog removals and request-status updates to avoid overlapping writes.
@@ -51,6 +52,8 @@ After setup and deployment, but before enabling requests at a real show:
 2. Open the public Song List and verify the live catalog feed loads.
 3. Confirm Show Mode is OFF by default and the guest submit control is unavailable.
 4. Turn Show Mode ON in Admin; refresh the public Song List and verify requests become available.
+5. Submit a request with the newsletter box unchecked; confirm the request appears with the guest email in the private dashboard and no newsletter signup is triggered.
+6. Submit a test request with the newsletter box checked; confirm the email is sent through the same MailerLite signup form used on the Contact page.
 5. Submit one request with one song and one with three songs; confirm both appear in Requests.
 6. Submit four songs without selecting the cash-tip claim and confirm the public form blocks it; select the claim and confirm the record is clearly marked for Dave to verify.
 7. Try a duplicate submission and confirm the duplicate guard responds.
