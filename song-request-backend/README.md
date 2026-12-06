@@ -54,13 +54,13 @@ After setup and deployment, but before enabling requests at a real show:
 4. Turn Show Mode ON in Admin; refresh the public Song List and verify requests become available.
 5. Submit a request with the newsletter box unchecked; confirm the request appears with the guest email in the private dashboard and no newsletter signup is triggered.
 6. Submit a test request with the newsletter box checked; confirm the email is sent through the same MailerLite signup form used on the Contact page.
-5. Submit one request with one song and one with three songs; confirm both appear in Requests.
-6. Submit four songs without selecting the cash-tip claim and confirm the public form blocks it; select the claim and confirm the record is clearly marked for Dave to verify.
-7. Try a duplicate submission and confirm the duplicate guard responds.
-8. Change a request through New, Accepted, Played, and Unable; refresh and confirm the saved status persists.
-9. Add, edit, and remove a test catalog entry; confirm removal is an inactive flag and does not erase history.
-10. Turn Show Mode OFF; verify new submissions are rejected server-side and prior requests remain.
-11. On the iPad, sign in to Admin, enable the sound alert, lock/unlock only during a controlled test, and confirm new requests are detected while the dashboard remains open and visible.
+7. Submit one request with one song and one with three songs; confirm both appear in Requests.
+8. Submit four songs without selecting the cash-tip claim and confirm the public form blocks it; select the claim and confirm the record is clearly marked for Dave to verify.
+9. Try a duplicate submission and confirm the duplicate guard responds.
+10. Change a request through New, Accepted, Played, and Unable; refresh and confirm the saved status persists.
+11. Add, edit, and remove a test catalog entry; confirm removal is an inactive flag and does not erase history.
+12. Turn Show Mode OFF; verify new submissions are rejected server-side and prior requests remain.
+13. On the iPad, sign in to Admin, enable the sound alert, lock/unlock only during a controlled test, and confirm new requests are detected while the dashboard remains open and visible.
 
 Do not use real guest data during these tests. Use clearly labeled test names and remove test catalog entries afterward. Keep the dashboard password private.
 
