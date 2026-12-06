@@ -64,7 +64,7 @@ function doPost(e) {
     if(!name) return guestResponse_(false,"Please enter your first name.");
     if(/^[=+@-]/.test(name)) return guestResponse_(false,"Please enter a first name without spreadsheet formula characters.");
     const email=cleanText_(p.email,254).toLowerCase();
-    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||/^[=+@-]/.test(email))
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||/^[=+@-]/.test(email))
       return guestResponse_(false,"Please enter a valid email address.");
     let selected;
     try{selected=JSON.parse(p.songs||"[]");}catch(_){selected=null;}
