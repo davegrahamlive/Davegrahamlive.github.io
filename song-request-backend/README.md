@@ -35,7 +35,7 @@ The public website uses the endpoint to read the public song catalog, display wh
 
 ## Connect the feature-branch website
 
-In `songs/index.html`, find `const APP_SCRIPT_URL = "";` and place the deployed `/exec` URL between the quotes. This enables the public catalog feed, request submissions, and the small Admin link at the bottom of the Song List page.
+In `songs/index.html`, `APP_SCRIPT_URL` is currently prefilled with a Google Apps Script `/exec` URL. That URL has not yet been verified against the active deployment. Before launch, Dave must confirm it is the correct current deployment URL; if a new deployment is created, replace the value in `APP_SCRIPT_URL`. This enables the public catalog feed, request submissions, and the small Admin link at the bottom of the Song List page.
 
 ## Admin access
 
