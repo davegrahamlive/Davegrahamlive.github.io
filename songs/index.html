@@ -11,6 +11,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<!-- Same MailerLite account and signup form used on the Contact page -->
+<script>
+(function(w,d,e,u,f,l,n){
+  w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);};
+  l=d.createElement(e);l.async=1;l.src=u;
+  n=d.getElementsByTagName(e)[0];n.parentNode.insertBefore(l,n);
+})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
+ml('account', '2816980');
+</script>
+
 <style>
 :root {
     --bg: #090b10;
@@ -213,6 +223,76 @@ td {
     color: #e2e7ee;
 }
 
+
+/* Song request selection */
+
+.request-checkout { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--border); }
+.request-checkout label { display: block; margin: 10px 0 5px; color: var(--white); font-size: 13px; font-weight: 700; }
+.request-checkout input, .request-checkout select { max-width: 420px; }
+.request-checkout .choice { display: flex; align-items: flex-start; gap: 9px; margin: 9px 0; color: var(--muted); font-size: 13px; }
+.request-checkout .choice input { width: auto; margin-top: 4px; }
+.request-checkout .rule { margin: 10px 0; padding: 10px 12px; background: #090e17; border-left: 3px solid var(--yellow); color: var(--muted); font-size: 12px; }
+.request-checkout .submit-placeholder { opacity: .55; cursor: not-allowed; }
+
+.request-intro { margin: 24px 0 12px; color: var(--muted); font-size: 14px; }
+.request-cart { margin: 18px 0 22px; padding: 18px; background: #121722; border: 1px solid #39475a; border-radius: 10px; }
+.request-cart h2 { margin: 0 0 8px; color: var(--yellow); font-size: 18px; }
+.request-cart p { margin: 6px 0 12px; color: var(--muted); font-size: 13px; }
+.request-cart ul { margin: 0 0 12px; padding-left: 20px; }
+.request-cart li { margin: 5px 0; font-size: 13px; }
+.request-cart button, .add-song {
+    border: 1px solid var(--blue); border-radius: 5px; padding: 8px 11px;
+    background: #10243a; color: var(--white); font: inherit; font-size: 12px;
+    font-weight: 700; cursor: pointer;
+}
+.request-cart button:hover, .add-song:hover { background: var(--blue); }
+.request-cart button:disabled { opacity: .45; cursor: not-allowed; }
+.add-song { padding: 6px 9px; white-space: nowrap; }
+.add-song[aria-pressed="true"] { background: #1c633f; border-color: #43bd7d; }
+.request-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.request-name { max-width: 360px; margin: 12px 0; }
+/* Keep the shared MailerLite form available to its script without showing a second email field. */
+.ml-request-embedded {
+    position: absolute;
+    left: -10000px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.request-note { color: var(--muted); font-size: 12px; }
+#submit-request { margin-top: 10px; border: 1px solid var(--yellow); border-radius: 6px; padding: 11px 16px; background: var(--yellow); color: #090b10; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+#submit-request:disabled { opacity: .45; cursor: not-allowed; }
+#request-response:not([hidden]) { display: block; }
+@media (max-width: 650px) {
+    th:last-child, td:last-child { display: table-cell; }
+    .add-song { font-size: 11px; padding: 6px; }
+}
+
+
+/* Song details popup */
+.song-title-trigger { padding: 0; border: 0; background: transparent; color: var(--yellow); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; cursor: pointer; }
+.song-title-trigger:hover { color: #fff; text-decoration-color: var(--yellow); }
+.song-title-trigger:focus-visible { color: #fff; text-decoration-color: var(--yellow); outline: 2px solid var(--yellow); outline-offset: 4px; border-radius: 2px; }
+.song-details-dialog { width: min(520px, calc(100% - 28px)); max-width: 520px; padding: 0; border: 1px solid #43536a; border-radius: 12px; background: var(--panel); color: var(--white); box-shadow: 0 20px 70px rgba(0,0,0,.65); }
+.song-details-dialog::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(3px); }
+.song-details-content { padding: 24px; }
+.song-details-kicker { margin: 0 0 8px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+.song-details-content h2 { margin: 0 0 4px; color: var(--yellow); font-family: 'Anton', sans-serif; font-size: 30px; font-weight: 400; line-height: 1.2; }
+.song-details-artist { margin: 0 0 18px; color: var(--white); font-size: 16px; font-weight: 600; }
+.song-details-meta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0 0 22px; }
+.song-details-meta div { padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: #090e17; }
+.song-details-meta dt { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
+.song-details-meta dd { margin: 3px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.song-details-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.song-details-actions button { flex: 1 1 145px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--blue); border-radius: 6px; background: #10243a; color: var(--white); font: inherit; font-size: 12px; font-weight: 800; cursor: pointer; }
+.song-details-actions button.primary { border-color: var(--yellow); background: var(--yellow); color: #090b10; }
+.song-details-actions button:disabled { opacity: .45; cursor: not-allowed; }
+.song-details-actions button:hover:not(:disabled) { filter: brightness(1.15); }
+.song-details-close { display: block; margin: 14px 0 0 auto; padding: 5px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+@media (max-width: 480px) { .song-details-content { padding: 19px; } .song-details-meta { grid-template-columns: 1fr 1fr; } .song-details-actions { flex-direction: column; } }
+
 /* Mobile layout */
 
 @media (max-width: 700px) {
@@ -292,6 +372,51 @@ td {
         Get a feel for the music you'll hear at a Dave Graham Live show.
     </p>
 
+
+    <section class="request-cart" id="request-cart" aria-live="polite">
+        <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
+        <h2>Your Song Requests <span id="request-total">(0)</span></h2>
+        <p>Select up to 30 songs, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded. Requests of four or more songs require a $20+ cash tip already placed in the tip jar.</p>
+        <ul id="request-list"><li>No songs selected yet.</li></ul>
+        <div class="request-actions">
+            <button type="button" id="clear-requests" disabled>Clear selections</button>
+        </div>
+        <div class="request-checkout">
+            <label for="guest-name">Your first name</label>
+            <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
+            <label for="guest-email">Email address</label>
+            <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
+            <div class="rule" id="request-rule">You can request up to 30 songs. Four or more require a $20+ cash tip already placed in the tip jar.</div>
+            <label class="choice" id="cash-tip-choice" for="cash-tip-confirmation" hidden>
+                <input id="cash-tip-confirmation" type="checkbox">
+                I have already placed a $20+ cash tip in Dave's tip jar.
+            </label>
+            <label class="choice" for="newsletter-consent">
+                <input id="newsletter-consent" type="checkbox">
+                Yes, email me occasional show announcements and updates.
+            </label>
+            <p class="request-note">Newsletter signup is optional. If checked, your email is submitted to the same MailerLite mailing list used on the Contact page. Your song request does not depend on checking this box.</p>
+            <div class="ml-embedded ml-request-embedded" data-form="kOe1Kh" aria-hidden="true"></div>
+            <p class="request-note" id="newsletter-submit-status" role="status" aria-live="polite"></p>
+            <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
+            <form id="request-submit-form" method="post" target="request-response">
+                <input type="hidden" name="firstName" id="submit-first-name">
+                <input type="hidden" name="email" id="submit-email">
+                <input type="hidden" name="songs" id="submit-songs">
+                <input type="hidden" name="contribution" id="submit-contribution" value="none">
+                <input type="hidden" name="newsletterConsent" id="submit-newsletter-consent" value="false">
+                <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
+                    <label for="website-field">Leave this field empty</label>
+                    <input type="text" name="website" id="website-field" tabindex="-1" autocomplete="off">
+                </div>
+                <button type="submit" id="submit-request" disabled>Submit song request</button>
+                <p class="request-note" id="submit-status" role="status">The secure request service is being connected.</p>
+            </form>
+            <iframe name="request-response" id="request-response" title="Song request submission result" hidden style="width:100%;min-height:190px;border:1px solid var(--border);border-radius:8px;margin-top:12px;background:#121722"></iframe>
+        </div>
+        <p class="request-note">Requests are not guaranteed performances. Dave decides whether and when to play each request.</p>
+    </section>
+
     <section class="catalog-panel">
 
         <p class="catalog-heading">FIND YOUR FAVORITE SONGS</p>
@@ -333,15 +458,32 @@ td {
                 <th>Decade</th>
                 <th>Genre</th>
                 <th>Categories</th>
+                <th>Details</th>
             </tr>
         </thead>
 
         <tbody id="body"></tbody>
     </table>
 
+</main>
+
+<dialog id="song-details-dialog" class="song-details-dialog" aria-labelledby="song-details-title">
+    <div class="song-details-content">
+        <p class="song-details-kicker">Song details</p>
+        <h2 id="song-details-title"></h2>
+        <p class="song-details-artist" id="song-details-artist"></p>
+        <dl class="song-details-meta" id="song-details-meta"></dl>
+        <div class="song-details-actions">
+            <button type="button" class="primary" id="song-add-and-request">Add to Request</button>
+            <button type="button" id="song-add-and-continue">Add &amp; Continue Shopping</button>
+        </div>
+        <button type="button" class="song-details-close" id="song-return-to-list">Return to List</button>
+    </div>
+</dialog>
+<div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center"><a id="admin-link" href="#" hidden style="display:inline-block;padding:7px 12px;border:1px solid var(--border);border-radius:5px;color:#8793a3;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase">Admin</a></div>
 <script>
 
-    const songs = [{
+    let songs = [{
         "Song Title": "(Sittin' on) The Dock of the Bay",
         "Artist": "Otis Redding",
         "Original Year": "",
@@ -3376,19 +3518,242 @@ td {
     }];
   
 const $ = x => document.getElementById(x);
-const unique = a => [...new Set(a.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+const unique = a => [...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+function populateFilters() {
+  for (const id of ["genre","decade","category"]) {
+    const label = id === "genre" ? "All genres" : id === "decade" ? "All decades" : "All categories";
+    $(id).replaceChildren(new Option(label,""));
+  }
+  for (const [id,values] of [["genre",songs.map(s=>s.Genre)],["decade",songs.map(s=>s.Decade)],["category",songs.flatMap(s=>s.Categories?s.Categories.split("; "):[])]]) {
+    for (const value of unique(values)) $(id).add(new Option(value,value));
+  }
+}
+populateFilters();
 
-for (const [id, vals] of [
-    ['genre', songs.map(s => s.Genre)],
-    ['decade', songs.map(s => s.Decade)],
-    ['category', songs.flatMap(s => s.Categories ? s.Categories.split('; ') : [])]
-])
-    for (const v of unique(vals)) {
-        const o = document.createElement('option');
-        o.value = v;
-        o.textContent = v;
-        $(id).append(o);
+const requestSelections = [];
+
+// Deployed Google Apps Script web-app endpoint.
+const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAJBaXtv1x8qCdbdiWkjM7qqEWP3IPE4HqeU57GpbaaNtqvUfBBDVvv24Tt9y6yXfc/exec";
+const REQUEST_ENDPOINT = APP_SCRIPT_URL;
+const submitButton = $("submit-request");
+const submitForm = $("request-submit-form");
+const responseFrame = $("request-response");
+let submissionPending = false;
+let showModeOpen = false;
+responseFrame.addEventListener("load", () => {
+    if (submissionPending) {
+        submissionPending = false;
+        updateSubmitState();
+        $("submit-status").textContent = "Submission response received. Review the result above.";
     }
+});
+
+function updateSubmitState() {
+    const name = $("guest-name").value.trim();
+    const emailInput = $("guest-email");
+    const email = emailInput.value.trim();
+    const count = requestSelections.length;
+    const validEmail = email.length > 0 && emailInput.checkValidity();
+    const cashTipRequired = count >= 4;
+    const cashTipConfirmed = $("cash-tip-confirmation").checked;
+    const allowed = showModeOpen && count > 0 && count <= 30 &&
+        name.length > 0 && validEmail && (!cashTipRequired || cashTipConfirmed);
+    submitButton.disabled = !REQUEST_ENDPOINT || !allowed || submissionPending;
+
+    if (!allowed) {
+        if (!name) $("submit-status").textContent = "Enter your first name to continue.";
+        else if (!validEmail) $("submit-status").textContent = "Enter a valid email address to continue.";
+        else if (count === 0) $("submit-status").textContent = "Choose at least one song.";
+        else if (count > 30) $("submit-status").textContent = "You can request a maximum of 30 songs per show.";
+        else if (cashTipRequired && !cashTipConfirmed) $("submit-status").textContent = "Four or more songs require a $20+ cash tip already placed in the tip jar.";
+        else if (!showModeOpen) $("submit-status").textContent = "Song requests are currently closed.";
+        else $("submit-status").textContent = "Complete the required fields to send your request.";
+    } else {
+        $("submit-status").textContent = "Ready to send your request to Dave.";
+    }
+}
+
+function submitToMailerLite(email) {
+    const form = document.querySelector(".ml-request-embedded form");
+    const emailField = document.querySelector(".ml-request-embedded input[type='email']");
+    if (!form || !emailField) return false;
+    const nativeSubmit = form.querySelector("button[type='submit'], input[type='submit']");
+    if (!nativeSubmit) return false;
+    emailField.value = email;
+    emailField.dispatchEvent(new Event("input", { bubbles: true }));
+    emailField.dispatchEvent(new Event("change", { bubbles: true }));
+    nativeSubmit.click();
+    return true;
+}
+
+submitForm.addEventListener("submit", event => {
+    event.preventDefault();
+    if (!REQUEST_ENDPOINT || !showModeOpen) return;
+
+    const name = $("guest-name").value.trim();
+    const emailInput = $("guest-email");
+    const email = emailInput.value.trim();
+
+    if (!name || !email || !emailInput.checkValidity() ||
+        requestSelections.length < 1 || requestSelections.length > 30 ||
+        (requestSelections.length >= 4 && !$("cash-tip-confirmation").checked)) {
+        if (!emailInput.checkValidity()) emailInput.reportValidity();
+        updateSubmitState();
+        return;
+    }
+
+    $("submit-first-name").value = name;
+    $("submit-email").value = email;
+    $("submit-songs").value = JSON.stringify(requestSelections.map(item => ({
+        title: item.song["Song Title"],
+        artist: item.song.Artist
+    })));
+    $("submit-contribution").value = requestSelections.length >= 4 ? "cash" : "none";
+    const wantsNewsletter = $("newsletter-consent").checked;
+    $("submit-newsletter-consent").value = wantsNewsletter ? "true" : "false";
+
+    if (wantsNewsletter && !submitToMailerLite(email)) {
+        $("newsletter-submit-status").textContent =
+            "The mailing-list form is still loading. Please wait a moment and submit your request again, or uncheck the newsletter box.";
+        return;
+    }
+    if (wantsNewsletter) {
+        $("newsletter-submit-status").textContent =
+            "Your email has been sent to MailerLite for signup.";
+    } else {
+        $("newsletter-submit-status").textContent = "";
+    }
+
+    submitForm.action = REQUEST_ENDPOINT;
+    responseFrame.hidden = false;
+    $("submit-status").textContent = "Sending your request… The result will appear below.";
+    submissionPending = true;
+    submitButton.disabled = true;
+    submitForm.submit();
+});
+
+$("guest-name").addEventListener("input", updateSubmitState);
+$("guest-email").addEventListener("input", updateSubmitState);
+$("cash-tip-confirmation").addEventListener("change", updateSubmitState);
+
+
+function updateRequestCart() {
+    $('request-total').textContent = '(' + requestSelections.length + ')';
+    const list = $('request-list');
+    if (!requestSelections.length) {
+        list.innerHTML = '<li>No songs selected yet.</li>';
+    } else {
+        list.replaceChildren(...requestSelections.map((item, index) => {
+            const li = document.createElement('li');
+            li.textContent = item.song['Song Title'] + ' — ' + item.song.Artist + ' ';
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.textContent = 'Remove';
+            remove.addEventListener('click', () => {
+                requestSelections.splice(index, 1);
+                updateRequestCart();
+                render();
+            });
+            li.append(remove);
+            return li;
+        }));
+    }
+    $('clear-requests').disabled = requestSelections.length === 0;
+    const count = requestSelections.length;
+    $("cash-tip-choice").hidden = count < 4;
+    $("request-rule").textContent = count === 0
+        ? "You can request up to 30 songs. Four or more require a $20+ cash tip already placed in the tip jar."
+        : count + " song" + (count === 1 ? "" : "s") + " selected. " + (count >= 4
+            ? "Confirm your $20+ cash tip below."
+            : "Four or more require a $20+ cash tip already placed in the tip jar.");
+    updateSubmitState();
+}
+
+function toggleRequest(song) {
+    if (!showModeOpen) return;
+    const index = requestSelections.findIndex(item => item.song === song);
+    if (index >= 0) {
+        requestSelections.splice(index, 1);
+    } else {
+        if (requestSelections.length >= 30) {
+            $("submit-status").textContent = "You can request a maximum of 30 songs per show. Remove a song before adding another.";
+            return;
+        }
+        requestSelections.push({ song });
+    }
+    updateRequestCart();
+    render();
+}
+
+let activeSongForPopup = null;
+let popupTrigger = null;
+const songDetailsDialog = $("song-details-dialog");
+function openSongDetails(song, trigger) {
+    activeSongForPopup = song;
+    popupTrigger = trigger;
+    $("song-details-title").textContent = song["Song Title"] || "Song details";
+    $("song-details-artist").textContent = song.Artist || "";
+    const fields = [
+        ["Original year", song["Original Year"]],
+        ["Decade", song.Decade],
+        ["Genre", song.Genre],
+        ["BPM", song.BPM],
+        ["Categories", song.Categories ? song.Categories.split(";").map(v => v.trim()).filter(Boolean).join(", ") : ""]
+    ].filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== "");
+    const meta = $("song-details-meta");
+    meta.replaceChildren(...fields.map(([label, value]) => {
+        const wrapper = document.createElement("div");
+        const term = document.createElement("dt"); term.textContent = label;
+        const description = document.createElement("dd"); description.textContent = value;
+        wrapper.append(term, description); return wrapper;
+    }));
+    const alreadySelected = requestSelections.some(item => item.song === song);
+    const atLimit = requestSelections.length >= 30 && !alreadySelected;
+    $("song-add-and-request").disabled = !showModeOpen || alreadySelected || atLimit;
+    $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : atLimit ? "30-Song Limit Reached" : "Add to Request";
+    $("song-add-and-continue").disabled = !showModeOpen || alreadySelected || atLimit;
+    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "30-Song Limit Reached" : "Add & Continue Shopping";
+    if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
+    else songDetailsDialog.setAttribute("open", "");
+}
+function closeSongDetails() {
+    if (typeof songDetailsDialog.close === "function" && songDetailsDialog.open) songDetailsDialog.close();
+    else songDetailsDialog.removeAttribute("open");
+    if (popupTrigger && document.contains(popupTrigger)) popupTrigger.focus();
+    activeSongForPopup = null;
+}
+function addPopupSong(continueShopping) {
+    if (!showModeOpen || !activeSongForPopup) return;
+    if (requestSelections.some(item => item.song === activeSongForPopup)) return;
+    if (requestSelections.length >= 30) {
+        $("submit-status").textContent = "You can request a maximum of 30 songs per show. Remove a song before adding another.";
+        return;
+    }
+    requestSelections.push({ song: activeSongForPopup });
+    updateRequestCart();
+    render();
+    closeSongDetails();
+    if (!continueShopping) {
+        $("request-cart").scrollIntoView({ behavior: "smooth", block: "start" });
+        $("guest-name").focus({ preventScroll: true });
+    }
+}
+$("song-add-and-request").addEventListener("click", () => addPopupSong(false));
+$("song-add-and-continue").addEventListener("click", () => addPopupSong(true));
+$("song-return-to-list").addEventListener("click", closeSongDetails);
+songDetailsDialog.addEventListener("click", event => {
+    if (event.target === songDetailsDialog) closeSongDetails();
+});
+songDetailsDialog.addEventListener("close", () => {
+    if (popupTrigger && document.contains(popupTrigger)) popupTrigger.focus();
+    activeSongForPopup = null;
+});
+
+$('clear-requests').addEventListener('click', () => {
+    requestSelections.length = 0;
+    updateRequestCart();
+    render();
+});
 
 function render() {
     const q = $('q').value.toLowerCase(),
@@ -3415,11 +3780,24 @@ function render() {
 
     $('body').replaceChildren(...a.map(s => {
         const tr = document.createElement('tr');
-        for (const v of [s['Song Title'], s.Artist, s.Decade, s.Genre, s.Categories]) {
+        const titleCell = document.createElement('td');
+        const titleButton = document.createElement('button');
+        titleButton.type = 'button';
+        titleButton.className = 'song-title-trigger';
+        titleButton.textContent = s['Song Title'];
+        titleButton.addEventListener('click', () => openSongDetails(s, titleButton));
+        titleCell.append(titleButton);
+        tr.append(titleCell);
+        for (const v of [s.Artist, s.Decade, s.Genre, s.Categories]) {
             const td = document.createElement('td');
             td.textContent = v || '';
             tr.append(td);
         }
+        const action = document.createElement('td');
+        const selected = requestSelections.some(item => item.song === s);
+        action.textContent = selected ? 'Added' : '—';
+        action.setAttribute('aria-label', selected ? 'Already in your request' : 'Open song title for details');
+        tr.append(action);
         return tr;
     }));
 }
@@ -3428,7 +3806,45 @@ function render() {
     $(id).addEventListener(id === 'q' ? 'input' : 'change', render)
 );
 
+updateRequestCart();
 render();
+
+window.handleSongCatalog = function(payload) {
+  if (!payload) return;
+  applyShowMode(payload.showMode);
+  if (!Array.isArray(payload.songs) || !payload.songs.length) return;
+  const selected=requestSelections.map(item=>item.song["Song Title"]+"|"+item.song.Artist);
+  songs=payload.songs.map(s=>({"Song Title":s.title,Artist:s.artist,"Original Year":s.year,Decade:s.decade,BPM:s.bpm,Genre:s.genre,Categories:s.categories}));
+  requestSelections.length=0;
+  selected.forEach(key=>{const song=songs.find(s=>s["Song Title"]+"|"+s.Artist===key);if(song)requestSelections.push({song});});
+  populateFilters();updateRequestCart();render();
+};
+function applyShowMode(enabled) {
+  const wasShowModeOpen = showModeOpen;
+  // Public request submissions remain disabled until the live Apps Script
+  // backend, spreadsheet tabs, and consent handling have been verified.
+  showModeOpen = false;
+  $("request-availability").textContent = showModeOpen
+    ? "LIVE SHOW MODE IS ON — Dave is accepting song requests."
+    : "Song requests are currently closed. Please check back during a live show.";
+  $("request-availability").style.color = showModeOpen ? "#43bd7d" : "#aab3c0";
+  $("request-submit-form").hidden = !showModeOpen;
+  // Clear an in-progress guest cart only when the server closes Show Mode.
+  // Repeated catalog/status updates must not discard selections.
+  if (wasShowModeOpen && !showModeOpen) requestSelections.length = 0;
+  updateRequestCart();
+  render();
+}
+
+function connectCatalog() {
+  if (!APP_SCRIPT_URL) return;
+  const script=document.createElement("script");script.src=APP_SCRIPT_URL+"?callback=handleSongCatalog&v="+Date.now();
+  script.onerror=()=>{applyShowMode(false);$("submit-status").textContent="The live request service could not be reached. Requests are closed; showing the saved catalog copy for now.";};
+  document.head.appendChild(script);
+  // Admin dashboard link remains hidden during the closed testing phase.
+}
+applyShowMode(false);
+connectCatalog();
 </script>
 
 <!-- Metricool tracking -->
