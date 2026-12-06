@@ -11,6 +11,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+<!-- Same MailerLite account and signup form used on the Contact page -->
+<script>
+(function(w,d,e,u,f,l,n){
+  w[f]=w[f]||function(){(w[f].q=w[f].q||[]).push(arguments);};
+  l=d.createElement(e);l.async=1;l.src=u;
+  n=d.getElementsByTagName(e)[0];n.parentNode.insertBefore(l,n);
+})(window,document,'script','https://assets.mailerlite.com/js/universal.js','ml');
+ml('account', '2816980');
+</script>
+
 <style>
 :root {
     --bg: #090b10;
@@ -241,6 +251,16 @@ td {
 .add-song[aria-pressed="true"] { background: #1c633f; border-color: #43bd7d; }
 .request-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .request-name { max-width: 360px; margin: 12px 0; }
+/* Keep the shared MailerLite form available to its script without showing a second email field. */
+.ml-request-embedded {
+    position: absolute;
+    left: -10000px;
+    top: auto;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 .request-note { color: var(--muted); font-size: 12px; }
 #submit-request { margin-top: 10px; border: 1px solid var(--yellow); border-radius: 6px; padding: 11px 16px; background: var(--yellow); color: #090b10; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 #submit-request:disabled { opacity: .45; cursor: not-allowed; }
@@ -375,7 +395,9 @@ td {
                 <input id="newsletter-consent" type="checkbox">
                 Yes, email me occasional show announcements and updates.
             </label>
-            <p class="request-note">Newsletter signup is optional. Your request does not depend on checking this box.</p>
+            <p class="request-note">Newsletter signup is optional. If checked, your email is submitted to the same MailerLite mailing list used on the Contact page. Your song request does not depend on checking this box.</p>
+            <div class="ml-embedded ml-request-embedded" data-form="kOe1Kh" aria-hidden="true"></div>
+            <p class="request-note" id="newsletter-submit-status" role="status" aria-live="polite"></p>
             <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
             <form id="request-submit-form" method="post" target="request-response">
                 <input type="hidden" name="firstName" id="submit-first-name">
@@ -3551,6 +3573,19 @@ function updateSubmitState() {
     }
 }
 
+function submitToMailerLite(email) {
+    const form = document.querySelector(".ml-request-embedded form");
+    const emailField = document.querySelector(".ml-request-embedded input[type='email']");
+    if (!form || !emailField) return false;
+    const nativeSubmit = form.querySelector("button[type='submit'], input[type='submit']");
+    if (!nativeSubmit) return false;
+    emailField.value = email;
+    emailField.dispatchEvent(new Event("input", { bubbles: true }));
+    emailField.dispatchEvent(new Event("change", { bubbles: true }));
+    nativeSubmit.click();
+    return true;
+}
+
 submitForm.addEventListener("submit", event => {
     event.preventDefault();
     if (!REQUEST_ENDPOINT || !showModeOpen) return;
@@ -3574,8 +3609,20 @@ submitForm.addEventListener("submit", event => {
         artist: item.song.Artist
     })));
     $("submit-contribution").value = requestSelections.length >= 4 ? "cash" : "none";
-    $("submit-newsletter-consent").value =
-        $("newsletter-consent").checked ? "yes" : "";
+    const wantsNewsletter = $("newsletter-consent").checked;
+    $("submit-newsletter-consent").value = wantsNewsletter ? "yes" : "";
+
+    if (wantsNewsletter && !submitToMailerLite(email)) {
+        $("newsletter-submit-status").textContent =
+            "The mailing-list form is still loading. Please wait a moment and submit your request again, or uncheck the newsletter box.";
+        return;
+    }
+    if (wantsNewsletter) {
+        $("newsletter-submit-status").textContent =
+            "Your email has been submitted to the Dave Graham Live mailing list.";
+    } else {
+        $("newsletter-submit-status").textContent = "";
+    }
 
     submitForm.action = REQUEST_ENDPOINT;
     responseFrame.hidden = false;
