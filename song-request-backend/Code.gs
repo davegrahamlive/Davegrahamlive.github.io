@@ -28,10 +28,7 @@ function setupRequestSystem_() {
     if(!existingSongs&&sheets.length===1&&sheets[0].getLastRow()===0) requests=sheets[0].setName("Requests");
     else requests=ss.insertSheet("Requests");
   }
-  if(requests.getLastRow()===0){requests.appendRow(REQUEST_HEADERS);requests.setFrozenRows(1);requests.getRange(1,1,1,REQUEST_HEADERS.length).setFontWeight("bold");}
-  else if(requests.getLastColumn()<REQUEST_HEADERS.length){
-    requests.getRange(1,REQUEST_HEADERS.length).setValue("Email").setFontWeight("bold");
-  }
+  ensureRequestEmailColumn_(requests);
   let songs=ss.getSheetByName("Songs");
   if(!songs) songs=ss.insertSheet("Songs");
   if(songs.getLastRow()===0){
@@ -95,6 +92,7 @@ function doPost(e) {
       if(!isShowModeOn_()) return guestResponse_(false,"Dave has just closed song requests. Please try again during a live show.");
       const sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
       if(!sheet) throw new Error("Requests tab is missing. Run setupRequestSystem().");
+      ensureRequestEmailColumn_(sheet);
       sheet.appendRow([Utilities.getUuid(),new Date(),name,normalized.map(s=>s.title+" — "+s.artist).join("\n"),contribution==="cash"?"Cash tip claimed — verify at venue":"None","New",email]);
       cache.put("recent:"+fingerprint,"1",90);
     }finally{lock.releaseLock();}
@@ -182,7 +180,9 @@ function deleteCatalogSong(token,songId){
 function getDashboardRequests(token){
   requireDashboard_(token);
   const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"),sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
-  if(!sheet||sheet.getLastRow()<2)return [];
+  if(!sheet)return [];
+  ensureRequestEmailColumn_(sheet);
+  if(sheet.getLastRow()<2)return [];
   return sheet.getRange(2,1,sheet.getLastRow()-1,REQUEST_HEADERS.length).getValues().map(r=>({id:String(r[0]),submitted:r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),"MMM d, yyyy h:mm a"):String(r[1]),name:String(r[2]),songs:String(r[3]),contribution:String(r[4]),status:String(r[5]),email:String(r[6]||"")})).reverse();
 }
 function updateRequestStatus(token,requestId,status){
@@ -198,6 +198,17 @@ function updateRequestStatus(token,requestId,status){
     for(let i=0;i<ids.length;i++)if(String(ids[i][0])===String(requestId)){sheet.getRange(i+2,6).setValue(status);return {ok:true};}
     throw new Error("Request not found.");
   }finally{lock.releaseLock();}
+}
+function ensureRequestEmailColumn_(sheet){
+  if(sheet.getLastRow()===0){
+    sheet.appendRow(REQUEST_HEADERS);
+    sheet.setFrozenRows(1);
+    sheet.getRange(1,1,1,REQUEST_HEADERS.length).setFontWeight("bold");
+    return;
+  }
+  if(String(sheet.getRange(1,REQUEST_HEADERS.length).getValue())!=="Email"){
+    sheet.getRange(1,REQUEST_HEADERS.length).setValue("Email").setFontWeight("bold");
+  }
 }
 function cleanText_(value,max){return String(value==null?"":value).replace(/[<>\u0000-\u001F\u007F]/g,"").trim().slice(0,max);}
 function escapeHtml_(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
