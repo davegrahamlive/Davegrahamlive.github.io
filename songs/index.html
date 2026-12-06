@@ -356,26 +356,29 @@ td {
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
-        <p>Select songs from the catalog below, enter your first name, and review the contribution options before sending your request.</p>
+        <p>Select up to three songs, enter your first name and email address, and send your request to Dave. Your email identifies your requests during the current show.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
         </div>
         <div class="request-checkout">
             <label for="guest-name">Your first name</label>
-            <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name">
-            <div class="rule" id="contribution-rule">Choose songs to see the contribution requirements.</div>
-            <div id="contribution-options" hidden>
-                <label>Contribution</label>
-                <label class="choice"><input type="radio" name="contribution" value="none" checked> No contribution — available for requests of up to 3 songs.</label>
-                <label class="choice"><input type="radio" name="contribution" value="cash"> I have already put at least $20 in the tip jar.</label>
-                <p class="request-note">For four or more songs, you must already have placed at least $20 in the tip jar. Cash-tip selections are claims for Dave to confirm at the venue.</p>
-            </div>
-            <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them. Any cash-tip claim is checked by Dave at the venue.</p>
+            <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
+            <label for="guest-email">Email address</label>
+            <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
+            <div class="rule" id="request-rule">You can request up to three songs during a show.</div>
+            <label class="choice" for="newsletter-consent">
+                <input id="newsletter-consent" type="checkbox">
+                Yes, email me occasional show announcements and updates.
+            </label>
+            <p class="request-note">Newsletter signup is optional. Your request does not depend on checking this box.</p>
+            <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
             <form id="request-submit-form" method="post" target="request-response">
                 <input type="hidden" name="firstName" id="submit-first-name">
+                <input type="hidden" name="email" id="submit-email">
                 <input type="hidden" name="songs" id="submit-songs">
-                <input type="hidden" name="contribution" id="submit-contribution">
+                <input type="hidden" name="contribution" id="submit-contribution" value="none">
+                <input type="hidden" name="newsletterConsent" id="submit-newsletter-consent">
                 <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
                     <label for="website-field">Leave this field empty</label>
                     <input type="text" name="website" id="website-field" tabindex="-1" autocomplete="off">
@@ -3503,8 +3506,8 @@ populateFilters();
 
 const requestSelections = [];
 
-// Set this to the deployed Google Apps Script web-app URL after Dave authorizes setup.
-const APP_SCRIPT_URL = "";
+// Deployed Google Apps Script web-app endpoint.
+const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAJBaXtv1x8qCdbdiWkjM7qqEWP3IPE4HqeU57GpbaaNtqvUfBBDVvv24Tt9y6yXfc/exec";
 const REQUEST_ENDPOINT = APP_SCRIPT_URL;
 const submitButton = $("submit-request");
 const submitForm = $("request-submit-form");
@@ -3519,23 +3522,23 @@ responseFrame.addEventListener("load", () => {
     }
 });
 
-function selectedContribution() {
-    return document.querySelector('input[name="contribution"]:checked')?.value || "none";
-}
-
 function updateSubmitState() {
     const name = $("guest-name").value.trim();
+    const emailInput = $("guest-email");
+    const email = emailInput.value.trim();
     const count = requestSelections.length;
-    const contribution = selectedContribution();
-    const allowed = showModeOpen && count > 0 && name.length > 0 &&
-        (count <= 3 || contribution !== "none");
+    const validEmail = email.length > 0 && emailInput.checkValidity();
+    const allowed = showModeOpen && count > 0 && count <= 3 &&
+        name.length > 0 && validEmail;
     submitButton.disabled = !REQUEST_ENDPOINT || !allowed || submissionPending;
-    if (!REQUEST_ENDPOINT) {
-        $("submit-status").textContent = "The secure request service is being connected; submissions are not active yet.";
-    } else if (!allowed && count >= 4 && contribution === "none") {
-        $("submit-status").textContent = "A $20+ cash tip already placed in the tip jar is required for four or more songs.";
-    } else if (!allowed) {
-        $("submit-status").textContent = "Choose at least one song and enter your first name to submit.";
+
+    if (!allowed) {
+        if (!name) $("submit-status").textContent = "Enter your first name to continue.";
+        else if (!validEmail) $("submit-status").textContent = "Enter a valid email address to continue.";
+        else if (count === 0) $("submit-status").textContent = "Choose at least one song.";
+        else if (count > 3) $("submit-status").textContent = "You can request a maximum of three songs per show.";
+        else if (!showModeOpen) $("submit-status").textContent = "Song requests are currently closed.";
+        else $("submit-status").textContent = "Complete the required fields to send your request.";
     } else {
         $("submit-status").textContent = "Ready to send your request to Dave.";
     }
@@ -3544,18 +3547,28 @@ function updateSubmitState() {
 submitForm.addEventListener("submit", event => {
     event.preventDefault();
     if (!REQUEST_ENDPOINT || !showModeOpen) return;
+
     const name = $("guest-name").value.trim();
-    const contribution = selectedContribution();
-    if (!name || !requestSelections.length || (requestSelections.length >= 4 && contribution === "none")) {
+    const emailInput = $("guest-email");
+    const email = emailInput.value.trim();
+
+    if (!name || !email || !emailInput.checkValidity() ||
+        requestSelections.length < 1 || requestSelections.length > 3) {
+        if (!emailInput.checkValidity()) emailInput.reportValidity();
         updateSubmitState();
         return;
     }
+
     $("submit-first-name").value = name;
+    $("submit-email").value = email;
     $("submit-songs").value = JSON.stringify(requestSelections.map(item => ({
         title: item.song["Song Title"],
         artist: item.song.Artist
     })));
-    $("submit-contribution").value = contribution;
+    $("submit-contribution").value = "none";
+    $("submit-newsletter-consent").value =
+        $("newsletter-consent").checked ? "yes" : "";
+
     submitForm.action = REQUEST_ENDPOINT;
     responseFrame.hidden = false;
     $("submit-status").textContent = "Sending your request… The result will appear below.";
@@ -3565,31 +3578,8 @@ submitForm.addEventListener("submit", event => {
 });
 
 $("guest-name").addEventListener("input", updateSubmitState);
-document.querySelectorAll('input[name="contribution"]').forEach(input =>
-    input.addEventListener("change", updateSubmitState)
-);
+$("guest-email").addEventListener("input", updateSubmitState);
 
-
-function updateContributionOptions() {
-    const count = requestSelections.length;
-    const options = $('contribution-options');
-    const rule = $('contribution-rule');
-    options.hidden = count === 0;
-    if (count === 0) {
-        rule.textContent = 'Choose songs to see the contribution options.';
-    } else if (count <= 3) {
-        rule.textContent = count + ' song' + (count === 1 ? '' : 's') + ' selected. A contribution is optional for requests of up to three songs.';
-    } else {
-        rule.textContent = count + ' songs selected. Four or more songs require a $20+ cash tip already placed in the tip jar.';
-        // The guest must actively choose the cash-tip declaration.
-    }
-    const noContribution = document.querySelector('input[name="contribution"][value="none"]');
-    const wasDisabled = noContribution.disabled;
-    noContribution.disabled = count > 3;
-    if (count <= 3 && wasDisabled) {
-        noContribution.checked = true;
-    }
-}
 
 function updateRequestCart() {
     $('request-total').textContent = '(' + requestSelections.length + ')';
@@ -3613,7 +3603,10 @@ function updateRequestCart() {
         }));
     }
     $('clear-requests').disabled = requestSelections.length === 0;
-    updateContributionOptions();
+    const count = requestSelections.length;
+    $("request-rule").textContent = count === 0
+        ? "You can request up to three songs during a show."
+        : count + " of 3 songs selected.";
     updateSubmitState();
 }
 
@@ -3623,8 +3616,8 @@ function toggleRequest(song) {
     if (index >= 0) {
         requestSelections.splice(index, 1);
     } else {
-        if (requestSelections.length >= 30) {
-            $("submit-status").textContent = "You can select up to 30 songs per request. Remove a song before adding another.";
+        if (requestSelections.length >= 3) {
+            $("submit-status").textContent = "You can request a maximum of three songs per show. Remove a song before adding another.";
             return;
         }
         requestSelections.push({ song });
@@ -3656,10 +3649,11 @@ function openSongDetails(song, trigger) {
         wrapper.append(term, description); return wrapper;
     }));
     const alreadySelected = requestSelections.some(item => item.song === song);
-    $("song-add-and-request").disabled = !showModeOpen || alreadySelected;
-    $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : "Add to Request";
-    $("song-add-and-continue").disabled = !showModeOpen || alreadySelected;
-    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : "Add & Continue Shopping";
+    const atLimit = requestSelections.length >= 3 && !alreadySelected;
+    $("song-add-and-request").disabled = !showModeOpen || alreadySelected || atLimit;
+    $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : atLimit ? "3-Song Limit Reached" : "Add to Request";
+    $("song-add-and-continue").disabled = !showModeOpen || alreadySelected || atLimit;
+    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "3-Song Limit Reached" : "Add & Continue Shopping";
     if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
     else songDetailsDialog.setAttribute("open", "");
 }
@@ -3672,8 +3666,8 @@ function closeSongDetails() {
 function addPopupSong(continueShopping) {
     if (!showModeOpen || !activeSongForPopup) return;
     if (requestSelections.some(item => item.song === activeSongForPopup)) return;
-    if (requestSelections.length >= 30) {
-        $("submit-status").textContent = "You can select up to 30 songs per request. Remove a song before adding another.";
+    if (requestSelections.length >= 3) {
+        $("submit-status").textContent = "You can request a maximum of three songs per show. Remove a song before adding another.";
         return;
     }
     requestSelections.push({ song: activeSongForPopup });
