@@ -3,7 +3,7 @@
  * Run setupRequestSystem() once; keep this Apps Script project private.
  * Set DASHBOARD_PASSWORD in Script Properties before deploying.
  */
-const REQUEST_HEADERS = ["Request ID","Submitted At","First Name","Songs","Contribution","Status"];
+const REQUEST_HEADERS = ["Request ID","Submitted At","First Name","Songs","Contribution","Status","Email"];
 const SONG_HEADERS = ["Song ID","Song Title","Artist","Original Year","Decade","BPM","Genre","Categories","Active"];
 const VALID_STATUSES = ["New","Accepted","Played","Unable"];
 
@@ -29,6 +29,9 @@ function setupRequestSystem_() {
     else requests=ss.insertSheet("Requests");
   }
   if(requests.getLastRow()===0){requests.appendRow(REQUEST_HEADERS);requests.setFrozenRows(1);requests.getRange(1,1,1,REQUEST_HEADERS.length).setFontWeight("bold");}
+  else if(requests.getLastColumn()<REQUEST_HEADERS.length){
+    requests.getRange(1,REQUEST_HEADERS.length).setValue("Email").setFontWeight("bold");
+  }
   let songs=ss.getSheetByName("Songs");
   if(!songs) songs=ss.insertSheet("Songs");
   if(songs.getLastRow()===0){
@@ -63,6 +66,9 @@ function doPost(e) {
     const name=cleanText_(p.firstName,40);
     if(!name) return guestResponse_(false,"Please enter your first name.");
     if(/^[=+@-]/.test(name)) return guestResponse_(false,"Please enter a first name without spreadsheet formula characters.");
+    const email=cleanText_(p.email,254).toLowerCase();
+    if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||/^[=+@-]/.test(email))
+      return guestResponse_(false,"Please enter a valid email address.");
     let selected;
     try{selected=JSON.parse(p.songs||"[]");}catch(_){selected=null;}
     if(!Array.isArray(selected)||selected.length<1||selected.length>30) return guestResponse_(false,"Please review your selected songs and try again.");
@@ -89,7 +95,7 @@ function doPost(e) {
       if(!isShowModeOn_()) return guestResponse_(false,"Dave has just closed song requests. Please try again during a live show.");
       const sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
       if(!sheet) throw new Error("Requests tab is missing. Run setupRequestSystem().");
-      sheet.appendRow([Utilities.getUuid(),new Date(),name,normalized.map(s=>s.title+" — "+s.artist).join("\n"),contribution==="cash"?"Cash tip claimed — verify at venue":"None","New"]);
+      sheet.appendRow([Utilities.getUuid(),new Date(),name,normalized.map(s=>s.title+" — "+s.artist).join("\n"),contribution==="cash"?"Cash tip claimed — verify at venue":"None","New",email]);
       cache.put("recent:"+fingerprint,"1",90);
     }finally{lock.releaseLock();}
     return guestResponse_(true);
@@ -177,7 +183,7 @@ function getDashboardRequests(token){
   requireDashboard_(token);
   const id=PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID"),sheet=SpreadsheetApp.openById(id).getSheetByName("Requests");
   if(!sheet||sheet.getLastRow()<2)return [];
-  return sheet.getRange(2,1,sheet.getLastRow()-1,REQUEST_HEADERS.length).getValues().map(r=>({id:String(r[0]),submitted:r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),"MMM d, yyyy h:mm a"):String(r[1]),name:String(r[2]),songs:String(r[3]),contribution:String(r[4]),status:String(r[5])})).reverse();
+  return sheet.getRange(2,1,sheet.getLastRow()-1,REQUEST_HEADERS.length).getValues().map(r=>({id:String(r[0]),submitted:r[1] instanceof Date?Utilities.formatDate(r[1],Session.getScriptTimeZone(),"MMM d, yyyy h:mm a"):String(r[1]),name:String(r[2]),songs:String(r[3]),contribution:String(r[4]),status:String(r[5]),email:String(r[6]||"")})).reverse();
 }
 function updateRequestStatus(token,requestId,status){
   requireDashboard_(token);
