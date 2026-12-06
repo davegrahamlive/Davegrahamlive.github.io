@@ -376,7 +376,7 @@ td {
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
-        <p>Select up to 30 songs, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded. Requests of four or more songs require a $20+ cash tip already placed in the tip jar.</p>
+        <p>Select up to 3 songs, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded. Requests of four or more songs require a $20+ cash tip already placed in the tip jar.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
@@ -386,7 +386,7 @@ td {
             <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
             <label for="guest-email">Email address</label>
             <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
-            <div class="rule" id="request-rule">You can request up to 30 songs. Four or more require a $20+ cash tip already placed in the tip jar.</div>
+            <div class="rule" id="request-rule">You can request up to 3 songs. Four or more require a $20+ cash tip already placed in the tip jar.</div>
             <label class="choice" id="cash-tip-choice" for="cash-tip-confirmation" hidden>
                 <input id="cash-tip-confirmation" type="checkbox">
                 I have already placed a $20+ cash tip in Dave's tip jar.
@@ -3564,7 +3564,7 @@ function updateSubmitState() {
         if (!name) $("submit-status").textContent = "Enter your first name to continue.";
         else if (!validEmail) $("submit-status").textContent = "Enter a valid email address to continue.";
         else if (count === 0) $("submit-status").textContent = "Choose at least one song.";
-        else if (count > 30) $("submit-status").textContent = "You can request a maximum of 30 songs per show.";
+        else if (count > 3) $("submit-status").textContent = "You can request a maximum of 3 songs per show.";
         else if (cashTipRequired && !cashTipConfirmed) $("submit-status").textContent = "Four or more songs require a $20+ cash tip already placed in the tip jar.";
         else if (!showModeOpen) $("submit-status").textContent = "Song requests are currently closed.";
         else $("submit-status").textContent = "Complete the required fields to send your request.";
@@ -3595,7 +3595,7 @@ submitForm.addEventListener("submit", event => {
     const email = emailInput.value.trim();
 
     if (!name || !email || !emailInput.checkValidity() ||
-        requestSelections.length < 1 || requestSelections.length > 30 ||
+        requestSelections.length < 1 || requestSelections.length > 3 ||
         (requestSelections.length >= 4 && !$("cash-tip-confirmation").checked)) {
         if (!emailInput.checkValidity()) emailInput.reportValidity();
         updateSubmitState();
@@ -3662,7 +3662,7 @@ function updateRequestCart() {
     const count = requestSelections.length;
     $("cash-tip-choice").hidden = count < 4;
     $("request-rule").textContent = count === 0
-        ? "You can request up to 30 songs. Four or more require a $20+ cash tip already placed in the tip jar."
+        ? "You can request up to 3 songs. Four or more require a $20+ cash tip already placed in the tip jar."
         : count + " song" + (count === 1 ? "" : "s") + " selected. " + (count >= 4
             ? "Confirm your $20+ cash tip below."
             : "Four or more require a $20+ cash tip already placed in the tip jar.");
@@ -3675,8 +3675,8 @@ function toggleRequest(song) {
     if (index >= 0) {
         requestSelections.splice(index, 1);
     } else {
-        if (requestSelections.length >= 30) {
-            $("submit-status").textContent = "You can request a maximum of 30 songs per show. Remove a song before adding another.";
+        if (requestSelections.length >= 3) {
+            $("submit-status").textContent = "You can request a maximum of 3 songs per show. Remove a song before adding another.";
             return;
         }
         requestSelections.push({ song });
@@ -3708,11 +3708,11 @@ function openSongDetails(song, trigger) {
         wrapper.append(term, description); return wrapper;
     }));
     const alreadySelected = requestSelections.some(item => item.song === song);
-    const atLimit = requestSelections.length >= 30 && !alreadySelected;
+    const atLimit = requestSelections.length >= 3 && !alreadySelected;
     $("song-add-and-request").disabled = !showModeOpen || alreadySelected || atLimit;
-    $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : atLimit ? "30-Song Limit Reached" : "Add to Request";
+    $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : atLimit ? "3-Song Limit Reached" : "Add to Request";
     $("song-add-and-continue").disabled = !showModeOpen || alreadySelected || atLimit;
-    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "30-Song Limit Reached" : "Add & Continue Shopping";
+    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "3-Song Limit Reached" : "Add & Continue Shopping";
     if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
     else songDetailsDialog.setAttribute("open", "");
 }
@@ -3725,8 +3725,8 @@ function closeSongDetails() {
 function addPopupSong(continueShopping) {
     if (!showModeOpen || !activeSongForPopup) return;
     if (requestSelections.some(item => item.song === activeSongForPopup)) return;
-    if (requestSelections.length >= 30) {
-        $("submit-status").textContent = "You can request a maximum of 30 songs per show. Remove a song before adding another.";
+    if (requestSelections.length >= 3) {
+        $("submit-status").textContent = "You can request a maximum of 3 songs per show. Remove a song before adding another.";
         return;
     }
     requestSelections.push({ song: activeSongForPopup });
