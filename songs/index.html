@@ -376,7 +376,7 @@ td {
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
-        <p>Select up to 30 songs, enter your first name and email address, and send your request to Dave. Your email is saved with the request in Dave's private dashboard; it is added to the mailing list only if you check the box below. Requests of four or more songs require a $20+ cash tip already placed in the tip jar.</p>
+        <p>Select up to 30 songs, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded. Requests of four or more songs require a $20+ cash tip already placed in the tip jar.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
@@ -404,6 +404,7 @@ td {
                 <input type="hidden" name="email" id="submit-email">
                 <input type="hidden" name="songs" id="submit-songs">
                 <input type="hidden" name="contribution" id="submit-contribution" value="none">
+                <input type="hidden" name="newsletterConsent" id="submit-newsletter-consent" value="false">
                 <div aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">
                     <label for="website-field">Leave this field empty</label>
                     <input type="text" name="website" id="website-field" tabindex="-1" autocomplete="off">
@@ -3609,6 +3610,7 @@ submitForm.addEventListener("submit", event => {
     })));
     $("submit-contribution").value = requestSelections.length >= 4 ? "cash" : "none";
     const wantsNewsletter = $("newsletter-consent").checked;
+    $("submit-newsletter-consent").value = wantsNewsletter ? "true" : "false";
 
     if (wantsNewsletter && !submitToMailerLite(email)) {
         $("newsletter-submit-status").textContent =
