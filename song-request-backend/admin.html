@@ -56,7 +56,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 const SUPABASE_URL = "https://slmunjihfwabskjqrofn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_oWp5cwg8MV8ksVT1gWhFOQ_Zv9GRWB-";
 const API = SUPABASE_URL + "/functions/v1/song-requests";
-const ADMIN_REDIRECT_URL = SUPABASE_URL + "/functions/v1/song-requests?view=admin";
+const ADMIN_REDIRECT_URL = "https://davegrahamlive.com";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 let session = null, pollTimer = null, knownRequestIds = new Set(), firstLoad = true, songs = [], soundEnabled = false, audioContext = null;
