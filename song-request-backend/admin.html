@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dave Graham Live | Song Request Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#10151e;--panel:#1a2230;--line:#344052;--text:#f4f6fa;--muted:#aab4c2;--yellow:#fff000;--blue:#73bfff;--green:#46c58a;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}main{max-width:1120px;margin:0 auto;padding:22px}h1,h2{margin:0 0 14px}h1{font-size:25px}h2{font-size:19px;color:var(--yellow)}p{color:var(--muted)}button,input,select{font:inherit;border-radius:6px;padding:10px;border:1px solid var(--line);background:#0d121a;color:var(--text)}button{cursor:pointer;background:var(--yellow);color:#111;font-weight:700;border-color:var(--yellow)}button.secondary{background:#263448;color:var(--text);border-color:#42516a}button.danger{background:#572d36;color:#fff;border-color:#75414c}button:disabled{opacity:.5;cursor:not-allowed}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:180px}.status{color:var(--muted);min-height:22px}.on{color:var(--green)}.off{color:var(--red)}.request{border-top:1px solid var(--line);padding:14px 0}.request:first-child{border-top:0}.request strong{color:#fff}.request small{color:var(--muted)}.request ul{margin:8px 0;padding-left:20px}.request select{margin:6px 0}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid input,.grid select{width:100%}.song{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.toast{position:fixed;right:14px;top:14px;z-index:5;background:#243449;border:1px solid #6680a0;border-radius:8px;padding:12px 16px;max-width:330px;box-shadow:0 8px 30px #0008}.muted{color:var(--muted)}@media(max-width:650px){main{padding:14px}.grid{grid-template-columns:1fr}.row>*{width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Dave Graham Live — Song Request Admin</h1>
+  <section id="login" class="panel">
+    <h2>Admin sign-in</h2>
+    <p>Enter your Dave Graham Live email address. Supabase will send a secure sign-in link.</p>
+    <div class="row"><input id="email" type="email" autocomplete="email" placeholder="Email address"><button id="send-link">Send sign-in link</button></div>
+    <p id="login-status" class="status"></p>
+  </section>
+  <section id="app" class="hidden">
+    <div class="row"><span id="signed-in" class="muted"></span><button id="sign-out" class="secondary">Sign out</button></div>
+    <section class="panel">
+      <h2>Show Mode</h2>
+      <div class="row"><strong id="show-state">Checking…</strong><button id="show-toggle">Turn Show Mode ON</button></div>
+      <p id="show-note" class="status">When enabled, requests automatically close after exactly four hours.</p>
+    </section>
+    <section class="panel">
+      <h2>Incoming Requests</h2>
+      <p class="muted">This dashboard checks for new requests every 15 seconds while open. Each new submission gets its own alert.</p>
+      <div id="requests"><p class="muted">Loading requests…</p></div>
+    </section>
+    <section class="panel">
+      <h2>Song Catalog</h2>
+      <form id="song-form">
+        <input type="hidden" id="song-id">
+        <div class="grid">
+          <input id="song-title" required maxlength="120" placeholder="Song title">
+          <input id="song-artist" required maxlength="120" placeholder="Artist">
+          <input id="song-year" inputmode="numeric" maxlength="4" placeholder="Original year">
+          <input id="song-decade" maxlength="12" placeholder="Decade (e.g. 1980s)">
+          <input id="song-genre" maxlength="80" placeholder="Genre">
+          <input id="song-categories" maxlength="300" placeholder="Categories, separated by semicolons">
+        </div>
+        <p class="muted">BPM is intentionally not part of this catalog.</p>
+        <div class="row"><button type="submit">Save song</button><button type="button" id="cancel-song" class="secondary">Clear form</button></div>
+        <p id="song-status" class="status"></p>
+      </form>
+      <div id="catalog"><p class="muted">Loading catalog…</p></div>
+    </section>
+  </section>
+  <div id="toast" class="toast hidden" role="status"></div>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
+const SUPABASE_URL = "https://slmunjihfwabskjqrofn.supabase.co";
+const SUPABASE_KEY = "sb_publishable_oWp5cwg8MV8ksVT1gWhFOQ_Zv9GRWB-";
+const API = SUPABASE_URL + "/functions/v1/song-requests";
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = id => document.getElementById(id);
+let session = null, pollTimer = null, knownRequestIds = new Set(), firstLoad = true, songs = [];
+const headers = () => ({ "Content-Type":"application/json", "apikey":SUPABASE_KEY, ...(session?.access_token ? { "Authorization":"Bearer "+session.access_token } : {}) });
+async function api(action, method="GET", body=null, view=null) {
+  const url = API + "?action=" + encodeURIComponent(action) + (view ? "&view="+encodeURIComponent(view) : "");
+  const response = await fetch(url,{method,headers:headers(),...(body ? {body:JSON.stringify(body)}:{})});
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "The request failed.");
+  return result;
+}
+function message(id,text){$(id).textContent=text;}
+function toast(text){const t=$("toast");t.textContent=text;t.classList.remove("hidden");setTimeout(()=>t.classList.add("hidden"),7000);}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.12;o.start();o.stop(c.currentTime+.18);o.onended=()=>c.close();}catch{}}
+async function sendLink(){
+  const email=$("email").value.trim();
+  if(!email){message("login-status","Enter your email address.");return;}
+  $("send-link").disabled=true;message("login-status","Sending sign-in link…");
+  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+  $("send-link").disabled=false;
+  message("login-status",error?error.message:"Check your inbox for the secure sign-in link.");
+}
+$("send-link").addEventListener("click",sendLink);
+$("email").addEventListener("keydown",e=>{if(e.key==="Enter")sendLink();});
+async function start(){
+  const {data}=await supabase.auth.getSession();session=data.session;
+  if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");return;}
+  try{
+    const test=await api("admin","GET",null,"settings");
+    $("login").classList.add("hidden");$("app").classList.remove("hidden");
+    $("signed-in").textContent="Signed in as "+(test.user||session.user.email);
+    updateShow(test.showMode);await loadRequests();await loadCatalog();
+    if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>loadRequests().catch(e=>toast(e.message)),15000);
+  }catch(e){
+    $("login").classList.remove("hidden");$("app").classList.add("hidden");
+    message("login-status",e.message+" If this is your first login, the admin account still needs to be authorized.");
+  }
+}
+function updateShow(s){
+  const on=s?.enabled===true;
+  $("show-state").textContent=on?"SHOW MODE IS ON":"SHOW MODE IS OFF";
+  $("show-state").className=on?"on":"off";
+  $("show-toggle").textContent=on?"Turn Show Mode OFF":"Turn Show Mode ON";
+  $("show-note").textContent=on&&s.autoOffAt?"Automatically closes at "+new Date(s.autoOffAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".":"When enabled, requests automatically close after exactly four hours.";
+}
+$("show-toggle").addEventListener("click",async()=>{
+  $("show-toggle").disabled=true;
+  try{const r=await api("admin","POST",{operation:"show-mode",enabled:$("show-state").classList.contains("off")});updateShow(r.showMode);}
+  catch(e){toast(e.message);}finally{$("show-toggle").disabled=false;}
+});
+function alertNewRequest(r){
+  const names=(r.request_songs||[]).sort((a,b)=>a.sort_order-b.sort_order).map(s=>"“"+s.song_title+"”").join(", ");
+  const text="NEW REQUEST: "+r.first_name+" — "+names;
+  toast(text);beep();
+}
+async function loadRequests(){
+  const r=await api("admin","GET",null,"requests");
+  const list=r.requests||[];
+  if(!firstLoad){for(const item of list){if(!knownRequestIds.has(item.id))alertNewRequest(item);}}
+  knownRequestIds=new Set(list.map(x=>x.id));firstLoad=false;
+  if(!list.length){$("requests").innerHTML='<p class="muted">No requests yet.</p>';return;}
+  $("requests").replaceChildren(...list.map(r=>{
+    const wrap=document.createElement("article");wrap.className="request";
+    const date=new Date(r.submitted_at).toLocaleString();
+    const heading=document.createElement("div");heading.innerHTML="<strong></strong> <small></small>";
+    heading.querySelector("strong").textContent=r.first_name;
+    heading.querySelector("small").textContent=" · "+date;
+    const ul=document.createElement("ul");
+    (r.request_songs||[]).sort((a,b)=>a.sort_order-b.sort_order).forEach(s=>{const li=document.createElement("li");li.textContent=s.song_title+" — "+s.artist;ul.append(li);});
+    const contribution=document.createElement("p");contribution.className="muted";contribution.textContent=r.contribution_note||"None";
+    const privacy=document.createElement("p");privacy.className="muted";privacy.textContent=r.newsletter_consent&&r.email?"Newsletter opt-in: "+r.email:"No email retained (no newsletter opt-in).";
+    const select=document.createElement("select");["New","Accepted","Played","Unable"].forEach(v=>select.add(new Option(v,v)));select.value=r.status;
+    select.addEventListener("change",async()=>{try{await api("admin","POST",{operation:"status",requestId:r.id,status:select.value});}catch(e){toast(e.message);}});
+    wrap.append(heading,ul,contribution,privacy,select);return wrap;
+  }));
+}
+async function loadCatalog(){
+  const r=await api("admin","GET",null,"catalog");songs=r.songs||[];
+  $("catalog").replaceChildren(...songs.map(s=>{
+    const row=document.createElement("div");row.className="song";
+    const label=document.createElement("div");label.textContent=s.title+" — "+s.artist+(s.active?"":" (inactive)");
+    const actions=document.createElement("div");actions.className="row";
+    const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.addEventListener("click",()=>editSong(s));
+    const toggle=document.createElement("button");toggle.className="danger";toggle.textContent=s.active?"Deactivate":"Reactivate";
+    toggle.addEventListener("click",async()=>{try{if(s.active)await api("admin","POST",{operation:"deactivate-song",songId:s.id});else await api("admin","POST",{operation:"save-song",song:{...s,active:true}});await loadCatalog();}catch(e){message("song-status",e.message);}});
+    actions.append(edit,toggle);row.append(label,actions);return row;
+  }));
+}
+function editSong(s){
+  $("song-id").value=s.id;$("song-title").value=s.title;$("song-artist").value=s.artist;
+  $("song-year").value=s.original_year||"";$("song-decade").value=s.decade||"";
+  $("song-genre").value=s.genre||"";$("song-categories").value=(s.categories||[]).join("; ");
+  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+}
+$("cancel-song").addEventListener("click",()=>$("song-form").reset());
+$("song-form").addEventListener("submit",async e=>{
+  e.preventDefault();message("song-status","Saving…");
+  const song={id:$("song-id").value||undefined,title:$("song-title").value,artist:$("song-artist").value,year:$("song-year").value,decade:$("song-decade").value,genre:$("song-genre").value,categories:$("song-categories").value,active:true};
+  try{await api("admin","POST",{operation:"save-song",song});$("song-form").reset();message("song-status","Song saved.");await loadCatalog();}
+  catch(err){message("song-status",err.message);}
+});
+$("sign-out").addEventListener("click",async()=>{if(pollTimer)clearInterval(pollTimer);await supabase.auth.signOut();location.reload();});
+supabase.auth.onAuthStateChange(()=>{start();});
+start();
+</script>
+</body>
+</html>
