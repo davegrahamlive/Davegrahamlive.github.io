@@ -400,6 +400,8 @@ td {
             <p class="request-note" id="newsletter-submit-status" role="status" aria-live="polite"></p>
             <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
             <form id="request-submit-form" method="post" target="request-response">
+            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+
                 <input type="hidden" name="firstName" id="submit-first-name">
                 <input type="hidden" name="email" id="submit-email">
                 <input type="hidden" name="songs" id="submit-songs">
@@ -3259,6 +3261,7 @@ submitForm.addEventListener("submit", async event => {
             body: JSON.stringify({
                 firstName: name,
                 email,
+                website: $("website").value,
                 songs: requestSelections.map(item => ({
                     title: item.song["Song Title"],
                     artist: item.song.Artist
