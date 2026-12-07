@@ -3830,9 +3830,8 @@ window.handleSongCatalog = function(payload) {
 };
 function applyShowMode(enabled) {
   const wasShowModeOpen = showModeOpen;
-  // Public request submissions remain disabled until the live Apps Script
-  // backend, spreadsheet tabs, and consent handling have been verified.
-  showModeOpen = false;
+  // Respect the Show Mode value returned by the live Apps Script catalog endpoint.
+  showModeOpen = enabled === true;
   $("request-availability").textContent = showModeOpen
     ? "LIVE SHOW MODE IS ON — Dave is accepting song requests."
     : "Song requests are currently closed. Please check back during a live show.";
