@@ -58,7 +58,7 @@ const API = SUPABASE_URL + "/functions/v1/song-requests";
 const ADMIN_REDIRECT_URL = "https://davegrahamlive.com/song-request-backend/admin.html";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-let session = null, pollTimer = null, knownRequestIds = new Set(), firstLoad = true, songs = [];
+let session = null, pollTimer = null, knownRequestIds = new Set(), firstLoad = true, songs = [], soundEnabled = false, audioContext = null;
 const headers = () => ({ "Content-Type":"application/json", "apikey":SUPABASE_KEY, ...(session?.access_token ? { "Authorization":"Bearer "+session.access_token } : {}) });
 async function api(action, method="GET", body=null, view=null) {
   const url = API + "?action=" + encodeURIComponent(action) + (view ? "&view="+encodeURIComponent(view) : "");
@@ -69,7 +69,8 @@ async function api(action, method="GET", body=null, view=null) {
 }
 function message(id,text){$(id).textContent=text;}
 function toast(text){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=text;$("toast-stack").append(t);setTimeout(()=>t.remove(),15000);}
-function beep(){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.12;c.resume();o.start();o.stop(c.currentTime+.18);o.onended=()=>c.close();}catch{}}
+function beep(){if(!soundEnabled||!audioContext)return;try{const o=audioContext.createOscillator(),g=audioContext.createGain();o.connect(g);g.connect(audioContext.destination);o.frequency.value=880;g.gain.value=.12;o.start();o.stop(audioContext.currentTime+.18);}catch{}}
+$("sound-toggle").addEventListener("click",async()=>{try{if(!soundEnabled){audioContext=audioContext||new AudioContext();await audioContext.resume();soundEnabled=true;$("sound-toggle").textContent="Sound alerts: ON";}else{soundEnabled=false;$("sound-toggle").textContent="Enable sound alerts";}}catch(e){toast("Sound could not be enabled in this browser.");}});
 async function sendLink(){
   const email=$("email").value.trim();
   if(!email){message("login-status","Enter your email address.");return;}
