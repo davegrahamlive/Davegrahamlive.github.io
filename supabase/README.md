@@ -26,8 +26,7 @@ All public-schema tables have Row Level Security enabled. Anonymous visitors can
 
 ## Request rules
 
-- 1–30 songs per submission.
-- Four or more songs require the guest to confirm that a $20+ cash tip has already been placed in the tip jar.
+- Maximum 3 songs per submission.
 - A request is not a guarantee; Dave decides whether and when to play it.
 - Statuses: New, Accepted, Played, Unable.
 - Email is required by the current form, but the database retains it only when the guest explicitly checks the newsletter-consent box.
