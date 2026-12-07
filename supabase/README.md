@@ -56,4 +56,9 @@ The dashboard rejects every other authenticated account that is not in `admin_us
 
 ## Safe rollout
 
-The current Apps Script deployment remains live and unchanged. This branch's public page points at Supabase only when the branch is published. Test catalog loading, request submission, newsletter opt-in, request status changes, song editing, Show Mode, and the four-hour shutoff before approving a production cutover.
+The current Apps Script deployment remains live and unchanged. Supabase serves isolated test previews without changing the public website:
+
+- [Song List test preview](https://slmunjihfwabskjqrofn.supabase.co/functions/v1/song-requests?view=songs)
+- [Admin dashboard preview](https://slmunjihfwabskjqrofn.supabase.co/functions/v1/song-requests?view=admin)
+
+The Song List preview has a visible TEST PREVIEW banner and does not send Metricool tracking. Test catalog loading, request submission, newsletter opt-in, request status changes, song editing, Show Mode, and the four-hour shutoff before approving a production cutover.
