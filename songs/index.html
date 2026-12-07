@@ -482,6 +482,15 @@ td {
 </dialog>
 <div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center"><a id="admin-link" href="#" hidden style="display:inline-block;padding:7px 12px;border:1px solid var(--border);border-radius:5px;color:#8793a3;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase">Admin</a></div>
 <script>
+(function(){
+  const adminLink = document.getElementById("admin-link");
+  if (adminLink) {
+    adminLink.href = "https://script.google.com/macros/s/AKfycbyAJBaXtv1x8qCdbdiWkjM7qqEWP3IPE4HqeU57GpbaaNtqvUfBBDVvv24Tt9y6yXfc/exec?view=dashboard";
+    adminLink.hidden = false;
+  }
+})();
+</script>
+<script>
 
     let songs = [{
         "Song Title": "(Sittin' on) The Dock of the Bay",
