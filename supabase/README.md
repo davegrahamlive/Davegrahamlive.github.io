@@ -34,14 +34,15 @@ All public-schema tables have Row Level Security enabled. Anonymous visitors can
 - Newsletter signup continues to use the existing MailerLite embedded form (form ID `kOe1Kh`), matching the Contact page.
 - Show Mode is enforced server-side and automatically expires exactly four hours after it is enabled.
 - Submission keys make a retry of the same form submission idempotent.
+- The Admin dashboard polls every 15 seconds and gives each new submission its own alert. On the stage iPad, tap **Enable sound alerts** once to authorize audio.
 
 ## Admin setup still required
 
 1. In Supabase Dashboard, open **Authentication → URL Configuration**.
 2. Set the Site URL to `https://davegrahamlive.com`.
 3. Add `https://davegrahamlive.com/song-request-backend/admin.html` to the allowed redirect URLs.
-3. Once the admin page is published for testing, Dave signs in with `Davegrahamlive@gmail.com` using the emailed magic link.
-4. On first successful sign-in, the Edge Function automatically adds only the verified `Davegrahamlive@gmail.com` Auth user to `admin_users`. No manual SQL step is needed.
+4. Once the admin page is published for testing, Dave signs in with `Davegrahamlive@gmail.com` using the emailed magic link.
+5. On first successful sign-in, the Edge Function automatically adds only the verified `Davegrahamlive@gmail.com` Auth user to `admin_users`. No manual SQL step is needed.
 
 The dashboard rejects every other authenticated account that is not in `admin_users`.
 
