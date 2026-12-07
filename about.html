@@ -578,6 +578,43 @@
       display: none;
     }
 
+
+    /* ABOUT EXPERIENCE: three-panel swipe layout */
+    .about-experience { position:relative; overflow:hidden; }
+    .experience-track { display:flex; width:300%; transform:translateX(-33.3333%); transition:transform .55s cubic-bezier(.2,.75,.25,1); touch-action:pan-y; }
+    .experience-panel { width:33.3333%; min-width:33.3333%; padding:0 clamp(24px,6vw,90px); }
+    .experience-panel.side-panel { display:flex; flex-direction:column; justify-content:center; min-height:650px; }
+    .side-panel h2 { color:var(--yellow); font-size:clamp(2rem,4vw,3rem); text-align:center; }
+    .side-panel-intro { color:var(--muted); text-align:center; max-width:620px; margin:0 auto 28px; }
+    .experience-arrow { position:absolute; z-index:20; top:48%; transform:translateY(-50%); width:54px; height:54px; border-radius:50%; border:1px solid rgba(255,240,0,.8); background:rgba(9,11,16,.88); color:var(--yellow); font-size:32px; line-height:1; cursor:pointer; box-shadow:0 5px 20px #0008; transition:background .2s,transform .2s; }
+    .experience-arrow:hover { background:#25354b; transform:translateY(-50%) scale(1.08); }
+    .experience-arrow.prev { left:12px; }
+    .experience-arrow.next { right:12px; }
+    .experience-dots { display:flex; justify-content:center; gap:10px; padding:0 0 35px; }
+    .experience-dot { width:9px; height:9px; padding:0; border:0; border-radius:50%; background:#687385; cursor:pointer; }
+    .experience-dot[aria-current="true"] { background:var(--yellow); transform:scale(1.3); }
+    .review-wall { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; max-width:900px; margin:0 auto; }
+    .review-card { background:linear-gradient(145deg,#202a39,#111720); border:1px solid rgba(75,131,196,.55); border-radius:10px; padding:20px; box-shadow:0 8px 22px #0005; }
+    .review-card .stars { color:#fff000; letter-spacing:2px; }
+    .review-card p { color:#e5e8ee; margin:8px 0; line-height:1.55; }
+    .review-card strong { color:#fff; font-size:.9rem; }
+    .video-feature { max-width:850px; margin:0 auto; background:#111720; border:1px solid rgba(75,131,196,.65); border-radius:12px; padding:12px; box-shadow:0 14px 35px #0007; }
+    .video-frame { position:relative; width:100%; aspect-ratio:16/9; background:#05070a; border-radius:7px; overflow:hidden; }
+    .video-frame iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
+    .video-caption { color:var(--muted); text-align:center; margin:12px 0 2px; font-size:.9rem; }
+    .clip-slots { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; max-width:850px; margin:18px auto 0; }
+    .clip-slot { min-height:70px; display:grid; place-items:center; text-align:center; padding:12px; border:1px dashed #52647c; border-radius:8px; color:#aeb8c7; font-size:.78rem; }
+    @media(max-width:700px) {
+      .experience-panel { padding:0 28px; }
+      .experience-panel.side-panel { min-height:540px; }
+      .experience-arrow { width:42px; height:42px; font-size:26px; top:43%; }
+      .experience-arrow.prev { left:4px; }
+      .experience-arrow.next { right:4px; }
+      .review-wall { grid-template-columns:1fr; }
+      .clip-slots { grid-template-columns:1fr; }
+      .experience-dots { padding-bottom:24px; }
+    }
+
     /* MOBILE */
     @media (max-width: 700px) {
       .header-inner {
@@ -636,7 +673,27 @@
     </p>
   </section>
 
-  <main>
+  <div class="about-experience" id="aboutExperience">
+    <button class="experience-arrow prev" type="button" aria-label="Show customer reviews">&#8249;</button>
+    <button class="experience-arrow next" type="button" aria-label="Show performance videos">&#8250;</button>
+    <div class="experience-track" id="experienceTrack">
+      <section class="experience-panel side-panel" id="reviewsPanel" aria-label="Customer reviews">
+        <h2>What People Are Saying</h2>
+        <p class="side-panel-intro">Real feedback from people who have experienced Dave Graham Live.</p>
+        <div class="review-wall">
+          <article class="review-card"><div class="stars">★★★★★</div><p>“Absolutely amazing performer! You would never guess it’s just one guy putting on the whole show!”</p><strong>Brad-Leah Seigars</strong></article>
+          <article class="review-card"><div class="stars">★★★★★</div><p>“David puts on a great high-energy show. Always fun and professional. We have hired him for many of our events.”</p><strong>Jennifer Hoyt</strong></article>
+          <article class="review-card"><div class="stars">★★★★★</div><p>“Never disappoints!!!”</p><strong>Debbie Mousseau</strong></article>
+          <article class="review-card"><div class="stars">★★★★★</div><p>“Such a fun show! Dave has great energy, an extensive playlist, and really knows how to get the crowd involved! Rock on DG!”</p><strong>Donna Baker</strong></article>
+          <article class="review-card"><div class="stars">★★★★★</div><p>“Saw him playing at Frontera Mexican and he was fantastic.”</p><strong>Mike Szanto</strong></article>
+          <article class="review-card"><div class="stars">★★★★★</div><p>“Dave is so fun. So energetic and friendly, and talented!”</p><strong>Janis</strong></article>
+          <article class="review-card"><div class="stars">★★★★★</div><p>“Does an amazing version of Bad Wolves cover of Zombie!”</p><strong>Ryan Gingras</strong></article>
+          <article class="review-card"><div class="stars">★★★★★</div><p>“He gets the crowd going. When he is playing at our location I know it will be a good time with great music.”</p><strong>Danielle Taylor</strong></article>
+        </div>
+        <p class="side-panel-intro" style="margin-top:24px"><a href="https://g.page/r/CSjD4wSt0TiOEBM/review" target="_blank" rel="noopener noreferrer" style="color:var(--yellow)">Read or leave a Google review</a></p>
+      </section>
+      <section class="experience-panel" id="aboutCenter">
+        <main>
 
     <section class="intro">
       <p>
@@ -765,7 +822,31 @@
       </a>
     </section>
 
-  </main>
+
+        </main>
+      </section>
+      <section class="experience-panel side-panel" id="videosPanel" aria-label="Performance videos">
+        <h2>See the Show</h2>
+        <p class="side-panel-intro">A look and listen to Dave Graham Live. More performance clips can be added here as we select them.</p>
+        <div class="video-feature">
+          <div class="video-frame">
+            <iframe src="https://www.youtube-nocookie.com/embed/JjE4ygAE-BQ?playsinline=1&rel=0" title="Dave Graham Live performance video" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+          <p class="video-caption">A performance clip from Dave Graham Live.</p>
+        </div>
+        <div class="clip-slots" aria-label="Additional performance clip slots">
+          <div class="clip-slot">Additional performance clip slot 1</div>
+          <div class="clip-slot">Additional performance clip slot 2</div>
+          <div class="clip-slot">Additional performance clip slot 3</div>
+        </div>
+      </section>
+    </div>
+    <div class="experience-dots" aria-label="Choose About page section">
+      <button class="experience-dot" type="button" data-panel="0" aria-label="Customer reviews"></button>
+      <button class="experience-dot" type="button" data-panel="1" aria-label="About Dave" aria-current="true"></button>
+      <button class="experience-dot" type="button" data-panel="2" aria-label="Performance videos"></button>
+    </div>
+  </div>
 
   <footer>
 
@@ -939,6 +1020,47 @@
 
         host.appendChild(d);
       });
+    })();
+  </script>
+
+
+  <script>
+    (function () {
+      var stage = document.getElementById('aboutExperience');
+      var track = document.getElementById('experienceTrack');
+      if (!stage || !track) return;
+      var dots = Array.prototype.slice.call(stage.querySelectorAll('.experience-dot'));
+      var index = 1;
+      var startX = 0, startY = 0, tracking = false;
+      function show(next) {
+        index = Math.max(0, Math.min(2, next));
+        track.style.transform = 'translateX(' + (-index * 33.333333) + '%)';
+        dots.forEach(function (dot, i) {
+          if (i === index) dot.setAttribute('aria-current', 'true');
+          else dot.removeAttribute('aria-current');
+        });
+        stage.querySelector('.experience-arrow.prev').disabled = index === 0;
+        stage.querySelector('.experience-arrow.next').disabled = index === 2;
+      }
+      stage.querySelector('.experience-arrow.prev').addEventListener('click', function(){ show(index - 1); });
+      stage.querySelector('.experience-arrow.next').addEventListener('click', function(){ show(index + 1); });
+      dots.forEach(function(dot){ dot.addEventListener('click', function(){ show(Number(dot.dataset.panel)); }); });
+      stage.addEventListener('touchstart', function(e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX; startY = e.touches[0].clientY; tracking = true;
+      }, {passive:true});
+      stage.addEventListener('touchend', function(e) {
+        if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) show(index + (dx < 0 ? 1 : -1));
+        tracking = false;
+      }, {passive:true});
+      stage.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft') show(index - 1);
+        if (e.key === 'ArrowRight') show(index + 1);
+      });
+      show(1);
     })();
   </script>
 
