@@ -67,6 +67,19 @@ function cleanText(value: unknown, max: number) {
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  // Serve the private dashboard shell from this Supabase function so the
+  // development branch can be tested without publishing website files.
+  if (req.method === "GET" && new URL(req.url).searchParams.get("view") === "admin") {
+    try {
+      const html = await Deno.readTextFile(new URL("./admin.html", import.meta.url));
+      return new Response(html, {
+        headers: { ...corsHeaders, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+      });
+    } catch (error) {
+      console.error("admin page load failed:", error);
+      return new Response("Admin interface unavailable.", { status: 500 });
+    }
+  }
   try {
     if (!SUPABASE_URL || !PUBLISHABLE_KEY || !SECRET_KEY) {
       throw new Error("The song-request service is not fully configured.");
