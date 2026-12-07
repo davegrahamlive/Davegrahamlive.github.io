@@ -1,0 +1,4 @@
+project_id = "slmunjihfwabskjqrofn"
+
+[functions.song-requests]
+verify_jwt = false
