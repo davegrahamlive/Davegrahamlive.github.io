@@ -3287,9 +3287,7 @@ function updateRequestCart() {
     const count = requestSelections.length;
     $("request-rule").textContent = count === 0
         ? "You can request up to 3 songs."
-        : count + " song" + (count === 1 ? "" : "s") + " selected. " + (count >= 4
-            ? "Confirm your $20+ cash tip below."
-            : "Four or more require a $20+ cash tip already placed in the tip jar.");
+        : count + " song" + (count === 1 ? "" : "s") + " selected.";
     updateSubmitState();
 }
 
