@@ -34,6 +34,13 @@ async function requireAdmin(req: Request) {
   const { data: userData, error: userError } = await authClient.auth.getUser(token);
   if (userError || !userData.user) throw new Error("Your sign-in session is invalid. Please sign in again.");
   const db = adminDb();
+  // Bootstrap only Dave's verified account on first magic-link sign-in.
+  // Every other authenticated account remains excluded from the admin allowlist.
+  if ((userData.user.email ?? "").toLowerCase() === "davegrahamlive@gmail.com") {
+    const { error: bootstrapError } = await db.from("admin_users")
+      .upsert({ user_id: userData.user.id }, { onConflict: "user_id" });
+    if (bootstrapError) throw bootstrapError;
+  }
   const { data: membership, error } = await db
     .from("admin_users").select("user_id").eq("user_id", userData.user.id).maybeSingle();
   if (error || !membership) throw new Error("This account is not authorized for the song-request dashboard.");
