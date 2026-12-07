@@ -40,7 +40,7 @@ All public-schema tables have Row Level Security enabled. Anonymous visitors can
 
 1. In Supabase Dashboard, open **Authentication → URL Configuration**.
 2. Set the Site URL to `https://davegrahamlive.com`.
-3. Add `https://davegrahamlive.com/song-request-backend/admin.html` to the allowed redirect URLs.
+3. Add `https://slmunjihfwabskjqrofn.supabase.co/functions/v1/song-requests?view=admin` to the allowed redirect URLs. The dashboard is served directly by the Supabase function, so no production website file is needed for testing.
 4. Once the admin page is published for testing, Dave signs in with `Davegrahamlive@gmail.com` using the emailed magic link.
 5. On first successful sign-in, the Edge Function automatically adds only the verified `Davegrahamlive@gmail.com` Auth user to `admin_users`. No manual SQL step is needed.
 
