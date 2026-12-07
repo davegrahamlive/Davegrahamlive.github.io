@@ -386,7 +386,7 @@ td {
             <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
             <label for="guest-email">Email address</label>
             <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
-            <div class="rule" id="request-rule">You can request up to 30 songs. Four or more require a $20+ cash tip already placed in the tip jar.</div>
+            <div class="rule" id="request-rule">You can request up to 3 songs. Four or more require a $20+ cash tip already placed in the tip jar.</div>
             <label class="choice" id="cash-tip-choice" for="cash-tip-confirmation" hidden>
                 <input id="cash-tip-confirmation" type="checkbox">
                 I have already placed a $20+ cash tip in Dave's tip jar.
@@ -400,8 +400,6 @@ td {
             <p class="request-note" id="newsletter-submit-status" role="status" aria-live="polite"></p>
             <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
             <form id="request-submit-form" method="post" target="request-response">
-            <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
-
                 <input type="hidden" name="firstName" id="submit-first-name">
                 <input type="hidden" name="email" id="submit-email">
                 <input type="hidden" name="songs" id="submit-songs">
@@ -3224,18 +3222,16 @@ function submitToMailerLite(email) {
 submitForm.addEventListener("submit", async event => {
     event.preventDefault();
     if (!REQUEST_ENDPOINT || !showModeOpen || submissionPending) return;
-
     const name = $("guest-name").value.trim();
     const emailInput = $("guest-email");
     const email = emailInput.value.trim();
     if (!name || !email || !emailInput.checkValidity() ||
-        requestSelections.length < 1 || requestSelections.length > 30 ||
+        requestSelections.length < 1 || requestSelections.length > 300 ||
         (requestSelections.length >= 4 && !$("cash-tip-confirmation").checked)) {
         if (!emailInput.checkValidity()) emailInput.reportValidity();
         updateSubmitState();
         return;
     }
-
     const wantsNewsletter = $("newsletter-consent").checked;
     if (wantsNewsletter && !submitToMailerLite(email)) {
         $("newsletter-submit-status").textContent =
@@ -3245,27 +3241,19 @@ submitForm.addEventListener("submit", async event => {
     $("newsletter-submit-status").textContent = wantsNewsletter
         ? "Your email has been sent to MailerLite for signup."
         : "";
-
     pendingSubmissionKey = pendingSubmissionKey || crypto.randomUUID();
     submissionPending = true;
     submitButton.disabled = true;
     $("submit-status").textContent = "Sending your request…";
-
     try {
         const response = await fetch(REQUEST_ENDPOINT + "?action=submit", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "apikey": SUPABASE_PUBLISHABLE_KEY
-            },
+            headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
             body: JSON.stringify({
                 firstName: name,
                 email,
-                website: $("website").value,
-                songs: requestSelections.map(item => ({
-                    title: item.song["Song Title"],
-                    artist: item.song.Artist
-                })),
+                website: $("website-field").value,
+                songs: requestSelections.map(item => ({ title: item.song["Song Title"], artist: item.song.Artist })),
                 contribution: requestSelections.length >= 4 ? "cash" : "none",
                 newsletterConsent: wantsNewsletter,
                 submissionKey: pendingSubmissionKey
@@ -3319,7 +3307,7 @@ function updateRequestCart() {
     const count = requestSelections.length;
     $("cash-tip-choice").hidden = count < 4;
     $("request-rule").textContent = count === 0
-        ? "You can request up to 30 songs. Four or more require a $20+ cash tip already placed in the tip jar."
+        ? "You can request up to 3 songs. Four or more require a $20+ cash tip already placed in the tip jar."
         : count + " song" + (count === 1 ? "" : "s") + " selected. " + (count >= 4
             ? "Confirm your $20+ cash tip below."
             : "Four or more require a $20+ cash tip already placed in the tip jar.");
@@ -3333,7 +3321,7 @@ function toggleRequest(song) {
         requestSelections.splice(index, 1);
     } else {
         if (requestSelections.length >= 30) {
-            $("submit-status").textContent = "You can request a maximum of 30 songs per show. Remove a song before adding another.";
+            $("submit-status").textContent = "You can request a maximum of 3 songs per show. Remove a song before adding another.";
             return;
         }
         requestSelections.push({ song });
@@ -3364,11 +3352,11 @@ function openSongDetails(song, trigger) {
         wrapper.append(term, description); return wrapper;
     }));
     const alreadySelected = requestSelections.some(item => item.song === song);
-    const atLimit = requestSelections.length >= 30 && !alreadySelected;
+    const atLimit = requestSelections.length >= 3 && !alreadySelected;
     $("song-add-and-request").disabled = !showModeOpen || alreadySelected || atLimit;
     $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : atLimit ? "30-Song Limit Reached" : "Add to Request";
     $("song-add-and-continue").disabled = !showModeOpen || alreadySelected || atLimit;
-    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "30-Song Limit Reached" : "Add & Continue Shopping";
+    $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "3-Song Limit Reached" : "Add & Continue Shopping";
     if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
     else songDetailsDialog.setAttribute("open", "");
 }
@@ -3381,8 +3369,8 @@ function closeSongDetails() {
 function addPopupSong(continueShopping) {
     if (!showModeOpen || !activeSongForPopup) return;
     if (requestSelections.some(item => item.song === activeSongForPopup)) return;
-    if (requestSelections.length >= 30) {
-        $("submit-status").textContent = "You can request a maximum of 30 songs per show. Remove a song before adding another.";
+    if (requestSelections.length >= 3) {
+        $("submit-status").textContent = "You can request a maximum of 3 songs per show. Remove a song before adding another.";
         return;
     }
     requestSelections.push({ song: activeSongForPopup });
@@ -3477,6 +3465,7 @@ window.handleSongCatalog = function(payload) {
 };
 function applyShowMode(enabled) {
   const wasShowModeOpen = showModeOpen;
+  // Respect the Show Mode value returned by the live Apps Script catalog endpoint.
   showModeOpen = enabled === true;
   $("request-availability").textContent = showModeOpen
     ? "LIVE SHOW MODE IS ON — Dave is accepting song requests."
@@ -3492,8 +3481,7 @@ function applyShowMode(enabled) {
 
 async function connectCatalog() {
   const admin=$("admin-link");
-  admin.href="/song-request-backend/admin.html";
-  admin.hidden=false;
+  if(admin){admin.href="/song-request-backend/admin.html";admin.hidden=false;}
   try {
     const response=await fetch(CATALOG_ENDPOINT,{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
     if(!response.ok) throw new Error("Catalog service unavailable.");
