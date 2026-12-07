@@ -1151,5 +1151,21 @@
     });
   </script>
 
+
+  <!-- Forward Supabase magic-link callbacks to the static admin dashboard. -->
+  <script>
+    (function () {
+      const callbackUrl = new URL(window.location.href);
+      const isAuthCallback = callbackUrl.searchParams.has("code") ||
+        callbackUrl.searchParams.has("error") ||
+        callbackUrl.hash.includes("access_token=") ||
+        callbackUrl.hash.includes("error_description=");
+      if (!isAuthCallback) return;
+      const destination = new URL("/song-request-backend/admin.html", window.location.origin);
+      destination.search = callbackUrl.search;
+      destination.hash = callbackUrl.hash;
+      window.location.replace(destination.toString());
+    })();
+  </script>
 </body>
 </html>
