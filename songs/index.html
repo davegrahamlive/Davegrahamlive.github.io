@@ -264,7 +264,6 @@ td {
 .request-note { color: var(--muted); font-size: 12px; }
 #submit-request { margin-top: 10px; border: 1px solid var(--yellow); border-radius: 6px; padding: 11px 16px; background: var(--yellow); color: #090b10; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 #submit-request:disabled { opacity: .45; cursor: not-allowed; }
-#request-response:not([hidden]) { display: block; }
 @media (max-width: 650px) {
     th:last-child, td:last-child { display: table-cell; }
     .add-song { font-size: 11px; padding: 6px; }
@@ -376,7 +375,7 @@ td {
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
-        <p>Select up to 3 songs, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded. Requests of four or more songs require a $20+ cash tip already placed in the tip jar.</p>
+        <p>Select up to 3 songs, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
@@ -386,11 +385,7 @@ td {
             <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
             <label for="guest-email">Email address</label>
             <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
-            <div class="rule" id="request-rule">You can request up to 3 songs. Four or more require a $20+ cash tip already placed in the tip jar.</div>
-            <label class="choice" id="cash-tip-choice" for="cash-tip-confirmation" hidden>
-                <input id="cash-tip-confirmation" type="checkbox">
-                I have already placed a $20+ cash tip in Dave's tip jar.
-            </label>
+            <div class="rule" id="request-rule">You can request up to 3 songs.</div>
             <label class="choice" for="newsletter-consent">
                 <input id="newsletter-consent" type="checkbox">
                 Yes, email me occasional show announcements and updates.
@@ -399,7 +394,7 @@ td {
             <div class="ml-embedded ml-request-embedded" data-form="kOe1Kh" aria-hidden="true"></div>
             <p class="request-note" id="newsletter-submit-status" role="status" aria-live="polite"></p>
             <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
-            <form id="request-submit-form" method="post" target="request-response">
+            <form id="request-submit-form">
                 <input type="hidden" name="firstName" id="submit-first-name">
                 <input type="hidden" name="email" id="submit-email">
                 <input type="hidden" name="songs" id="submit-songs">
@@ -412,7 +407,6 @@ td {
                 <button type="submit" id="submit-request" disabled>Submit song request</button>
                 <p class="request-note" id="submit-status" role="status">The secure request service is being connected.</p>
             </form>
-            <iframe name="request-response" id="request-response" title="Song request submission result" hidden style="width:100%;min-height:190px;border:1px solid var(--border);border-radius:8px;margin-top:12px;background:#121722"></iframe>
         </div>
         <p class="request-note">Requests are not guaranteed performances. Dave decides whether and when to play each request.</p>
     </section>
@@ -485,7 +479,7 @@ td {
 (function(){
   const adminLink = document.getElementById("admin-link");
   if (adminLink) {
-    adminLink.href = "https://script.google.com/macros/s/AKfycbyAJBaXtv1x8qCdbdiWkjM7qqEWP3IPE4HqeU57GpbaaNtqvUfBBDVvv24Tt9y6yXfc/exec?view=dashboard";
+    adminLink.href = "/song-request-backend/admin.html";
     adminLink.hidden = false;
   }
 })();
@@ -497,7 +491,6 @@ td {
         "Artist": "Otis Redding",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -505,7 +498,6 @@ td {
         "Artist": "Matchbox Twenty",
         "Original Year": "1996",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -513,7 +505,6 @@ td {
         "Artist": "Tommy Tutone",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -521,7 +512,6 @@ td {
         "Artist": "The Beatles",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     },  {
@@ -529,7 +519,6 @@ td {
         "Artist": "Procol Harum",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     },  {
@@ -537,7 +526,6 @@ td {
         "Artist": "Eric Clapton",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     },  {
@@ -545,7 +533,6 @@ td {
         "Artist": "Sister Hazel",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -553,7 +540,6 @@ td {
         "Artist": "Mike + the Mechanics",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -561,7 +547,6 @@ td {
         "Artist": "Lionel Richie",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -569,7 +554,6 @@ td {
         "Artist": "John Legend",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -577,7 +561,6 @@ td {
         "Artist": "Smash Mouth",
         "Original Year": "1999",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -585,7 +568,6 @@ td {
         "Artist": "Sandie Shaw",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -593,7 +575,6 @@ td {
         "Artist": "Tom Petty and the Heartbreakers",
         "Original Year": "1976",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -601,7 +582,6 @@ td {
         "Artist": "Green Day",
         "Original Year": "2004",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -609,7 +589,6 @@ td {
         "Artist": "Don McLean",
         "Original Year": "1971",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -617,7 +596,6 @@ td {
         "Artist": "Pure Prairie League",
         "Original Year": "1972",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -625,7 +603,6 @@ td {
         "Artist": "The Hooters",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -633,7 +610,6 @@ td {
         "Artist": "U2",
         "Original Year": "1988",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -641,7 +617,6 @@ td {
         "Artist": "Def Leppard",
         "Original Year": "1987",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -649,7 +624,6 @@ td {
         "Artist": "Danny and the Juniors",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -657,7 +631,6 @@ td {
         "Artist": "Traditional",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -665,7 +638,6 @@ td {
         "Artist": "John Mellencamp",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -673,7 +645,6 @@ td {
         "Artist": "Pinkfong",
         "Original Year": "2016",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -681,7 +652,6 @@ td {
         "Artist": "Robert Palmer",
         "Original Year": "1979",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -689,7 +659,6 @@ td {
         "Artist": "Creedence Clearwater Revival",
         "Original Year": "1969",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -697,7 +666,6 @@ td {
         "Artist": "Jim Croce",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -705,7 +673,6 @@ td {
         "Artist": "Gerry Rafferty",
         "Original Year": "1978",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -713,7 +680,6 @@ td {
         "Artist": "Sweet",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -721,7 +687,6 @@ td {
         "Artist": "Harry Belafonte",
         "Original Year": "1956",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -729,7 +694,6 @@ td {
         "Artist": "Green Day",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -737,7 +701,6 @@ td {
         "Artist": "The Georgia Satellites",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -745,7 +708,6 @@ td {
         "Artist": "Carrie Underwood",
         "Original Year": "2005",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -753,7 +715,6 @@ td {
         "Artist": "Eric Clapton",
         "Original Year": "1989",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -761,7 +722,6 @@ td {
         "Artist": "The Beatles",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -769,7 +729,6 @@ td {
         "Artist": "Santana",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": ""
     }, {
@@ -777,7 +736,6 @@ td {
         "Artist": "Alannah Myles",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -785,7 +743,6 @@ td {
         "Artist": "Elvis Presley",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -793,7 +750,6 @@ td {
         "Artist": "Kenny Wayne Shepherd",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -801,7 +757,6 @@ td {
         "Artist": "Carl Perkins",
         "Original Year": "1956",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -809,7 +764,6 @@ td {
         "Artist": "Elvis Presley",
         "Original Year": "1956",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -817,7 +771,6 @@ td {
         "Artist": "KC and the Sunshine Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": "Dance / Party"
     }, {
@@ -825,7 +778,6 @@ td {
         "Artist": "Bruce Springsteen",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -833,7 +785,6 @@ td {
         "Artist": "Steppenwolf",
         "Original Year": "1968",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -841,7 +792,6 @@ td {
         "Artist": "Bruce Springsteen",
         "Original Year": "1975",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -849,7 +799,6 @@ td {
         "Artist": "Deep Blue Something",
         "Original Year": "1995",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -857,7 +806,6 @@ td {
         "Artist": "The Commodores",
         "Original Year": "1977",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": ""
     }, {
@@ -865,7 +813,6 @@ td {
         "Artist": "Van Morrison",
         "Original Year": "1967",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -873,7 +820,6 @@ td {
         "Artist": "The Foundations",
         "Original Year": "1968",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": "Crowd Pleasers"
     }, {
@@ -881,7 +827,6 @@ td {
         "Artist": "Elvis Presley",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -889,7 +834,6 @@ td {
         "Artist": "The Everly Brothers",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -897,7 +841,6 @@ td {
         "Artist": "Lynyrd Skynyrd",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -905,7 +848,6 @@ td {
         "Artist": "The Marshall Tucker Band",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -913,7 +855,6 @@ td {
         "Artist": "Gordon Lightfoot",
         "Original Year": "1974",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -921,7 +862,6 @@ td {
         "Artist": "Ted Nugent",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -929,7 +869,6 @@ td {
         "Artist": "Harry Chapin",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -937,7 +876,6 @@ td {
         "Artist": "Kool and the Gang",
         "Original Year": "1980",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -945,7 +883,6 @@ td {
         "Artist": "John Fogerty",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -953,7 +890,6 @@ td {
         "Artist": "Jimmy Buffett",
         "Original Year": "1978",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -961,7 +897,6 @@ td {
         "Artist": "Zac Brown Band",
         "Original Year": "2008",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -969,7 +904,6 @@ td {
         "Artist": "The Doobie Brothers",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -977,7 +911,6 @@ td {
         "Artist": "Jay and the Americans",
         "Original Year": "1964",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -985,7 +918,6 @@ td {
         "Artist": "Redbone",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -993,7 +925,6 @@ td {
         "Artist": "The Kinks",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1001,7 +932,6 @@ td {
         "Artist": "Dexys Midnight Runners",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1009,7 +939,6 @@ td {
         "Artist": "Styx",
         "Original Year": "1977",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1017,7 +946,6 @@ td {
         "Artist": "Rednex",
         "Original Year": "1994",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1025,7 +953,6 @@ td {
         "Artist": "Queen",
         "Original Year": "1979",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1033,7 +960,6 @@ td {
         "Artist": "Poco",
         "Original Year": "1978",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -1041,7 +967,6 @@ td {
         "Artist": "Ozzy Osbourne",
         "Original Year": "1980",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1049,7 +974,6 @@ td {
         "Artist": "Florida Georgia Line",
         "Original Year": "2012",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1057,7 +981,6 @@ td {
         "Artist": "Wang Chung",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1065,7 +988,6 @@ td {
         "Artist": "Tones and I",
         "Original Year": "2019",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1073,7 +995,6 @@ td {
         "Artist": "Bruce Springsteen",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1081,7 +1002,6 @@ td {
         "Artist": "ABBA",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -1089,7 +1009,6 @@ td {
         "Artist": "Billy Idol",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1097,7 +1016,6 @@ td {
         "Artist": "Frankie Valli and the Four Seasons",
         "Original Year": "1975",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1105,7 +1023,6 @@ td {
         "Artist": "Traditional",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -1113,7 +1030,6 @@ td {
         "Artist": "The Charlie Daniels Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1121,7 +1037,6 @@ td {
         "Artist": "Mitch Ryder and the Detroit Wheels",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -1129,7 +1044,6 @@ td {
         "Artist": "Chris de Burgh",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -1137,7 +1051,6 @@ td {
         "Artist": "Fleetwood Mac",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1145,7 +1058,6 @@ td {
         "Artist": "Journey",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Crowd Pleasers"
     }, {
@@ -1153,7 +1065,6 @@ td {
         "Artist": "Simple Minds",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1161,7 +1072,6 @@ td {
         "Artist": "The Human League",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1169,7 +1079,6 @@ td {
         "Artist": "Creedence Clearwater Revival",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1177,7 +1086,6 @@ td {
         "Artist": "Dobie Gray",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -1185,7 +1093,6 @@ td {
         "Artist": "Eddie Rabbitt",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1193,7 +1100,6 @@ td {
         "Artist": "The Beatles",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -1201,7 +1107,6 @@ td {
         "Artist": "Marty Robbins",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1209,7 +1114,6 @@ td {
         "Artist": "Eddy Grant",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1217,7 +1121,6 @@ td {
         "Artist": "The Who",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1225,7 +1128,6 @@ td {
         "Artist": "Metallica",
         "Original Year": "1991",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -1233,7 +1135,6 @@ td {
         "Artist": "The Police",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1241,7 +1142,6 @@ td {
         "Artist": "Poison",
         "Original Year": "1988",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1249,7 +1149,6 @@ td {
         "Artist": "George Michael",
         "Original Year": "1987",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1257,7 +1156,6 @@ td {
         "Artist": "Journey",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -1265,7 +1163,6 @@ td {
         "Artist": "Hank Williams Jr.",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1273,7 +1170,6 @@ td {
         "Artist": "Bad Company",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1281,7 +1177,6 @@ td {
         "Artist": "Joe Cocker",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1289,7 +1184,6 @@ td {
         "Artist": "José Feliciano",
         "Original Year": "1970",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -1297,7 +1191,6 @@ td {
         "Artist": "Harvey Danger",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -1305,7 +1198,6 @@ td {
         "Artist": "Johnny Cash",
         "Original Year": "1955",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1313,7 +1205,6 @@ td {
         "Artist": "Kenny Loggins",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1321,7 +1212,6 @@ td {
         "Artist": "Buffalo Springfield",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1329,7 +1219,6 @@ td {
         "Artist": "Creedence Clearwater Revival",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1337,7 +1226,6 @@ td {
         "Artist": "Lynyrd Skynyrd",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1345,7 +1233,6 @@ td {
         "Artist": "Tom Petty",
         "Original Year": "1989",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1353,7 +1240,6 @@ td {
         "Artist": "Grateful Dead",
         "Original Year": "1970",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1361,7 +1247,6 @@ td {
         "Artist": "Garth Brooks",
         "Original Year": "1990",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": "Crowd Pleasers"
     }, {
@@ -1369,7 +1254,6 @@ td {
         "Artist": "Gene Autry",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -1377,7 +1261,6 @@ td {
         "Artist": "KC and the Sunshine Band",
         "Original Year": "1975",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": "Dance / Party"
     }, {
@@ -1385,7 +1268,6 @@ td {
         "Artist": "Daft Punk",
         "Original Year": "2013",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": "Dance / Party"
     }, {
@@ -1393,7 +1275,6 @@ td {
         "Artist": "Ray Parker Jr.",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -1401,7 +1282,6 @@ td {
         "Artist": "ZZ Top",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1409,7 +1289,6 @@ td {
         "Artist": "Lynyrd Skynyrd",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1417,7 +1296,6 @@ td {
         "Artist": "Supertramp",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1425,7 +1303,6 @@ td {
         "Artist": "KC and the Sunshine Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": ""
     }, {
@@ -1433,7 +1310,6 @@ td {
         "Artist": "Lee Greenwood",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1441,7 +1317,6 @@ td {
         "Artist": "The Rascals",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -1449,7 +1324,6 @@ td {
         "Artist": "The Rolling Stones",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1457,7 +1331,6 @@ td {
         "Artist": "The McCoys",
         "Original Year": "1965",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -1465,7 +1338,6 @@ td {
         "Artist": "The Black Crowes",
         "Original Year": "1990",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1473,7 +1345,6 @@ td {
         "Artist": "The Rolling Stones",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1481,7 +1352,6 @@ td {
         "Artist": "Creedence Clearwater Revival",
         "Original Year": "1971",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1489,7 +1359,6 @@ td {
         "Artist": "Frank Sinatra",
         "Original Year": "1957",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -1497,7 +1366,6 @@ td {
         "Artist": "The Marshall Tucker Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1505,7 +1373,6 @@ td {
         "Artist": "Huey Lewis and the News",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1513,7 +1380,6 @@ td {
         "Artist": "Asia",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1521,7 +1387,6 @@ td {
         "Artist": "Bryan Adams",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -1529,7 +1394,6 @@ td {
         "Artist": "Elvis Presley",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -1537,7 +1401,6 @@ td {
         "Artist": "Gin Blossoms",
         "Original Year": "1992",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -1545,7 +1408,6 @@ td {
         "Artist": "Creed",
         "Original Year": "1999",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1553,7 +1415,6 @@ td {
         "Artist": "Steve Winwood",
         "Original Year": "1986",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1561,7 +1422,6 @@ td {
         "Artist": "AC/DC",
         "Original Year": "1979",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -1569,7 +1429,6 @@ td {
         "Artist": "The Highwaymen",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1577,7 +1436,6 @@ td {
         "Artist": "Hootie and the Blowfish",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1585,7 +1443,6 @@ td {
         "Artist": ".38 Special",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1593,7 +1450,6 @@ td {
         "Artist": "The Rolling Stones",
         "Original Year": "1969",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1601,7 +1457,6 @@ td {
         "Artist": "America",
         "Original Year": "1972",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1609,7 +1464,6 @@ td {
         "Artist": "Elvis Presley",
         "Original Year": "1956",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -1617,7 +1471,6 @@ td {
         "Artist": "The Animals",
         "Original Year": "1964",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": "Halloween / Spooky"
     }, {
@@ -1625,7 +1478,6 @@ td {
         "Artist": "Duran Duran",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1633,7 +1485,6 @@ td {
         "Artist": "John Mellencamp",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1641,7 +1492,6 @@ td {
         "Artist": "Def Leppard",
         "Original Year": "1987",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1649,7 +1499,6 @@ td {
         "Artist": "Four Tops",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -1657,7 +1506,6 @@ td {
         "Artist": "James Brown",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": ""
     }, {
@@ -1665,7 +1513,6 @@ td {
         "Artist": "The Black Eyed Peas",
         "Original Year": "2009",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -1673,7 +1520,6 @@ td {
         "Artist": "Joan Jett and the Blackhearts",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1681,7 +1527,6 @@ td {
         "Artist": "Eddie Rabbitt",
         "Original Year": "1980",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1689,7 +1534,6 @@ td {
         "Artist": "Toby Keith",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1697,7 +1541,6 @@ td {
         "Artist": "Bette Midler",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -1705,7 +1548,6 @@ td {
         "Artist": "A Flock of Seagulls",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1713,7 +1555,6 @@ td {
         "Artist": "Skid Row",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1721,7 +1562,6 @@ td {
         "Artist": "The Beatles",
         "Original Year": "1963",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": "Dance / Party"
     }, {
@@ -1729,7 +1569,6 @@ td {
         "Artist": "ZZ Top",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1737,7 +1576,6 @@ td {
         "Artist": "Tiffany",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1745,7 +1583,6 @@ td {
         "Artist": "Ramones",
         "Original Year": "1978",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -1753,7 +1590,6 @@ td {
         "Artist": "Tom Petty",
         "Original Year": "1989",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -1761,7 +1597,6 @@ td {
         "Artist": "Edwin McCain",
         "Original Year": "1998",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1769,7 +1604,6 @@ td {
         "Artist": "Toto",
         "Original Year": "1986",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -1777,7 +1611,6 @@ td {
         "Artist": "The Monkees",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1785,7 +1618,6 @@ td {
         "Artist": "The Proclaimers",
         "Original Year": "1988",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1793,7 +1625,6 @@ td {
         "Artist": "Dropkick Murphys",
         "Original Year": "2005",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1801,7 +1632,6 @@ td {
         "Artist": "Elton John",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     },  {
@@ -1809,7 +1639,6 @@ td {
         "Artist": "Tonic",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     },  {
@@ -1817,7 +1646,6 @@ td {
         "Artist": "Big Country",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1825,7 +1653,6 @@ td {
         "Artist": "Phil Collins",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1833,7 +1660,6 @@ td {
         "Artist": "Billy Squier",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1841,7 +1667,6 @@ td {
         "Artist": "Peter Gabriel and Youssou N'Dour",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1849,7 +1674,6 @@ td {
         "Artist": "Goo Goo Dolls",
         "Original Year": "1998",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -1857,7 +1681,6 @@ td {
         "Artist": "The Blow Monkeys",
         "Original Year": "1987",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1865,7 +1688,6 @@ td {
         "Artist": "Alan Jackson and Jimmy Buffett",
         "Original Year": "2003",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1873,7 +1695,6 @@ td {
         "Artist": "Billy Joel",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1881,7 +1702,6 @@ td {
         "Artist": "John Mellencamp",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1889,7 +1709,6 @@ td {
         "Artist": "Elvis Presley",
         "Original Year": "1957",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -1897,7 +1716,6 @@ td {
         "Artist": "Rick Springfield",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1905,7 +1723,6 @@ td {
         "Artist": "Brenda Lee",
         "Original Year": "1957",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -1913,7 +1730,6 @@ td {
         "Artist": "Chuck Berry",
         "Original Year": "1958",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -1921,7 +1737,6 @@ td {
         "Artist": "Dolly Parton",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1929,7 +1744,6 @@ td {
         "Artist": "Traditional",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -1937,7 +1751,6 @@ td {
         "Artist": "Van Halen",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -1945,7 +1758,6 @@ td {
         "Artist": "The Brian Setzer Orchestra",
         "Original Year": "1998",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1953,7 +1765,6 @@ td {
         "Artist": "The Rolling Stones",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Dance / Party"
     }, {
@@ -1961,7 +1772,6 @@ td {
         "Artist": "The Georgia Satellites",
         "Original Year": "1986",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1969,7 +1779,6 @@ td {
         "Artist": "Roger Miller",
         "Original Year": "1965",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -1977,7 +1786,6 @@ td {
         "Artist": "Bob Dylan",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1985,7 +1793,6 @@ td {
         "Artist": "The Beach Boys",
         "Original Year": "1988",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -1993,7 +1800,6 @@ td {
         "Artist": "3 Doors Down",
         "Original Year": "2000",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2001,7 +1807,6 @@ td {
         "Artist": "Carl Douglas",
         "Original Year": "1974",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -2009,7 +1814,6 @@ td {
         "Artist": "Mr. Mister",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2017,7 +1821,6 @@ td {
         "Artist": "Ritchie Valens",
         "Original Year": "1958",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -2025,7 +1828,6 @@ td {
         "Artist": "Warren Zevon",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2033,7 +1835,6 @@ td {
         "Artist": "Foo Fighters",
         "Original Year": "1999",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2041,7 +1842,6 @@ td {
         "Artist": "Hootie and the Blowfish",
         "Original Year": "1994",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     },  {
@@ -2049,7 +1849,6 @@ td {
         "Artist": "The Dream Academy",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2057,7 +1856,6 @@ td {
         "Artist": "Tom Cochrane",
         "Original Year": "1991",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2065,7 +1863,6 @@ td {
         "Artist": "Spin Doctors",
         "Original Year": "1991",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2073,7 +1870,6 @@ td {
         "Artist": "Prince",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2081,7 +1877,6 @@ td {
         "Artist": "The Big Bopper",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2089,7 +1884,6 @@ td {
         "Artist": "Ricky Martin",
         "Original Year": "1999",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -2097,7 +1891,6 @@ td {
         "Artist": "Bon Jovi",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Crowd Pleasers"
     }, {
@@ -2105,7 +1898,6 @@ td {
         "Artist": "Judas Priest",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2113,7 +1905,6 @@ td {
         "Artist": "The Doobie Brothers",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2121,7 +1912,6 @@ td {
         "Artist": "Creedence Clearwater Revival",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2129,7 +1919,6 @@ td {
         "Artist": "The Searchers",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -2137,7 +1926,6 @@ td {
         "Artist": "The B-52's",
         "Original Year": "1989",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -2145,7 +1933,6 @@ td {
         "Artist": "Stephen Stills",
         "Original Year": "1970",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2153,7 +1940,6 @@ td {
         "Artist": "War",
         "Original Year": "1975",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2161,7 +1947,6 @@ td {
         "Artist": "Red Rider",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2169,7 +1954,6 @@ td {
         "Artist": "Bush",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2177,7 +1961,6 @@ td {
         "Artist": "Bobby Darin",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -2185,7 +1968,6 @@ td {
         "Artist": "Genesis",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2193,7 +1975,6 @@ td {
         "Artist": "Jimmy Buffett",
         "Original Year": "1977",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Crowd Pleasers"
     }, {
@@ -2201,7 +1982,6 @@ td {
         "Artist": "Tom Petty and the Heartbreakers",
         "Original Year": "1993",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2209,7 +1989,6 @@ td {
         "Artist": "Janis Joplin",
         "Original Year": "1971",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2217,7 +1996,6 @@ td {
         "Artist": "Bruce Springsteen and the E Street Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -2225,7 +2003,6 @@ td {
         "Artist": "Creedence Clearwater Revival",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2233,7 +2010,6 @@ td {
         "Artist": "Cab Calloway",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2241,7 +2017,6 @@ td {
         "Artist": "Mountain",
         "Original Year": "1970",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2249,7 +2024,6 @@ td {
         "Artist": "Genesis",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2257,7 +2031,6 @@ td {
         "Artist": "Bobby Boris Pickett",
         "Original Year": "1962",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2265,7 +2038,6 @@ td {
         "Artist": "Billy Idol",
         "Original Year": "1968",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Dance / Party"
     }, {
@@ -2273,7 +2045,6 @@ td {
         "Artist": "Alabama",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -2281,7 +2052,6 @@ td {
         "Artist": "George Thorogood",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2289,7 +2059,6 @@ td {
         "Artist": "Nitty Gritty Dirt Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2297,7 +2066,6 @@ td {
         "Artist": "Counting Crows",
         "Original Year": "1993",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2305,7 +2073,6 @@ td {
         "Artist": "The Commitments",
         "Original Year": "1965",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -2313,7 +2080,6 @@ td {
         "Artist": "The Knack",
         "Original Year": "1979",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -2321,7 +2087,6 @@ td {
         "Artist": "Corey Hart",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2329,7 +2094,6 @@ td {
         "Artist": "Bob Seger",
         "Original Year": "1976",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2337,7 +2101,6 @@ td {
         "Artist": "Metallica",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2345,7 +2108,6 @@ td {
         "Artist": "Traditional",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -2353,7 +2115,6 @@ td {
         "Artist": "Traditional",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -2361,7 +2122,6 @@ td {
         "Artist": "Roy Orbison",
         "Original Year": "1964",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -2369,7 +2129,6 @@ td {
         "Artist": "Bob Seger",
         "Original Year": "1978",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -2377,7 +2136,6 @@ td {
         "Artist": "Ronnie McDowell",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2385,7 +2143,6 @@ td {
         "Artist": "John Cafferty and the Beaver Brown Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2393,7 +2150,6 @@ td {
         "Artist": "Willie Nelson",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     },  {
@@ -2401,7 +2157,6 @@ td {
         "Artist": "Billy Joel",
         "Original Year": "1977",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2409,7 +2164,6 @@ td {
         "Artist": "Hootie and the Blowfish",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2417,7 +2171,6 @@ td {
         "Artist": "Madness",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2425,7 +2178,6 @@ td {
         "Artist": "Van Halen",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2433,7 +2185,6 @@ td {
         "Artist": "Finger Eleven",
         "Original Year": "2007",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2441,7 +2192,6 @@ td {
         "Artist": "Eagles",
         "Original Year": "1972",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2449,7 +2199,6 @@ td {
         "Artist": "Ed Sheeran",
         "Original Year": "2017",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -2457,7 +2206,6 @@ td {
         "Artist": "Billy Joel",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Crowd Pleasers"
     }, {
@@ -2465,7 +2213,6 @@ td {
         "Artist": "The Who",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2473,7 +2220,6 @@ td {
         "Artist": "John Mellencamp",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2481,7 +2227,6 @@ td {
         "Artist": "Chappell Roan",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2489,7 +2234,6 @@ td {
         "Artist": "Luke Bryan",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -2497,7 +2241,6 @@ td {
         "Artist": "Wild Cherry",
         "Original Year": "1976",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -2505,7 +2248,6 @@ td {
         "Artist": "Stone Temple Pilots",
         "Original Year": "1992",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2513,7 +2255,6 @@ td {
         "Artist": "U2",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2521,7 +2262,6 @@ td {
         "Artist": "Stevie Ray Vaughan",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2529,7 +2269,6 @@ td {
         "Artist": "Creedence Clearwater Revival",
         "Original Year": "1969",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2537,7 +2276,6 @@ td {
         "Artist": "Sheb Wooley",
         "Original Year": "1958",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2545,7 +2283,6 @@ td {
         "Artist": "Matchbox Twenty",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2553,7 +2290,6 @@ td {
         "Artist": "John Mellencamp",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2561,7 +2297,6 @@ td {
         "Artist": "Matchbox Twenty",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2569,7 +2304,6 @@ td {
         "Artist": "Billy Idol",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2577,7 +2311,6 @@ td {
         "Artist": "REO Speedwagon",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2585,7 +2318,6 @@ td {
         "Artist": "Richard Marx",
         "Original Year": "1989",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -2593,7 +2325,6 @@ td {
         "Artist": "Jesus Jones",
         "Original Year": "1990",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2601,7 +2332,6 @@ td {
         "Artist": "Johnny Cash",
         "Original Year": "1963",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2609,7 +2339,6 @@ td {
         "Artist": "The Doors",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2617,7 +2346,6 @@ td {
         "Artist": "The Clash",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2625,7 +2353,6 @@ td {
         "Artist": "Stray Cats",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Dance / Party"
     }, {
@@ -2633,7 +2360,6 @@ td {
         "Artist": "Scorpions",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2641,7 +2367,6 @@ td {
         "Artist": "Neil Young",
         "Original Year": "1989",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2649,7 +2374,6 @@ td {
         "Artist": ".38 Special",
         "Original Year": "1980",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2657,7 +2381,6 @@ td {
         "Artist": "Bob Seger",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2665,7 +2388,6 @@ td {
         "Artist": "Steve Winwood",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2673,7 +2395,6 @@ td {
         "Artist": "REO Speedwagon",
         "Original Year": "1978",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2681,7 +2402,6 @@ td {
         "Artist": "Dean Martin",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -2689,7 +2409,6 @@ td {
         "Artist": "Chuck Berry",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -2697,7 +2416,6 @@ td {
         "Artist": "Dion",
         "Original Year": "1961",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -2705,7 +2423,6 @@ td {
         "Artist": "Del Shannon",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2713,7 +2430,6 @@ td {
         "Artist": "Van Halen",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2721,7 +2437,6 @@ td {
         "Artist": "Jackson Browne",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2729,7 +2444,6 @@ td {
         "Artist": "Bruce Springsteen",
         "Original Year": "1975",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -2737,7 +2451,6 @@ td {
         "Artist": "Big & Rich",
         "Original Year": "2004",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": "Dance / Party"
     }, {
@@ -2745,7 +2458,6 @@ td {
         "Artist": "Aerosmith",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2753,7 +2465,6 @@ td {
         "Artist": "Journey",
         "Original Year": "1983",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2761,7 +2472,6 @@ td {
         "Artist": "Eagles",
         "Original Year": "1980",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2769,7 +2479,6 @@ td {
         "Artist": "ZZ Top",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2777,7 +2486,6 @@ td {
         "Artist": "Fine Young Cannibals",
         "Original Year": "1988",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2785,7 +2493,6 @@ td {
         "Artist": "The Isley Brothers",
         "Original Year": "1959",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Crowd Pleasers"
     }, {
@@ -2793,7 +2500,6 @@ td {
         "Artist": "Walk the Moon",
         "Original Year": "2014",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -2801,7 +2507,6 @@ td {
         "Artist": "Traditional",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -2809,7 +2514,6 @@ td {
         "Artist": "Lynyrd Skynyrd",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2817,7 +2521,6 @@ td {
         "Artist": "Goo Goo Dolls",
         "Original Year": "1998",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -2825,7 +2528,6 @@ td {
         "Artist": "John Mellencamp",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2833,7 +2535,6 @@ td {
         "Artist": "Boston",
         "Original Year": "1972",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2841,7 +2542,6 @@ td {
         "Artist": "Santana featuring Rob Thomas",
         "Original Year": "1999",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": ""
     }, {
@@ -2849,7 +2549,6 @@ td {
         "Artist": "Glenn Frey",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     },  {
@@ -2857,7 +2556,6 @@ td {
         "Artist": "Rockwell",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2865,7 +2563,6 @@ td {
         "Artist": "Dusty Springfield",
         "Original Year": "1968",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2873,7 +2570,6 @@ td {
         "Artist": "Crosby, Stills and Nash",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2881,7 +2577,6 @@ td {
         "Artist": "Andrew Gold",
         "Original Year": "1996",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -2889,7 +2584,6 @@ td {
         "Artist": "Ben E. King",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -2897,7 +2591,6 @@ td {
         "Artist": "Stray Cats",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -2905,7 +2598,6 @@ td {
         "Artist": "Stealers Wheel",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2913,7 +2605,6 @@ td {
         "Artist": "Lionel Richie",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2921,7 +2612,6 @@ td {
         "Artist": "Bryan Adams",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Crowd Pleasers"
     }, {
@@ -2929,7 +2619,6 @@ td {
         "Artist": "Kris Kristofferson",
         "Original Year": "1970",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2937,7 +2626,6 @@ td {
         "Artist": "Stevie Wonder",
         "Original Year": "1972",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": ""
     }, {
@@ -2945,7 +2633,6 @@ td {
         "Artist": "Phil Collins",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2953,7 +2640,6 @@ td {
         "Artist": "Neil Diamond",
         "Original Year": "1969",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -2961,7 +2647,6 @@ td {
         "Artist": "Guns N' Roses",
         "Original Year": "1987",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2969,7 +2654,6 @@ td {
         "Artist": "Lynyrd Skynyrd",
         "Original Year": "1974",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Crowd Pleasers"
     }, {
@@ -2977,7 +2661,6 @@ td {
         "Artist": "Steve Miller Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -2985,7 +2668,6 @@ td {
         "Artist": "Eagles",
         "Original Year": "1972",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     },  {
@@ -2993,7 +2675,6 @@ td {
         "Artist": "Phil Collins",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3001,7 +2682,6 @@ td {
         "Artist": "John Denver",
         "Original Year": "1971",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": "Crowd Pleasers"
     }, {
@@ -3009,7 +2689,6 @@ td {
         "Artist": "Steve Miller Band",
         "Original Year": "1976",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3017,7 +2696,6 @@ td {
         "Artist": "Bachman-Turner Overdrive",
         "Original Year": "1973",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3025,7 +2703,6 @@ td {
         "Artist": "The Doobie Brothers",
         "Original Year": "1976",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3033,7 +2710,6 @@ td {
         "Artist": "Poison",
         "Original Year": "1986",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3041,7 +2717,6 @@ td {
         "Artist": "John Cafferty and the Beaver Brown Band",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3049,7 +2724,6 @@ td {
         "Artist": "Chris Stapleton",
         "Original Year": "2015",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": ""
     }, {
@@ -3057,7 +2731,6 @@ td {
         "Artist": "The Champs",
         "Original Year": "1958",
         "Decade": "1950s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3065,7 +2738,6 @@ td {
         "Artist": "Genesis",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3073,7 +2745,6 @@ td {
         "Artist": "Good Charlotte",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -3081,7 +2752,6 @@ td {
         "Artist": "Thin Lizzy",
         "Original Year": "1976",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3089,7 +2759,6 @@ td {
         "Artist": "Billy Joel",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3097,7 +2766,6 @@ td {
         "Artist": "Cheap Trick",
         "Original Year": "1988",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -3105,7 +2773,6 @@ td {
         "Artist": "Glenn Frey",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3113,7 +2780,6 @@ td {
         "Artist": "Steve Miller Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3121,7 +2787,6 @@ td {
         "Artist": "Loverboy",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3129,7 +2794,6 @@ td {
         "Artist": "Mike + the Mechanics",
         "Original Year": "1988",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3137,7 +2801,6 @@ td {
         "Artist": "Jimmy Eat World",
         "Original Year": "2001",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3145,7 +2808,6 @@ td {
         "Artist": "Barenaked Ladies",
         "Original Year": "1996",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3153,7 +2815,6 @@ td {
         "Artist": "Traditional",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": ""
     }, {
@@ -3161,7 +2822,6 @@ td {
         "Artist": "Dion",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -3169,7 +2829,6 @@ td {
         "Artist": "The Band",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3177,7 +2836,6 @@ td {
         "Artist": "Bob Marley and the Wailers",
         "Original Year": "1977",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     },  {
@@ -3185,7 +2843,6 @@ td {
         "Artist": "Rush",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3193,7 +2850,6 @@ td {
         "Artist": "Genesis",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3201,7 +2857,6 @@ td {
         "Artist": "The Clash",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -3209,7 +2864,6 @@ td {
         "Artist": "Chumbawamba",
         "Original Year": "1997",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -3217,7 +2871,6 @@ td {
         "Artist": "The Beatles",
         "Original Year": "1963",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -3225,7 +2878,6 @@ td {
         "Artist": "Spin Doctors",
         "Original Year": "1991",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3233,7 +2885,6 @@ td {
         "Artist": "EMF",
         "Original Year": "1990",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3241,7 +2892,6 @@ td {
         "Artist": "The Righteous Brothers",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -3249,7 +2899,6 @@ td {
         "Artist": "The Drifters",
         "Original Year": "1964",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -3257,7 +2906,6 @@ td {
         "Artist": "Muse",
         "Original Year": "2009",
         "Decade": "2000s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3265,7 +2913,6 @@ td {
         "Artist": "Mark Ronson featuring Bruno Mars",
         "Original Year": "2014",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": "Dance / Party; Crowd Pleasers"
     }, {
@@ -3273,7 +2920,6 @@ td {
         "Artist": "Amy Winehouse and Mark Ronson",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Funk / Dance",
         "Categories": ""
     }, {
@@ -3281,7 +2927,6 @@ td {
         "Artist": "Darius Rucker",
         "Original Year": "2013",
         "Decade": "2010s",
-        "BPM": "",
         "Genre": "Country",
         "Categories": "Crowd Pleasers"
     }, {
@@ -3289,7 +2934,6 @@ td {
         "Artist": "Wham!",
         "Original Year": "1984",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -3297,7 +2941,6 @@ td {
         "Artist": "Dire Straits",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3305,7 +2948,6 @@ td {
         "Artist": "Smash Mouth",
         "Original Year": "1997",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -3313,7 +2955,6 @@ td {
         "Artist": "Marc Cohn",
         "Original Year": "1991",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3321,7 +2962,6 @@ td {
         "Artist": "Bon Jovi",
         "Original Year": "1986",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3329,7 +2969,6 @@ td {
         "Artist": "Dave Mason",
         "Original Year": "1977",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3337,7 +2976,6 @@ td {
         "Artist": "Traditional",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -3345,7 +2983,6 @@ td {
         "Artist": "Warren Zevon",
         "Original Year": "1978",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -3353,7 +2990,6 @@ td {
         "Artist": "4 Non Blondes",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3361,7 +2997,6 @@ td {
         "Artist": "Percy Sledge",
         "Original Year": "1966",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -3369,7 +3004,6 @@ td {
         "Artist": "Bing Crosby",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -3377,7 +3011,6 @@ td {
         "Artist": "Billy Idol",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3385,7 +3018,6 @@ td {
         "Artist": "John Mellencamp and Meshell Ndegeocello",
         "Original Year": "1971",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3393,7 +3025,6 @@ td {
         "Artist": "The Troggs",
         "Original Year": "1966",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": ""
     }, {
@@ -3401,7 +3032,6 @@ td {
         "Artist": "Bing Crosby",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Holiday / Traditional",
         "Categories": "Christmas / Holiday"
     }, {
@@ -3409,7 +3039,6 @@ td {
         "Artist": "David Seville",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -3417,7 +3046,6 @@ td {
         "Artist": "Eagles",
         "Original Year": "1972",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -3425,7 +3053,6 @@ td {
         "Artist": "U2",
         "Original Year": "1987",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -3433,7 +3060,6 @@ td {
         "Artist": "Eric Clapton",
         "Original Year": "1977",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -3441,7 +3067,6 @@ td {
         "Artist": "Oasis",
         "Original Year": "1995",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -3449,7 +3074,6 @@ td {
         "Artist": "Sam the Sham and the Pharaohs",
         "Original Year": "1965",
         "Decade": "1960s",
-        "BPM": "",
         "Genre": "Oldies / Rock & Roll",
         "Categories": "Dance / Party"
     }, {
@@ -3457,7 +3081,6 @@ td {
         "Artist": "Loverboy",
         "Original Year": "1981",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }, {
@@ -3465,7 +3088,6 @@ td {
         "Artist": "Bon Jovi",
         "Original Year": "",
         "Decade": "",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3473,7 +3095,6 @@ td {
         "Artist": "Billy Joel",
         "Original Year": "1980",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3481,7 +3102,6 @@ td {
         "Artist": "Judas Priest",
         "Original Year": "1982",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Classic Rock",
         "Categories": ""
     }, {
@@ -3489,7 +3109,6 @@ td {
         "Artist": "The Outfield",
         "Original Year": "1985",
         "Decade": "1980s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": ""
     }, {
@@ -3497,7 +3116,6 @@ td {
         "Artist": "Loggins and Messina",
         "Original Year": "1972",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": ""
     }, {
@@ -3505,7 +3123,6 @@ td {
         "Artist": "Elton John",
         "Original Year": "1970",
         "Decade": "1970s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Slow / Love Songs"
     }, {
@@ -3513,7 +3130,6 @@ td {
         "Artist": "Bad Wolves",
         "Original Year": "1994",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Alternative / Modern Rock",
         "Categories": "Halloween / Spooky"
     }, {
@@ -3521,7 +3137,6 @@ td {
         "Artist": "Cherry Poppin' Daddies",
         "Original Year": "1997",
         "Decade": "1990s",
-        "BPM": "",
         "Genre": "Pop / Rock",
         "Categories": "Dance / Party"
     }];
@@ -3541,21 +3156,16 @@ populateFilters();
 
 const requestSelections = [];
 
-// Deployed Google Apps Script web-app endpoint.
-const APP_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyAJBaXtv1x8qCdbdiWkjM7qqEWP3IPE4HqeU57GpbaaNtqvUfBBDVvv24Tt9y6yXfc/exec";
-const REQUEST_ENDPOINT = APP_SCRIPT_URL;
+// Supabase Edge Function endpoint.
+const SUPABASE_URL = "https://slmunjihfwabskjqrofn.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_oWp5cwg8MV8ksVT1gWhFOQ_Zv9GRWB-";
+const REQUEST_ENDPOINT = SUPABASE_URL + "/functions/v1/song-requests";
+const CATALOG_ENDPOINT = REQUEST_ENDPOINT + "?action=catalog";
 const submitButton = $("submit-request");
 const submitForm = $("request-submit-form");
-const responseFrame = $("request-response");
 let submissionPending = false;
+let pendingSubmissionKey = null;
 let showModeOpen = false;
-responseFrame.addEventListener("load", () => {
-    if (submissionPending) {
-        submissionPending = false;
-        updateSubmitState();
-        $("submit-status").textContent = "Submission response received. Review the result above.";
-    }
-});
 
 function updateSubmitState() {
     const name = $("guest-name").value.trim();
@@ -3563,10 +3173,8 @@ function updateSubmitState() {
     const email = emailInput.value.trim();
     const count = requestSelections.length;
     const validEmail = email.length > 0 && emailInput.checkValidity();
-    const cashTipRequired = count >= 4;
-    const cashTipConfirmed = $("cash-tip-confirmation").checked;
-    const allowed = showModeOpen && count > 0 && count <= 30 &&
-        name.length > 0 && validEmail && (!cashTipRequired || cashTipConfirmed);
+    const allowed = showModeOpen && count > 0 && count <= 3 &&
+        name.length > 0 && validEmail;
     submitButton.disabled = !REQUEST_ENDPOINT || !allowed || submissionPending;
 
     if (!allowed) {
@@ -3574,7 +3182,6 @@ function updateSubmitState() {
         else if (!validEmail) $("submit-status").textContent = "Enter a valid email address to continue.";
         else if (count === 0) $("submit-status").textContent = "Choose at least one song.";
         else if (count > 3) $("submit-status").textContent = "You can request a maximum of 3 songs per show.";
-        else if (cashTipRequired && !cashTipConfirmed) $("submit-status").textContent = "Four or more songs require a $20+ cash tip already placed in the tip jar.";
         else if (!showModeOpen) $("submit-status").textContent = "Song requests are currently closed.";
         else $("submit-status").textContent = "Complete the required fields to send your request.";
     } else {
@@ -3595,55 +3202,64 @@ function submitToMailerLite(email) {
     return true;
 }
 
-submitForm.addEventListener("submit", event => {
+submitForm.addEventListener("submit", async event => {
     event.preventDefault();
-    if (!REQUEST_ENDPOINT || !showModeOpen) return;
-
+    if (!REQUEST_ENDPOINT || !showModeOpen || submissionPending) return;
     const name = $("guest-name").value.trim();
     const emailInput = $("guest-email");
     const email = emailInput.value.trim();
-
     if (!name || !email || !emailInput.checkValidity() ||
-        requestSelections.length < 1 || requestSelections.length > 3 ||
-        (requestSelections.length >= 4 && !$("cash-tip-confirmation").checked)) {
+        requestSelections.length < 1 || requestSelections.length > 3) {
         if (!emailInput.checkValidity()) emailInput.reportValidity();
         updateSubmitState();
         return;
     }
-
-    $("submit-first-name").value = name;
-    $("submit-email").value = email;
-    $("submit-songs").value = JSON.stringify(requestSelections.map(item => ({
-        title: item.song["Song Title"],
-        artist: item.song.Artist
-    })));
-    $("submit-contribution").value = requestSelections.length >= 4 ? "cash" : "none";
     const wantsNewsletter = $("newsletter-consent").checked;
-    $("submit-newsletter-consent").value = wantsNewsletter ? "true" : "false";
-
     if (wantsNewsletter && !submitToMailerLite(email)) {
         $("newsletter-submit-status").textContent =
             "The mailing-list form is still loading. Please wait a moment and submit your request again, or uncheck the newsletter box.";
         return;
     }
-    if (wantsNewsletter) {
-        $("newsletter-submit-status").textContent =
-            "Your email has been sent to MailerLite for signup.";
-    } else {
-        $("newsletter-submit-status").textContent = "";
-    }
-
-    submitForm.action = REQUEST_ENDPOINT;
-    responseFrame.hidden = false;
-    $("submit-status").textContent = "Sending your request… The result will appear below.";
+    $("newsletter-submit-status").textContent = wantsNewsletter
+        ? "Your email has been sent to MailerLite for signup."
+        : "";
+    pendingSubmissionKey = pendingSubmissionKey || crypto.randomUUID();
     submissionPending = true;
     submitButton.disabled = true;
-    submitForm.submit();
+    $("submit-status").textContent = "Sending your request…";
+    try {
+        const response = await fetch(REQUEST_ENDPOINT + "?action=submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
+            body: JSON.stringify({
+                firstName: name,
+                email,
+                website: $("website-field").value,
+                songs: requestSelections.map(item => ({ title: item.song["Song Title"], artist: item.song.Artist })),
+                contribution: "none",
+                newsletterConsent: wantsNewsletter,
+                submissionKey: pendingSubmissionKey
+            })
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) throw new Error(result.error || "Your request could not be submitted.");
+        pendingSubmissionKey = null;
+        requestSelections.length = 0;
+        submitForm.reset();
+        $("submit-status").textContent =
+            "Request received! Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them.";
+        updateRequestCart();
+        render();
+    } catch (error) {
+        $("submit-status").textContent = error.message || "There was a connection problem. Your request was not confirmed. Please try again.";
+    } finally {
+        submissionPending = false;
+        updateSubmitState();
+    }
 });
 
 $("guest-name").addEventListener("input", updateSubmitState);
 $("guest-email").addEventListener("input", updateSubmitState);
-$("cash-tip-confirmation").addEventListener("change", updateSubmitState);
 
 
 function updateRequestCart() {
@@ -3669,12 +3285,9 @@ function updateRequestCart() {
     }
     $('clear-requests').disabled = requestSelections.length === 0;
     const count = requestSelections.length;
-    $("cash-tip-choice").hidden = count < 4;
     $("request-rule").textContent = count === 0
-        ? "You can request up to 3 songs. Four or more require a $20+ cash tip already placed in the tip jar."
-        : count + " song" + (count === 1 ? "" : "s") + " selected. " + (count >= 4
-            ? "Confirm your $20+ cash tip below."
-            : "Four or more require a $20+ cash tip already placed in the tip jar.");
+        ? "You can request up to 3 songs."
+        : count + " song" + (count === 1 ? "" : "s") + " selected.";
     updateSubmitState();
 }
 
@@ -3706,8 +3319,7 @@ function openSongDetails(song, trigger) {
         ["Original year", song["Original Year"]],
         ["Decade", song.Decade],
         ["Genre", song.Genre],
-        ["BPM", song.BPM],
-        ["Categories", song.Categories ? song.Categories.split(";").map(v => v.trim()).filter(Boolean).join(", ") : ""]
+                ["Categories", song.Categories ? song.Categories.split(";").map(v => v.trim()).filter(Boolean).join(", ") : ""]
     ].filter(([, value]) => value !== undefined && value !== null && String(value).trim() !== "");
     const meta = $("song-details-meta");
     meta.replaceChildren(...fields.map(([label, value]) => {
@@ -3823,14 +3435,14 @@ window.handleSongCatalog = function(payload) {
   applyShowMode(payload.showMode);
   if (!Array.isArray(payload.songs) || !payload.songs.length) return;
   const selected=requestSelections.map(item=>item.song["Song Title"]+"|"+item.song.Artist);
-  songs=payload.songs.map(s=>({"Song Title":s.title,Artist:s.artist,"Original Year":s.year,Decade:s.decade,BPM:s.bpm,Genre:s.genre,Categories:s.categories}));
+  songs=payload.songs.map(s=>({"Song Title":s.title,Artist:s.artist,"Original Year":s.year,Decade:s.decade,Genre:s.genre,Categories:Array.isArray(s.categories)?s.categories.join("; "):(s.categories||"") }));
   requestSelections.length=0;
   selected.forEach(key=>{const song=songs.find(s=>s["Song Title"]+"|"+s.Artist===key);if(song)requestSelections.push({song});});
   populateFilters();updateRequestCart();render();
 };
 function applyShowMode(enabled) {
   const wasShowModeOpen = showModeOpen;
-  // Respect the Show Mode value returned by the live Apps Script catalog endpoint.
+  // Respect the Show Mode value returned by the Supabase catalog endpoint.
   showModeOpen = enabled === true;
   $("request-availability").textContent = showModeOpen
     ? "LIVE SHOW MODE IS ON — Dave is accepting song requests."
@@ -3844,15 +3456,23 @@ function applyShowMode(enabled) {
   render();
 }
 
-function connectCatalog() {
-  if (!APP_SCRIPT_URL) return;
-  const script=document.createElement("script");script.src=APP_SCRIPT_URL+"?callback=handleSongCatalog&v="+Date.now();
-  script.onerror=()=>{applyShowMode(false);$("submit-status").textContent="The live request service could not be reached. Requests are closed; showing the saved catalog copy for now.";};
-  document.head.appendChild(script);
-  // Admin dashboard link remains hidden during the closed testing phase.
+async function connectCatalog() {
+  const admin=$("admin-link");
+  if(admin){admin.href=SUPABASE_URL+"/functions/v1/song-requests?view=admin";admin.hidden=false;}
+  try {
+    const response=await fetch(CATALOG_ENDPOINT,{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
+    if(!response.ok) throw new Error("Catalog service unavailable.");
+    const payload=await response.json();
+    if(!Array.isArray(payload.songs)) throw new Error("Catalog response was incomplete.");
+    window.handleSongCatalog(payload);
+  } catch(error) {
+    applyShowMode(false);
+    $("submit-status").textContent="The new request service could not be reached. Requests are closed; showing the saved catalog copy for now.";
+  }
 }
 applyShowMode(false);
 connectCatalog();
+setInterval(connectCatalog, 30000);
 </script>
 
 <!-- Metricool tracking -->
