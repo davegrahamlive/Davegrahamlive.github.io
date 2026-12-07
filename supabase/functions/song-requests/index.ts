@@ -119,13 +119,10 @@ Deno.serve(async (req: Request) => {
       const selections = Array.isArray(body.songs) ? body.songs : [];
       if (!firstName) return json({ error: "Enter your first name." }, 400);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
-      if (selections.length < 1 || selections.length > 30) return json({ error: "Choose between 1 and 30 songs." }, 400);
+      if (selections.length < 1 || selections.length > 3) return json({ error: "Choose between 1 and 3 songs." }, 400);
       const showMode = await readShowMode(db);
       if (!showMode.enabled) return json({ error: "Dave is not accepting song requests right now." }, 409);
       const contribution = body.contribution === "cash" ? "cash" : "none";
-      if (selections.length >= 4 && contribution !== "cash") {
-        return json({ error: "Four or more songs require a $20+ cash tip already placed in the tip jar." }, 400);
-      }
       const { data: activeSongs, error: songError } = await db.from("songs")
         .select("title,artist").eq("active", true);
       if (songError) throw songError;
