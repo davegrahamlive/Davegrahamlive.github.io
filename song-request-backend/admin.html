@@ -88,12 +88,13 @@ async function start(){
     $("login").classList.add("hidden");$("app").classList.remove("hidden");
     $("signed-in").textContent="Signed in as "+(test.user||session.user.email);
     updateShow(test.showMode);await loadRequests();await loadCatalog();
-    if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>loadRequests().catch(e=>toast(e.message)),15000);
+    if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>Promise.all([loadRequests(),loadSettings()]).catch(e=>toast(e.message)),15000);
   }catch(e){
     $("login").classList.remove("hidden");$("app").classList.add("hidden");
     message("login-status",e.message+" If this is your first login, the admin account still needs to be authorized.");
   }
 }
+async function loadSettings(){const r=await api("admin","GET",null,"settings");updateShow(r.showMode);}
 function updateShow(s){
   const on=s?.enabled===true;
   $("show-state").textContent=on?"SHOW MODE IS ON":"SHOW MODE IS OFF";
@@ -140,7 +141,7 @@ async function loadCatalog(){
     const actions=document.createElement("div");actions.className="row";
     const edit=document.createElement("button");edit.className="secondary";edit.textContent="Edit";edit.addEventListener("click",()=>editSong(s));
     const toggle=document.createElement("button");toggle.className="danger";toggle.textContent=s.active?"Deactivate":"Reactivate";
-    toggle.addEventListener("click",async()=>{try{if(s.active)await api("admin","POST",{operation:"deactivate-song",songId:s.id});else await api("admin","POST",{operation:"save-song",song:{...s,active:true}});await loadCatalog();}catch(e){message("song-status",e.message);}});
+    toggle.addEventListener("click",async()=>{try{if(s.active)await api("admin","POST",{operation:"deactivate-song",songId:s.id});else await api("admin","POST",{operation:"save-song",song:{id:s.id,title:s.title,artist:s.artist,year:s.original_year||"",decade:s.decade||"",genre:s.genre||"",categories:s.categories||[],active:true}});await loadCatalog();}catch(e){message("song-status",e.message);}});
     actions.append(edit,toggle);row.append(label,actions);return row;
   }));
 }
