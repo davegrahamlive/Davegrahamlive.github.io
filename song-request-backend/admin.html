@@ -55,6 +55,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.95.0";
 const SUPABASE_URL = "https://slmunjihfwabskjqrofn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_oWp5cwg8MV8ksVT1gWhFOQ_Zv9GRWB-";
 const API = SUPABASE_URL + "/functions/v1/song-requests";
+const ADMIN_REDIRECT_URL = "https://davegrahamlive.com/song-request-backend/admin.html";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 let session = null, pollTimer = null, knownRequestIds = new Set(), firstLoad = true, songs = [];
@@ -73,7 +74,7 @@ async function sendLink(){
   const email=$("email").value.trim();
   if(!email){message("login-status","Enter your email address.");return;}
   $("send-link").disabled=true;message("login-status","Sending sign-in link…");
-  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:ADMIN_REDIRECT_URL}});
   $("send-link").disabled=false;
   message("login-status",error?error.message:"Check your inbox for the secure sign-in link.");
 }
