@@ -6,7 +6,7 @@
 <title>Dave Graham Live | Song Request Admin</title>
 <style>
 :root{color-scheme:dark;--bg:#10151e;--panel:#1a2230;--line:#344052;--text:#f4f6fa;--muted:#aab4c2;--yellow:#fff000;--blue:#73bfff;--green:#46c58a;--red:#ff7777}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}main{max-width:1120px;margin:0 auto;padding:22px}h1,h2{margin:0 0 14px}h1{font-size:25px}h2{font-size:19px;color:var(--yellow)}p{color:var(--muted)}button,input,select{font:inherit;border-radius:6px;padding:10px;border:1px solid var(--line);background:#0d121a;color:var(--text)}button{cursor:pointer;background:var(--yellow);color:#111;font-weight:700;border-color:var(--yellow)}button.secondary{background:#263448;color:var(--text);border-color:#42516a}button.danger{background:#572d36;color:#fff;border-color:#75414c}button:disabled{opacity:.5;cursor:not-allowed}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:180px}.status{color:var(--muted);min-height:22px}.on{color:var(--green)}.off{color:var(--red)}.request{border-top:1px solid var(--line);padding:14px 0}.request:first-child{border-top:0}.request strong{color:#fff}.request small{color:var(--muted)}.request ul{margin:8px 0;padding-left:20px}.request select{margin:6px 0}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid input,.grid select{width:100%}.song{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.toast-stack{position:fixed;right:14px;top:14px;z-index:5;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 28px))}.toast{background:#243449;border:1px solid #6680a0;border-radius:8px;padding:12px 16px;box-shadow:0 8px 30px #0008}.muted{color:var(--muted)}@media(max-width:650px){main{padding:14px}.grid{grid-template-columns:1fr}.row>*{width:100%}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Arial,sans-serif}main{max-width:1120px;margin:0 auto;padding:22px}h1,h2{margin:0 0 14px}h1{font-size:25px}h2{font-size:19px;color:var(--yellow)}p{color:var(--muted)}button,input,select{font:inherit;border-radius:6px;padding:10px;border:1px solid var(--line);background:#0d121a;color:var(--text)}button{cursor:pointer;background:var(--yellow);color:#111;font-weight:700;border-color:var(--yellow)}button.secondary{background:#263448;color:var(--text);border-color:#42516a}button.danger{background:#572d36;color:#fff;border-color:#75414c}button:disabled{opacity:.5;cursor:not-allowed}.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:180px}.status{color:var(--muted);min-height:22px}.on{color:var(--green)}.off{color:var(--red)}button.show-on{background:var(--green);color:#07140c;border-color:var(--green)}button.show-off{background:var(--red);color:#fff;border-color:var(--red)}.request{border-top:1px solid var(--line);padding:14px 0}.request:first-child{border-top:0}.request strong{color:#fff}.request small{color:var(--muted)}.request ul{margin:8px 0;padding-left:20px}.request select{margin:6px 0}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid input,.grid select{width:100%}.song{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 0;border-top:1px solid var(--line)}.toast-stack{position:fixed;right:14px;top:14px;z-index:5;display:flex;flex-direction:column;gap:8px;width:min(340px,calc(100vw - 28px))}.toast{background:#243449;border:1px solid #6680a0;border-radius:8px;padding:12px 16px;box-shadow:0 8px 30px #0008}.muted{color:var(--muted)}@media(max-width:650px){main{padding:14px}.grid{grid-template-columns:1fr}.row>*{width:100%}}
 </style>
 </head>
 <body>
@@ -22,7 +22,7 @@
     <div class="row"><span id="signed-in" class="muted"></span><button id="sign-out" class="secondary">Sign out</button></div>
     <section class="panel">
       <h2>Show Mode</h2>
-      <div class="row"><strong id="show-state">Checking…</strong><button id="show-toggle">Turn Show Mode ON</button></div>
+      <div class="row"><strong id="show-state">Checking…</strong><button id="show-toggle" class="show-off">Show Mode OFF</button></div>
       <p id="show-note" class="status">When enabled, requests automatically close after exactly four hours.</p>
     </section>
     <section class="panel">
@@ -101,7 +101,8 @@ function updateShow(s){
   const on=s?.enabled===true;
   $("show-state").textContent=on?"SHOW MODE IS ON":"SHOW MODE IS OFF";
   $("show-state").className=on?"on":"off";
-  $("show-toggle").textContent=on?"Turn Show Mode OFF":"Turn Show Mode ON";
+  $("show-toggle").textContent=on?"Show Mode ON":"Show Mode OFF";
+  $("show-toggle").className=on?"show-on":"show-off";
   $("show-note").textContent=on&&s.autoOffAt?"Automatically closes at "+new Date(s.autoOffAt).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+".":"When enabled, requests automatically close after exactly four hours.";
 }
 $("show-toggle").addEventListener("click",async()=>{
