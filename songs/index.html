@@ -399,7 +399,7 @@ td {
             <div class="ml-embedded ml-request-embedded" data-form="kOe1Kh" aria-hidden="true"></div>
             <p class="request-note" id="newsletter-submit-status" role="status" aria-live="polite"></p>
             <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
-            <form id="request-submit-form" method="post" target="request-response">
+            <form id="request-submit-form">
                 <input type="hidden" name="firstName" id="submit-first-name">
                 <input type="hidden" name="email" id="submit-email">
                 <input type="hidden" name="songs" id="submit-songs">
@@ -412,7 +412,6 @@ td {
                 <button type="submit" id="submit-request" disabled>Submit song request</button>
                 <p class="request-note" id="submit-status" role="status">The secure request service is being connected.</p>
             </form>
-            <iframe name="request-response" id="request-response" title="Song request submission result" hidden style="width:100%;min-height:190px;border:1px solid var(--border);border-radius:8px;margin-top:12px;background:#121722"></iframe>
         </div>
         <p class="request-note">Requests are not guaranteed performances. Dave decides whether and when to play each request.</p>
     </section>
@@ -3169,17 +3168,9 @@ const REQUEST_ENDPOINT = SUPABASE_URL + "/functions/v1/song-requests";
 const CATALOG_ENDPOINT = REQUEST_ENDPOINT + "?action=catalog";
 const submitButton = $("submit-request");
 const submitForm = $("request-submit-form");
-const responseFrame = $("request-response");
 let submissionPending = false;
 let pendingSubmissionKey = null;
 let showModeOpen = false;
-responseFrame.addEventListener("load", () => {
-    if (submissionPending) {
-        submissionPending = false;
-        updateSubmitState();
-        $("submit-status").textContent = "Submission response received. Review the result above.";
-    }
-});
 
 function updateSubmitState() {
     const name = $("guest-name").value.trim();
@@ -3266,7 +3257,6 @@ submitForm.addEventListener("submit", async event => {
         submitForm.reset();
         $("submit-status").textContent =
             "Request received! Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them.";
-        responseFrame.hidden = true;
         updateRequestCart();
         render();
     } catch (error) {
