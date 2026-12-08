@@ -228,7 +228,8 @@ td {
 
 .request-checkout { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--border); }
 .request-checkout label { display: block; margin: 10px 0 5px; color: var(--white); font-size: 13px; font-weight: 700; }
-.request-checkout input, .request-checkout select { max-width: 420px; }
+.request-checkout input, .request-checkout select, .request-checkout textarea { max-width: 420px; }
+.request-checkout textarea { width: 100%; min-height: 72px; padding: 12px; background: #090e17; color: var(--white); border: 1px solid #39475a; border-radius: 6px; font: inherit; font-size: 14px; resize: vertical; }
 .request-checkout .choice { display: flex; align-items: flex-start; gap: 9px; margin: 9px 0; color: var(--muted); font-size: 13px; }
 .request-checkout .choice input { width: auto; margin-top: 4px; }
 .request-checkout .rule { margin: 10px 0; padding: 10px 12px; background: #090e17; border-left: 3px solid var(--yellow); color: var(--muted); font-size: 12px; }
@@ -385,6 +386,9 @@ td {
             <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
             <label for="guest-email">Email address</label>
             <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
+            <label for="write-in-request">Don't see your song? Write it in here.</label>
+            <textarea id="write-in-request" maxlength="200" rows="2" placeholder="Song title and artist"></textarea>
+            <p class="request-note">A write-in counts as one of your 3 song requests.</p>
             <div class="rule" id="request-rule">You can request up to 3 songs.</div>
             <label class="choice" for="newsletter-consent">
                 <input id="newsletter-consent" type="checkbox">
@@ -3171,7 +3175,8 @@ function updateSubmitState() {
     const name = $("guest-name").value.trim();
     const emailInput = $("guest-email");
     const email = emailInput.value.trim();
-    const count = requestSelections.length;
+    const writeIn = $("write-in-request").value.trim();
+    const count = requestSelections.length + (writeIn ? 1 : 0);
     const validEmail = email.length > 0 && emailInput.checkValidity();
     const allowed = showModeOpen && count > 0 && count <= 3 &&
         name.length > 0 && validEmail;
@@ -3180,8 +3185,8 @@ function updateSubmitState() {
     if (!allowed) {
         if (!name) $("submit-status").textContent = "Enter your first name to continue.";
         else if (!validEmail) $("submit-status").textContent = "Enter a valid email address to continue.";
-        else if (count === 0) $("submit-status").textContent = "Choose at least one song.";
-        else if (count > 3) $("submit-status").textContent = "You can request a maximum of 3 songs per show.";
+        else if (count === 0) $("submit-status").textContent = "Choose a catalog song or enter a write-in request.";
+        else if (count > 3) $("submit-status").textContent = "You can request a maximum of 3 songs total, including a write-in.";
         else if (!showModeOpen) $("submit-status").textContent = "Song requests are currently closed.";
         else $("submit-status").textContent = "Complete the required fields to send your request.";
     } else {
@@ -3208,8 +3213,10 @@ submitForm.addEventListener("submit", async event => {
     const name = $("guest-name").value.trim();
     const emailInput = $("guest-email");
     const email = emailInput.value.trim();
+    const writeInRequest = $("write-in-request").value.trim();
+    const totalRequested = requestSelections.length + (writeInRequest ? 1 : 0);
     if (!name || !email || !emailInput.checkValidity() ||
-        requestSelections.length < 1 || requestSelections.length > 3) {
+        totalRequested < 1 || totalRequested > 3) {
         if (!emailInput.checkValidity()) emailInput.reportValidity();
         updateSubmitState();
         return;
@@ -3236,7 +3243,8 @@ submitForm.addEventListener("submit", async event => {
                 email,
                 website: $("website-field").value,
                 songs: requestSelections.map(item => ({ title: item.song["Song Title"], artist: item.song.Artist })),
-                contribution: requestSelections.length >= 4 ? "cash" : "none",
+                writeInRequest,
+                contribution: totalRequested >= 4 ? "cash" : "none",
                 newsletterConsent: wantsNewsletter,
                 submissionKey: pendingSubmissionKey
             })
@@ -3260,34 +3268,56 @@ submitForm.addEventListener("submit", async event => {
 
 $("guest-name").addEventListener("input", updateSubmitState);
 $("guest-email").addEventListener("input", updateSubmitState);
+$("write-in-request").addEventListener("input", updateRequestCart);
+$("clear-requests").addEventListener("click", () => {
+    requestSelections.length = 0;
+    $("write-in-request").value = "";
+    updateRequestCart();
+    render();
+});
 
 
 function updateRequestCart() {
-    $('request-total').textContent = '(' + requestSelections.length + ')';
+    const writeIn = $("write-in-request").value.trim();
+    const total = requestSelections.length + (writeIn ? 1 : 0);
+    $('request-total').textContent = '(' + total + ')';
     const list = $('request-list');
-    if (!requestSelections.length) {
+    const items = requestSelections.map((item, index) => {
+        const li = document.createElement('li');
+        li.append(document.createTextNode(item.song['Song Title'] + ' — ' + item.song.Artist + ' '));
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.addEventListener('click', () => {
+            requestSelections.splice(index, 1);
+            updateRequestCart();
+            render();
+        });
+        li.append(remove);
+        return li;
+    });
+    if (writeIn) {
+        const li = document.createElement('li');
+        li.append(document.createTextNode('Write-in: ' + writeIn + ' '));
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = 'Remove';
+        remove.addEventListener('click', () => {
+            $("write-in-request").value = "";
+            updateRequestCart();
+        });
+        li.append(remove);
+        items.push(li);
+    }
+    if (!items.length) {
         list.innerHTML = '<li>No songs selected yet.</li>';
     } else {
-        list.replaceChildren(...requestSelections.map((item, index) => {
-            const li = document.createElement('li');
-            li.textContent = item.song['Song Title'] + ' — ' + item.song.Artist + ' ';
-            const remove = document.createElement('button');
-            remove.type = 'button';
-            remove.textContent = 'Remove';
-            remove.addEventListener('click', () => {
-                requestSelections.splice(index, 1);
-                updateRequestCart();
-                render();
-            });
-            li.append(remove);
-            return li;
-        }));
+        list.replaceChildren(...items);
     }
-    $('clear-requests').disabled = requestSelections.length === 0;
-    const count = requestSelections.length;
-    $("request-rule").textContent = count === 0
+    $('clear-requests').disabled = total === 0;
+    $("request-rule").textContent = total === 0
         ? "You can request up to 3 songs."
-        : count + " song" + (count === 1 ? "" : "s") + " selected.";
+        : total + " of 3 song" + (total === 1 ? "" : "s") + " selected.";
     updateSubmitState();
 }
 
@@ -3297,7 +3327,7 @@ function toggleRequest(song) {
     if (index >= 0) {
         requestSelections.splice(index, 1);
     } else {
-        if (requestSelections.length >= 3) {
+        if (requestSelections.length + ($("write-in-request").value.trim() ? 1 : 0) >= 3) {
             $("submit-status").textContent = "You can request a maximum of 3 songs per show. Remove a song before adding another.";
             return;
         }
