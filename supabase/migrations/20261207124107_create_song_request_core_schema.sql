@@ -21,6 +21,7 @@ create table public.requests (
   status text not null default 'New' check (status in ('New','Accepted','Played','Unable')),
   newsletter_consent boolean not null default false,
   email text,
+  submission_key uuid,
   constraint requests_email_consent_check check (
     (newsletter_consent = true and email is not null) or
     (newsletter_consent = false and email is null)
