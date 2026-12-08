@@ -21,13 +21,11 @@ create table public.requests (
   status text not null default 'New' check (status in ('New','Accepted','Played','Unable')),
   newsletter_consent boolean not null default false,
   email text,
-  submission_key uuid,
   constraint requests_email_consent_check check (
     (newsletter_consent = true and email is not null) or
     (newsletter_consent = false and email is null)
   )
 );
-create unique index requests_submission_key_unique on public.requests (submission_key) where submission_key is not null;
 create table public.request_songs (
   id uuid primary key default gen_random_uuid(),
   request_id uuid not null references public.requests(id) on delete cascade,
