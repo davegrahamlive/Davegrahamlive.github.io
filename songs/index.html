@@ -376,7 +376,7 @@ td {
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
-        <p>Select up to 3 songs, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded.</p>
+        <p>Select up to 3 catalog songs and/or write in a song, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
@@ -3253,6 +3253,7 @@ submitForm.addEventListener("submit", async event => {
         if (!response.ok || !result.ok) throw new Error(result.error || "Your request could not be submitted.");
         pendingSubmissionKey = null;
         requestSelections.length = 0;
+        $("write-in-request").value = "";
         submitForm.reset();
         $("submit-status").textContent =
             "Request received! Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them.";
