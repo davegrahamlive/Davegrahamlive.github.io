@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/song-request-backend/manifest.webmanifest">
+<meta name="theme-color" content="#10151e">
 <title>Dave Graham Live | Song Request Admin</title>
 <style>
 :root{color-scheme:dark;--bg:#10151e;--panel:#1a2230;--line:#344052;--text:#f4f6fa;--muted:#aab4c2;--yellow:#fff000;--blue:#73bfff;--green:#46c58a;--red:#ff7777}
@@ -26,9 +28,15 @@
       <p id="show-note" class="status">When enabled, requests automatically close after exactly four hours.</p>
     </section>
     <section class="panel">
+      <h2>iPad Notifications</h2>
+      <p id="push-status" class="status">Checking notification setup…</p>
+      <div class="row"><button id="enable-push" type="button">Enable silent notifications</button><button id="test-push" type="button" class="secondary" disabled>Send test notification</button></div>
+      <p class="muted">On iPad, add this dashboard to your Home Screen and open it from that icon. Alerts are silent and appear over Jamzone. No texts or emails are sent.</p>
+    </section>
+    <section class="panel">
       <h2>Incoming Requests</h2>
       <p class="muted">This dashboard checks for new requests every 15 seconds while open. Each new submission gets its own alert.</p>
-      <div class="row"><button id="sound-toggle" class="secondary" type="button">Enable sound alerts</button><span class="muted">Tap once on this device to allow audible alerts.</span></div>
+      <p class="muted">Dashboard sound alerts are disabled. New requests use silent iPad notifications when enabled.</p>
       <div id="requests"><p class="muted">Loading requests…</p></div>
     </section>
     <section class="panel">
@@ -59,7 +67,7 @@ const API = SUPABASE_URL + "/functions/v1/song-requests";
 const ADMIN_REDIRECT_URL = "https://davegrahamlive.com";
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
-let session = null, pollTimer = null, knownRequestIds = new Set(), firstLoad = true, songs = [], soundEnabled = false, audioContext = null;
+let session = null, pollTimer = null, knownRequestIds = new Set(), firstLoad = true, songs = [];
 const headers = () => ({ "Content-Type":"application/json", "apikey":SUPABASE_KEY, ...(session?.access_token ? { "Authorization":"Bearer "+session.access_token } : {}) });
 async function api(action, method="GET", body=null, view=null) {
   const url = API + "?action=" + encodeURIComponent(action) + (view ? "&view="+encodeURIComponent(view) : "");
@@ -70,8 +78,40 @@ async function api(action, method="GET", body=null, view=null) {
 }
 function message(id,text){$(id).textContent=text;}
 function toast(text){const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=text;$("toast-stack").append(t);setTimeout(()=>t.remove(),15000);}
-function beep(){if(!soundEnabled||!audioContext)return;try{const o=audioContext.createOscillator(),g=audioContext.createGain();o.connect(g);g.connect(audioContext.destination);o.frequency.value=880;g.gain.value=.12;o.start();o.stop(audioContext.currentTime+.18);}catch{}}
-$("sound-toggle").addEventListener("click",async()=>{try{if(!soundEnabled){audioContext=audioContext||new AudioContext();await audioContext.resume();soundEnabled=true;$("sound-toggle").textContent="Sound alerts: ON";}else{soundEnabled=false;$("sound-toggle").textContent="Enable sound alerts";}}catch(e){toast("Sound could not be enabled in this browser.");}});
+const PUSH_API=SUPABASE_URL+"/functions/v1/song-request-push";
+function pushHeaders(){return {"Content-Type":"application/json","apikey":SUPABASE_KEY,...(session?.access_token?{"Authorization":"Bearer "+session.access_token}:{})};}
+async function pushApi(action,body=null){
+ const r=await fetch(PUSH_API+"?action="+encodeURIComponent(action),{method:body?"POST":"GET",headers:pushHeaders(),...(body?{body:JSON.stringify(body)}:{})});
+ const data=await r.json();if(!r.ok)throw new Error(data.error||"Notification setup failed.");return data;
+}
+function decodeVapidKey(v){const pad="=".repeat((4-v.length%4)%4),raw=atob((v+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function refreshPushState(){
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){message("push-status","This browser does not support Web Push.");return;}
+ const config=await pushApi("config");
+ if(!config.configured){message("push-status","Notification sender is installed. Protected VAPID keys still need to be added in Supabase.");return;}
+ const standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+ if(!standalone){message("push-status","First add this dashboard to your iPad Home Screen and open it from the new icon. Then enable notifications here.");return;}
+ if(Notification.permission==="denied"){message("push-status","Notifications are blocked for this Home Screen app. Check iPad Settings > Notifications.");return;}
+ const reg=await navigator.serviceWorker.register("/song-request-backend/sw.js",{scope:"/song-request-backend/"});
+ if(await reg.pushManager.getSubscription()){$("test-push").disabled=false;message("push-status","This iPad is registered for silent song-request notifications.");}
+ else message("push-status","Ready. Tap Enable silent notifications to authorize this app.");
+}
+$("enable-push").addEventListener("click",async()=>{
+ $("enable-push").disabled=true;
+ try{
+  const config=await pushApi("config");if(!config.configured)throw new Error("Protected VAPID keys still need to be added in Supabase.");
+  const standalone=window.navigator.standalone===true||window.matchMedia("(display-mode: standalone)").matches;
+  if(!standalone)throw new Error("On iPad, use Share > Add to Home Screen, open the new Dave Graham Live Requests icon, then try again.");
+  const permission=await Notification.requestPermission();if(permission!=="granted")throw new Error("Notification permission was not granted.");
+  const reg=await navigator.serviceWorker.register("/song-request-backend/sw.js",{scope:"/song-request-backend/"});
+  let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeVapidKey(config.publicKey)});
+  await pushApi("register",sub.toJSON());$("test-push").disabled=false;message("push-status","Notifications enabled on this iPad. Alerts are silent.");
+ }catch(e){message("push-status",e.message);}finally{$("enable-push").disabled=false;}
+});
+$("test-push").addEventListener("click",async()=>{
+ $("test-push").disabled=true;try{const r=await pushApi("test");message("push-status",r.sent?"Test notification sent. It should appear silently.":"No active subscription was found.");}
+ catch(e){message("push-status",e.message);}finally{$("test-push").disabled=false;}
+});
 async function sendLink(){
   const email=$("email").value.trim();
   if(!email){message("login-status","Enter your email address.");return;}
@@ -89,7 +129,7 @@ async function start(){
     const test=await api("admin","GET",null,"settings");
     $("login").classList.add("hidden");$("app").classList.remove("hidden");
     $("signed-in").textContent="Signed in as "+(test.user||session.user.email);
-    updateShow(test.showMode);await loadRequests();await loadCatalog();
+    updateShow(test.showMode);await loadRequests();await loadCatalog();await refreshPushState().catch(e=>message("push-status",e.message));
     if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>Promise.all([loadRequests(),loadSettings()]).catch(e=>toast(e.message)),15000);
   }catch(e){
     $("login").classList.remove("hidden");$("app").classList.add("hidden");
@@ -113,7 +153,7 @@ $("show-toggle").addEventListener("click",async()=>{
 function alertNewRequest(r){
   const names=(r.request_songs||[]).sort((a,b)=>a.sort_order-b.sort_order).map(s=>"“"+s.song_title+"”").join(", ");
   const text="NEW REQUEST: "+r.first_name+" — "+names;
-  toast(text);beep();
+  toast(text);
 }
 async function loadRequests(){
   const r=await api("admin","GET",null,"requests");
