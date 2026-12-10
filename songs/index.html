@@ -3458,7 +3458,7 @@ function applyShowMode(enabled) {
 
 async function connectCatalog() {
   const admin=$("admin-link");
-  if(admin){admin.href=SUPABASE_URL+"/functions/v1/song-requests?view=admin";admin.hidden=false;}
+  if(admin){admin.href="/song-request-backend/admin.html";admin.hidden=false;}
   try {
     const response=await fetch(CATALOG_ENDPOINT,{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
     if(!response.ok) throw new Error("Catalog service unavailable.");
