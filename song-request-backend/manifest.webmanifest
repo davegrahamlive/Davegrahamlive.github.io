@@ -1,0 +1,19 @@
+{
+  "id": "/song-request-backend/admin.html",
+  "name": "Dave Graham Live Song Requests",
+  "short_name": "DGL Requests",
+  "description": "Private song-request dashboard notifications for Dave Graham Live.",
+  "start_url": "/song-request-backend/admin.html",
+  "scope": "/song-request-backend/",
+  "display": "standalone",
+  "background_color": "#10151e",
+  "theme_color": "#10151e",
+  "icons": [
+    {
+      "src": "/LOGO3.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
