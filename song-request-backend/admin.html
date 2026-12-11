@@ -115,8 +115,9 @@ $("test-push").addEventListener("click",async()=>{
  catch(e){message("push-status",e.message);}finally{$("test-push").disabled=false;}
 });
 async function sendCode(){
-  const email=$("email").value.trim();
+  const email=$("email").value.trim().toLowerCase();
   if(!email){message("login-status","Enter your email address.");return;}
+  if(email!=="davegrahamlive@gmail.com"){message("login-status","This sign-in is restricted to the authorized Dave Graham Live administrator.");return;}
   $("send-code").disabled=true;message("login-status","Sending verification code…");
   try{
     const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
