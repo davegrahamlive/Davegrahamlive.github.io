@@ -474,16 +474,6 @@ td {
         <button type="button" class="song-details-close" id="song-return-to-list">Return to List</button>
     </div>
 </dialog>
-<div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center"><a id="admin-link" href="#" hidden style="display:inline-block;padding:7px 12px;border:1px solid var(--border);border-radius:5px;color:#8793a3;font-size:11px;text-decoration:none;letter-spacing:.08em;text-transform:uppercase">Admin</a></div>
-<script>
-(function(){
-  const adminLink = document.getElementById("admin-link");
-  if (adminLink) {
-    adminLink.href = "/song-request-backend/admin.html";
-    adminLink.hidden = false;
-  }
-})();
-</script>
 <script>
 
     let songs = [{
@@ -3457,8 +3447,6 @@ function applyShowMode(enabled) {
 }
 
 async function connectCatalog() {
-  const admin=$("admin-link");
-  if(admin){admin.href="/song-request-backend/admin.html";admin.hidden=false;}
   try {
     const response=await fetch(CATALOG_ENDPOINT,{headers:{"apikey":SUPABASE_PUBLISHABLE_KEY}});
     if(!response.ok) throw new Error("Catalog service unavailable.");
