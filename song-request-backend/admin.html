@@ -17,8 +17,9 @@
   <h1>Dave Graham Live — Song Request Admin</h1>
   <section id="login" class="panel">
     <h2>Admin sign-in</h2>
-    <p>Enter your Dave Graham Live email address. Supabase will send a secure sign-in link.</p>
-    <div class="row"><input id="email" type="email" autocomplete="email" placeholder="Email address"><button id="send-link">Send sign-in link</button></div>
+    <p>Enter your Dave Graham Live email address. We'll send a six-digit verification code to your inbox.</p>
+    <div class="row"><input id="email" type="email" autocomplete="email" placeholder="Email address"><button id="send-code">Send verification code</button></div>
+    <div id="code-entry" class="row hidden" style="margin-top:10px"><input id="email-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="6-digit code"><button id="verify-code">Verify and sign in</button></div>
     <p id="login-status" class="status"></p>
   </section>
   <section id="app" class="hidden">
@@ -66,7 +67,7 @@ const SUPABASE_URL = "https://slmunjihfwabskjqrofn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_oWp5cwg8MV8ksVT1gWhFOQ_Zv9GRWB-";
 const API = SUPABASE_URL + "/functions/v1/song-requests";
 const ADMIN_REDIRECT_URL = "https://davegrahamlive.com/song-request-backend/admin.html";
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" } });
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
 const $ = id => document.getElementById(id);
 let session = null, pollTimer = null, knownRequestIds = new Set(), firstLoad = true, songs = [];
 const headers = () => ({ "Content-Type":"application/json", "apikey":SUPABASE_KEY, ...(session?.access_token ? { "Authorization":"Bearer "+session.access_token } : {}) });
@@ -113,16 +114,36 @@ $("test-push").addEventListener("click",async()=>{
  $("test-push").disabled=true;try{const r=await pushApi("test");message("push-status",r.sent?"Test notification sent. It should appear silently.":"No active subscription was found.");}
  catch(e){message("push-status",e.message);}finally{$("test-push").disabled=false;}
 });
-async function sendLink(){
+async function sendCode(){
   const email=$("email").value.trim();
   if(!email){message("login-status","Enter your email address.");return;}
-  $("send-link").disabled=true;message("login-status","Sending sign-in link…");
-  const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:ADMIN_REDIRECT_URL,shouldCreateUser:false}});
-  $("send-link").disabled=false;
-  message("login-status",error?error.message:"Check your inbox for the secure sign-in link.");
+  $("send-code").disabled=true;message("login-status","Sending verification code…");
+  try{
+    const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+    if(error)throw error;
+    $("code-entry").classList.remove("hidden");
+    $("email-code").focus();
+    message("login-status","Check your inbox for the six-digit code. Enter it here to sign in.");
+  }catch(e){message("login-status",e.message);}
+  finally{$("send-code").disabled=false;}
 }
-$("send-link").addEventListener("click",sendLink);
-$("email").addEventListener("keydown",e=>{if(e.key==="Enter")sendLink();});
+async function verifyCode(){
+  const email=$("email").value.trim(),token=$("email-code").value.trim();
+  if(!email){message("login-status","Enter your email address.");return;}
+  if(!/^\\d{6}$/.test(token)){message("login-status","Enter the six-digit code from your email.");return;}
+  $("verify-code").disabled=true;message("login-status","Verifying code…");
+  try{
+    const {error}=await supabase.auth.verifyOtp({email,token,type:"email"});
+    if(error)throw error;
+    message("login-status","Signed in. Loading dashboard…");
+    await start();
+  }catch(e){message("login-status",e.message);}
+  finally{$("verify-code").disabled=false;}
+}
+$("send-code").addEventListener("click",sendCode);
+$("verify-code").addEventListener("click",verifyCode);
+$("email").addEventListener("keydown",e=>{if(e.key==="Enter")sendCode();});
+$("email-code").addEventListener("keydown",e=>{if(e.key==="Enter")verifyCode();});
 async function start(){
   const {data}=await supabase.auth.getSession();session=data.session;
   if(!session){$("login").classList.remove("hidden");$("app").classList.add("hidden");return;}
