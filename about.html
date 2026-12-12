@@ -491,22 +491,23 @@
     }
     .review-wall {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
       align-items: stretch;
+      max-width: 1000px;
+      margin: 0 auto;
     }
     .review-card {
       position: relative;
-      padding: 22px 22px 20px;
+      padding: 30px 34px 27px;
       border-radius: 8px;
       color: #17191d;
       box-shadow: 0 10px 24px rgba(0,0,0,.35);
-      transform: rotate(var(--tilt, 0deg));
-      transition: transform .2s, box-shadow .2s;
-      min-height: 170px;
+      transition: box-shadow .2s;
+      min-height: 0;
     }
     .review-card:hover {
-      transform: rotate(0) translateY(-3px);
+      transform: translateY(-2px);
       box-shadow: 0 15px 30px rgba(0,0,0,.5);
       z-index: 2;
     }
@@ -523,20 +524,20 @@
     }
     .review-quote {
       font-family: 'Montserrat', sans-serif;
-      font-size: .91rem;
+      font-size: 1.12rem;
       font-weight: 600;
-      line-height: 1.55;
+      line-height: 1.65;
       margin: 0 0 15px;
     }
     .review-author {
       display: block;
       font-weight: 800;
-      font-size: .78rem;
+      font-size: .92rem;
       letter-spacing: .3px;
     }
     .review-source {
       display: block;
-      font-size: .62rem;
+      font-size: .72rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 1px;
@@ -1051,6 +1052,60 @@
   </div>
 
   <script>
+    // Three-panel navigation: reviews are to the left, Meet Dave is the center,
+    // and performance clips are to the right. Native touch scrolling means
+    // swiping right from the center reveals reviews; swiping left reveals clips.
+    const experience = document.getElementById('aboutExperience');
+    const experiencePanels = Array.from(document.querySelectorAll('.experience-panel'));
+    const experienceButtons = Array.from(document.querySelectorAll('.experience-nav [data-go]'));
+
+    function goToExperience(index, behavior = 'smooth') {
+      const safeIndex = Math.max(0, Math.min(experiencePanels.length - 1, index));
+      experience.scrollTo({
+        left: safeIndex * experience.clientWidth,
+        behavior
+      });
+      experienceButtons.forEach((button, buttonIndex) => {
+        if (buttonIndex === safeIndex) {
+          button.setAttribute('aria-current', 'true');
+        } else {
+          button.removeAttribute('aria-current');
+        }
+      });
+    }
+
+    experienceButtons.forEach(button => {
+      button.addEventListener('click', () => goToExperience(Number(button.dataset.go)));
+    });
+
+    document.querySelectorAll('.experience-nav [data-slide]').forEach(button => {
+      button.addEventListener('click', () => {
+        const current = Math.round(experience.scrollLeft / experience.clientWidth);
+        goToExperience(current + Number(button.dataset.slide));
+      });
+    });
+
+    let experienceScrollTimer;
+    experience.addEventListener('scroll', () => {
+      window.clearTimeout(experienceScrollTimer);
+      experienceScrollTimer = window.setTimeout(() => {
+        const current = Math.max(0, Math.min(
+          experiencePanels.length - 1,
+          Math.round(experience.scrollLeft / experience.clientWidth)
+        ));
+        experienceButtons.forEach((button, index) => {
+          if (index === current) button.setAttribute('aria-current', 'true');
+          else button.removeAttribute('aria-current');
+        });
+      }, 80);
+    }, { passive: true });
+
+    window.addEventListener('load', () => goToExperience(1, 'auto'));
+    window.addEventListener('resize', () => {
+      const current = Math.round(experience.scrollLeft / experience.clientWidth);
+      goToExperience(current, 'auto');
+    });
+
     const lightbox = document.getElementById('photoLightbox');
     const lightboxImage = document.getElementById('lightboxImage');
     const closeButton = document.querySelector('.lightbox-close');
