@@ -348,10 +348,12 @@
       margin: 0 0 12px;
     }
     .about-faq-intro {
-      max-width: 700px;
-      margin: 0 auto 25px;
-      color: var(--muted);
+      max-width: 760px;
+      margin: 0 auto 30px;
+      color: #c5ccd7;
       text-align: center;
+      font-size: 1.08rem;
+      line-height: 1.65;
     }
     .faq-item {
       border-top: 1px solid rgba(75,131,196,.38);
@@ -359,10 +361,11 @@
     .faq-item:last-child { border-bottom: 1px solid rgba(75,131,196,.38); }
     .faq-item summary {
       position: relative;
-      padding: 17px 38px 17px 2px;
+      padding: 21px 42px 21px 2px;
       color: #f5f5f5;
+      font-size: 1.18rem;
       font-weight: 800;
-      line-height: 1.45;
+      line-height: 1.5;
       cursor: pointer;
       list-style: none;
     }
@@ -371,25 +374,31 @@
       content: "+";
       position: absolute;
       right: 5px;
-      top: 12px;
+      top: 17px;
       color: var(--yellow);
-      font-size: 1.5rem;
+      font-size: 1.7rem;
       font-weight: 500;
     }
     .faq-item[open] summary::after { content: "−"; }
     .faq-item p {
       margin: 0;
-      padding: 0 8px 18px 2px;
-      color: #d3d7df;
-      line-height: 1.7;
+      padding: 0 12px 22px 2px;
+      color: #e0e4eb;
+      font-size: 1.06rem;
+      line-height: 1.8;
     }
     .faq-item ul {
-      color: #d3d7df;
-      margin: 0 0 18px;
-      padding-left: 24px;
+      color: #e0e4eb;
+      font-size: 1.06rem;
+      line-height: 1.8;
+      margin: 0 0 22px;
+      padding-left: 26px;
     }
     @media (max-width: 700px) {
-      .about-faq { padding: 25px 20px; margin-top: 42px; }
+      .about-faq { padding: 28px 20px; margin-top: 42px; }
+      .faq-item summary { font-size: 1.12rem; padding: 20px 38px 20px 2px; }
+      .faq-item summary::after { top: 15px; }
+      .faq-item p, .faq-item ul { font-size: 1.02rem; }
     }
 
     /* BOOKING CTA */
