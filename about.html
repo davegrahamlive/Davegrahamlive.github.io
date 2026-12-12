@@ -734,7 +734,8 @@
           <article class="video-card">
             <div class="video-frame">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/tkRriwLUyBc"
+                id="show-video-1"
+                src="https://www.youtube-nocookie.com/embed/tkRriwLUyBc?enablejsapi=1&origin=https%3A%2F%2Fdavegrahamlive.com&playsinline=1"
                 title="Dave Graham Live performance video 1"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -745,7 +746,8 @@
           <article class="video-card">
             <div class="video-frame">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/WcOqbugxZZE"
+                id="show-video-2"
+                src="https://www.youtube-nocookie.com/embed/WcOqbugxZZE?enablejsapi=1&origin=https%3A%2F%2Fdavegrahamlive.com&playsinline=1"
                 title="Dave Graham Live performance video 2"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -756,7 +758,8 @@
           <article class="video-card">
             <div class="video-frame">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/5V3WNPb10Qg"
+                id="show-video-3"
+                src="https://www.youtube-nocookie.com/embed/5V3WNPb10Qg?enablejsapi=1&origin=https%3A%2F%2Fdavegrahamlive.com&playsinline=1"
                 title="Dave Graham Live performance video 3"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -767,7 +770,8 @@
           <article class="video-card">
             <div class="video-frame">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/5lPMlFxGCD4"
+                id="show-video-4"
+                src="https://www.youtube-nocookie.com/embed/5lPMlFxGCD4?enablejsapi=1&origin=https%3A%2F%2Fdavegrahamlive.com&playsinline=1"
                 title="Dave Graham Live performance video 4"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -778,7 +782,8 @@
           <article class="video-card">
             <div class="video-frame">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/HJVtjqomS5E"
+                id="show-video-5"
+                src="https://www.youtube-nocookie.com/embed/HJVtjqomS5E?enablejsapi=1&origin=https%3A%2F%2Fdavegrahamlive.com&playsinline=1"
                 title="Dave Graham Live performance video 5"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -789,7 +794,8 @@
           <article class="video-card">
             <div class="video-frame">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/3eEb9jbpWDE"
+                id="show-video-6"
+                src="https://www.youtube-nocookie.com/embed/3eEb9jbpWDE?enablejsapi=1&origin=https%3A%2F%2Fdavegrahamlive.com&playsinline=1"
                 title="Dave Graham Live performance video 6"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -800,7 +806,8 @@
           <article class="video-card">
             <div class="video-frame">
               <iframe
-                src="https://www.youtube-nocookie.com/embed/ckteRFqtaxw"
+                id="show-video-7"
+                src="https://www.youtube-nocookie.com/embed/ckteRFqtaxw?enablejsapi=1&origin=https%3A%2F%2Fdavegrahamlive.com&playsinline=1"
                 title="Dave Graham Live performance video 7"
                 loading="lazy"
                 referrerpolicy="strict-origin-when-cross-origin"
@@ -1095,6 +1102,31 @@
   </div>
 
   <script>
+    // Keep only one performance video playing at a time.
+    // The YouTube IFrame API lets this page pause the other players when one starts.
+    const showVideoIframes = Array.from(document.querySelectorAll('.video-frame iframe'));
+    let showVideoPlayers = [];
+
+    window.onYouTubeIframeAPIReady = function () {
+      showVideoPlayers = showVideoIframes.map(iframe => new YT.Player(iframe, {
+        events: {
+          onStateChange: function (event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+              showVideoPlayers.forEach(player => {
+                if (player !== event.target) player.pauseVideo();
+              });
+            }
+          }
+        }
+      }));
+    };
+
+    (function loadYouTubePlayerAPI() {
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      document.head.appendChild(script);
+    })();
+
     // Three-panel navigation: performance clips are to the left, Meet Dave is the center,
     // and reviews are to the right. Native touch scrolling means swiping right
     // from the center reveals clips; swiping left reveals reviews.
