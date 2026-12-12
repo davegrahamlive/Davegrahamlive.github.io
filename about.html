@@ -332,6 +332,66 @@
       color: var(--muted);
     }
 
+    /* ABOUT-PAGE FAQ */
+    .about-faq {
+      margin: 55px 0 25px;
+      padding: 32px 28px;
+      background: linear-gradient(135deg, #182131, #10141c);
+      border: 1px solid rgba(75,131,196,.55);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(0,0,0,.28);
+    }
+    .about-faq h2 {
+      color: var(--yellow);
+      text-align: center;
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
+      margin: 0 0 12px;
+    }
+    .about-faq-intro {
+      max-width: 700px;
+      margin: 0 auto 25px;
+      color: var(--muted);
+      text-align: center;
+    }
+    .faq-item {
+      border-top: 1px solid rgba(75,131,196,.38);
+    }
+    .faq-item:last-child { border-bottom: 1px solid rgba(75,131,196,.38); }
+    .faq-item summary {
+      position: relative;
+      padding: 17px 38px 17px 2px;
+      color: #f5f5f5;
+      font-weight: 800;
+      line-height: 1.45;
+      cursor: pointer;
+      list-style: none;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+";
+      position: absolute;
+      right: 5px;
+      top: 12px;
+      color: var(--yellow);
+      font-size: 1.5rem;
+      font-weight: 500;
+    }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item p {
+      margin: 0;
+      padding: 0 8px 18px 2px;
+      color: #d3d7df;
+      line-height: 1.7;
+    }
+    .faq-item ul {
+      color: #d3d7df;
+      margin: 0 0 18px;
+      padding-left: 24px;
+    }
+    @media (max-width: 700px) {
+      .about-faq { padding: 25px 20px; margin-top: 42px; }
+    }
+
     /* BOOKING CTA */
     .booking-cta {
       text-align: center;
@@ -942,6 +1002,56 @@
       <a class="cta-button" href="contact.html">
         Check Availability &amp; Get a Quote
       </a>
+    </section>
+
+    <!-- ABOUT-PAGE FAQ -->
+    <section class="about-faq" aria-labelledby="about-faq-heading">
+      <h2 id="about-faq-heading">A Few Questions You Might Have</h2>
+      <p class="about-faq-intro">
+        Here are some questions the website may not directly answer. Yours might be here!
+      </p>
+
+      <details class="faq-item">
+        <summary>What kinds of events do you perform at?</summary>
+        <p>I perform at a wide variety of events, including birthday and anniversary parties, company events, weddings, Old Home Days, cookouts, bars, and clubs. Whether you're planning an intimate gathering or a larger celebration, I'm happy to work with you to create the right musical experience for your event.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>How long do you typically perform?</summary>
+        <p>Performance length depends on the type of event. Most bar and club engagements are three hours. Specialty events generally run two to four hours, while weddings and larger private events can run as long as six or seven hours. We'll work together to determine the schedule that best fits your event.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>What kind of music do you play?</summary>
+        <p>I play a safe variety of crowd favorites spanning rock, pop, country, oldies, and more. There's something familiar for just about everyone. You can browse my extensive song list, and I welcome requests to help make the music part of your event.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Do you provide your own sound equipment and lighting?</summary>
+        <p>Absolutely! I bring a professional, scalable sound and lighting setup tailored to your event and venue. I can provide the full stage experience, including overhead stage lighting, moving-head floor lights, keyboards, guitar amplification, and a powerful subwoofer with satellite speakers. Or I can scale down to a simple microphone, acoustic guitar, and column speaker.</p>
+        <p>My setup can fit spaces ranging from approximately 12' × 16' down to just 6' × 6'. Regardless of the setup, I have complete control over the volume to suit the room and occasion.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Can I choose specific songs for my event?</summary>
+        <p>Absolutely! I welcome your song choices, whether they're special songs for important moments or simply favorites you'd like to hear. In addition to my extensive song list and taking requests during performances, I'll do my best to accommodate your selections. If there's a song I can't perform myself, we can arrange to have it played during a break or at another agreed-upon time.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>Do you travel outside New Hampshire?</summary>
+        <p>Yes! I'm based in New Hampshire, but I'm happy to travel throughout New England and beyond for the right event. Travel arrangements can be discussed when planning your booking.</p>
+      </details>
+
+      <details class="faq-item">
+        <summary>How much does it cost to hire Dave Graham Live?</summary>
+        <p>Pricing depends on the type of event, performance length, location, and setup. As a general guideline:</p>
+        <ul>
+          <li><strong>Restaurant and bar engagements:</strong> $200–$400</li>
+          <li><strong>Private events:</strong> $400–$600</li>
+          <li><strong>Formal functions and all-day weddings:</strong> $900–$1,200</li>
+        </ul>
+        <p>Additional performance time is $150 per hour, regardless of the originally agreed rate. These are typical pricing guidelines, not fixed packages. Every engagement is negotiated individually to find the right fit.</p>
+      </details>
     </section>
 
   </main>
