@@ -178,6 +178,7 @@ main {
 
 .contact-panel input,
 .contact-panel textarea,
+.contact-panel select,
 .ml-embedded input[type="email"] {
   width: 100% !important;
   min-height: 50px;
@@ -192,6 +193,7 @@ main {
 
 .contact-panel input:focus,
 .contact-panel textarea:focus,
+.contact-panel select:focus,
 .ml-embedded input[type="email"]:focus {
   outline: none;
   border-color: var(--blue) !important;
@@ -203,8 +205,14 @@ main {
   color: #858d9b !important;
 }
 
+.contact-panel select {
+  appearance: none;
+  cursor: pointer;
+}
+.contact-panel select option { background: var(--field); color: var(--white); }
+
 .contact-panel textarea {
-  min-height: 190px;
+  min-height: 150px;
   resize: vertical;
   line-height: 1.6;
 }
@@ -411,6 +419,7 @@ footer p { margin: 5px 0; }
   <div class="intro">
     <p><strong>Whether you're planning an event or simply want to stay in the loop, you're in the right place.</strong></p>
     <p>Tell me about your event, ask about availability or pricing, or sign up for occasional Dave Graham Live updates. You can do either or both.</p>
+    <p><strong>Prefer to text?</strong> <a href="sms:+16032193778" style="color:var(--yellow);font-weight:800;">Text Dave: 603-219-3778</a></p>
   </div>
 
   <section class="contact-panel">
@@ -418,7 +427,7 @@ footer p { margin: 5px 0; }
     <h2 class="message-heading">TELL ME ABOUT YOUR EVENT</h2>
 
     <p class="message-prompt">
-      Planning an event? Helpful details include the date, location, approximate hours, type of event, expected crowd, and any special requests. Already had Dave perform? You can also share a few words about your experience. With your permission, your comments may be featured on the website or social media.
+      Planning an event? Share as much detail as you can using the fields below—date, location, event type, guest count, and what you have in mind. Already had Dave perform? You can also use this form to share a few words about your experience. With your permission, your comments may be featured on the website or social media.
     </p>
 
     <!-- Formspree event inquiry -->
@@ -431,9 +440,42 @@ footer p { margin: 5px 0; }
       <input type="hidden" id="inquiry-email" name="email">
 
       <div class="field">
+        <label for="event-type">TYPE OF EVENT</label>
+        <select id="event-type" name="event_type">
+          <option value="">Select an event type (optional)</option>
+          <option>Birthday party</option>
+          <option>Anniversary party</option>
+          <option>Wedding</option>
+          <option>Company or corporate event</option>
+          <option>Restaurant, bar, or club</option>
+          <option>Community event or Old Home Day</option>
+          <option>Cookout or private party</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="event-date">EVENT DATE</label>
+        <input type="date" id="event-date" name="event_date">
+      </div>
+
+      <div class="field">
+        <label for="event-location">EVENT LOCATION</label>
+        <input type="text" id="event-location" name="event_location"
+               placeholder="Town, venue, or address">
+      </div>
+
+      <div class="field">
+        <label for="attendance">APPROXIMATE NUMBER OF GUESTS</label>
+        <input type="number" id="attendance" name="approximate_attendance"
+               min="1" max="100000" placeholder="Optional">
+      </div>
+
+      <div class="field">
+        <label for="message">TELL ME A LITTLE MORE</label>
         <textarea id="message"
                   name="message"
-                  placeholder="Tell me about your event and what you have in mind for entertainment—or share a few words about a past show..."
+                  placeholder="Approximate hours, music or entertainment preferences, special requests, budget, or anything else you'd like me to know. If you're sharing feedback about a past show, I'd love to hear that too..."
                   required></textarea>
       </div>
 
