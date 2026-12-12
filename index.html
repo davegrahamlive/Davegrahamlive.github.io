@@ -714,6 +714,45 @@
       margin-bottom: 5px;
     }
 
+    .review-highlights {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 22px;
+    }
+
+    .review-highlight {
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      background: linear-gradient(145deg, #1b2030, #11141e);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--blue);
+      min-height: 100%;
+    }
+
+    .review-highlight:nth-child(2) { border-top-color: var(--yellow); }
+    .review-highlight:nth-child(3) { border-top-color: var(--blue); }
+
+    .review-highlight .full-review-stars {
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .review-highlight blockquote {
+      flex: 1;
+      margin: 0;
+      color: #e6e7ef;
+      font-size: .9rem;
+      line-height: 1.75;
+    }
+
+    .review-highlight .full-review-attribution { margin-top: 18px; }
+
+    @media (max-width: 800px) {
+      .review-highlights { grid-template-columns: 1fr; }
+    }
+
     @media (max-width: 800px) {
       .reviews-layout { grid-template-columns: 1fr; }
       .jim-review-wrap { min-height: 0; }
@@ -983,6 +1022,35 @@
               </div>
             </div>
           </aside>
+        </div>
+
+        <div class="review-highlights" aria-label="More five-star customer reviews">
+          <article class="review-highlight">
+            <div class="full-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>
+              “Such a fun show! Dave has great energy, an extensive playlist, and really knows how to get the crowd involved! Rock on DG 🎸”
+            </blockquote>
+            <div class="full-review-attribution">Donna Baker</div>
+            <div class="full-review-source">Google review</div>
+          </article>
+
+          <article class="review-highlight">
+            <div class="full-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>
+              “Dave always puts on a great show!!! Never disappoints!!!”
+            </blockquote>
+            <div class="full-review-attribution">Debbie Mousseau</div>
+            <div class="full-review-source">Google review</div>
+          </article>
+
+          <article class="review-highlight">
+            <div class="full-review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>
+              “Always such a great time! Love the variety of music! Have seen him perform many times at local restaurants and I have hired him for my husband’s 40th birthday party!”
+            </blockquote>
+            <div class="full-review-attribution">Crystal Dewyngaert</div>
+            <div class="full-review-source">Google review · Private party</div>
+          </article>
         </div>
       </div>
     </section>
