@@ -421,6 +421,46 @@
 
 
     /* THREE-PANEL ABOUT EXPERIENCE */
+    .experience-side-arrows {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      pointer-events: none;
+    }
+    .side-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid rgba(75,131,196,.8);
+      border-radius: 8px;
+      color: var(--yellow);
+      background: rgba(9,11,16,.82);
+      box-shadow: 0 5px 18px rgba(0,0,0,.4);
+      font: 400 2.7rem/1 'Montserrat', sans-serif;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background .2s, color .2s, border-color .2s, opacity .2s;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .side-arrow:hover {
+      color: #090b10;
+      background: var(--yellow);
+      border-color: var(--yellow);
+    }
+    .side-arrow-left { left: 12px; }
+    .side-arrow-right { right: 12px; }
+    .side-arrow:disabled {
+      opacity: .25;
+      cursor: default;
+      pointer-events: none;
+    }
+
     .experience-nav {
       width: min(100% - 40px, 1150px);
       margin: 0 auto 22px;
@@ -632,7 +672,7 @@
 
       .experience-nav { gap: 7px; }
       .experience-nav button { padding: 10px 11px; font-size: .62rem; }
-      .experience-nav .arrow { display: none; }
+      .experience-side-arrows { display: none; }
       .experience-viewport { width: 100%; border-radius: 0; }
       .experience-panel { padding: 0 20px 45px; }
       .review-wall { grid-template-columns: 1fr; gap: 16px; }
@@ -671,12 +711,15 @@
   </section>
 
   <nav class="experience-nav" aria-label="About page sections">
-    <button type="button" class="arrow" data-slide="-1" aria-label="Previous section">‹</button>
     <button type="button" data-go="0">WHAT PEOPLE SAY</button>
     <button type="button" data-go="1" aria-current="true">MEET DAVE</button>
     <button type="button" data-go="2">SEE THE SHOW</button>
-    <button type="button" class="arrow" data-slide="1" aria-label="Next section">›</button>
   </nav>
+
+  <div class="experience-side-arrows" aria-label="Navigate About page sections">
+    <button type="button" class="side-arrow side-arrow-left" data-slide="-1" aria-label="Go to previous section">‹</button>
+    <button type="button" class="side-arrow side-arrow-right" data-slide="1" aria-label="Go to next section">›</button>
+  </div>
 
   <div class="experience-viewport" id="aboutExperience">
     <div class="experience-track">
@@ -1078,12 +1121,20 @@
       button.addEventListener('click', () => goToExperience(Number(button.dataset.go)));
     });
 
-    document.querySelectorAll('.experience-nav [data-slide]').forEach(button => {
+    document.querySelectorAll('.experience-side-arrows [data-slide]').forEach(button => {
       button.addEventListener('click', () => {
         const current = Math.round(experience.scrollLeft / experience.clientWidth);
         goToExperience(current + Number(button.dataset.slide));
       });
     });
+
+    function updateSideArrowStates(index) {
+      document.querySelectorAll('.experience-side-arrows [data-slide]').forEach(button => {
+        const direction = Number(button.dataset.slide);
+        button.disabled = (direction < 0 && index === 0) ||
+                          (direction > 0 && index === experiencePanels.length - 1);
+      });
+    }
 
     let experienceScrollTimer;
     experience.addEventListener('scroll', () => {
@@ -1097,13 +1148,18 @@
           if (index === current) button.setAttribute('aria-current', 'true');
           else button.removeAttribute('aria-current');
         });
+        updateSideArrowStates(current);
       }, 80);
     }, { passive: true });
 
-    window.addEventListener('load', () => goToExperience(1, 'auto'));
+    window.addEventListener('load', () => {
+      goToExperience(1, 'auto');
+      updateSideArrowStates(1);
+    });
     window.addEventListener('resize', () => {
       const current = Math.round(experience.scrollLeft / experience.clientWidth);
       goToExperience(current, 'auto');
+      updateSideArrowStates(current);
     });
 
     const lightbox = document.getElementById('photoLightbox');
