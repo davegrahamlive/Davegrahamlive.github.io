@@ -3477,7 +3477,7 @@ async function loadNextPerformance() {
       return;
     }
     $("next-performance-date").textContent = event.date;
-    const venue = event.venue || "Venue details coming soon";
+    const venue = event.venue || event.title || "Venue details coming soon";
     const time = event.time ? " · " + event.time : "";
     $("next-performance-venue-time").textContent = venue + time;
     details.hidden = false;
