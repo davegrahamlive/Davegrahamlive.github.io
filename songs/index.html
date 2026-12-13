@@ -225,6 +225,33 @@ td {
 }
 
 
+/* Automatically updated next performance */
+.next-performance {
+    margin: 0 0 22px;
+    padding: 18px 20px;
+    background: linear-gradient(135deg, #111722, #17263a);
+    border: 1px solid rgba(35,133,232,.55);
+    border-left: 4px solid var(--yellow);
+    border-radius: 9px;
+}
+.next-performance-label {
+    margin: 0 0 5px;
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+.next-performance-copy { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+.next-performance-event { margin: 0; color: var(--yellow); font-size: 18px; font-weight: 800; }
+.next-performance-details { margin: 3px 0 10px; color: var(--white); font-size: 14px; font-weight: 600; }
+.next-performance-link { color: #8fc6ff; font-size: 12px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.next-performance-loading { color: var(--muted); font-size: 13px; }
+@media (max-width: 650px) {
+    .next-performance { padding: 15px; }
+    .next-performance-event { font-size: 16px; }
+}
+
 /* Song request selection */
 
 .request-checkout { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--border); }
@@ -372,6 +399,17 @@ td {
         Get a feel for the music you'll hear at a Dave Graham Live show.
     </p>
 
+
+    <section class="next-performance" id="next-performance" aria-live="polite">
+        <p class="next-performance-label">Next Dave Graham Live Performance</p>
+        <p class="next-performance-copy">Song requests are open during live performances.</p>
+        <p class="next-performance-loading" id="next-performance-status">Checking the show calendar…</p>
+        <div id="next-performance-details" hidden>
+            <p class="next-performance-event" id="next-performance-date"></p>
+            <p class="next-performance-details" id="next-performance-venue-time"></p>
+            <a class="next-performance-link" href="../events.html">See the full Events calendar</a>
+        </div>
+    </section>
 
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
@@ -3423,6 +3461,32 @@ function render() {
 
 updateRequestCart();
 render();
+
+// Load the next public event from the same Google Calendar used by Events.
+// The JSON is refreshed by a scheduled GitHub Action, avoiding cross-origin
+// browser access to Google's embedded calendar iframe.
+async function loadNextPerformance() {
+  const status = $("next-performance-status");
+  const details = $("next-performance-details");
+  try {
+    const response = await fetch("../next-performance.json? t=" .replace(" ", "") + Date.now(), { cache: "no-store" });
+    if (!response.ok) throw new Error("Calendar feed unavailable");
+    const event = await response.json();
+    if (!event || !event.date || !event.title) {
+      status.textContent = "No upcoming public performances are currently listed. Check the Events page for new dates.";
+      return;
+    }
+    $("next-performance-date").textContent = event.date;
+    const venue = event.venue || "Venue details coming soon";
+    const time = event.time ? " · " + event.time : "";
+    $("next-performance-venue-time").textContent = venue + time;
+    details.hidden = false;
+    status.hidden = true;
+  } catch (error) {
+    status.textContent = "See the Events calendar for the next performance.";
+  }
+}
+loadNextPerformance();
 
 window.handleSongCatalog = function(payload) {
   if (!payload) return;
