@@ -3469,7 +3469,7 @@ async function loadNextPerformance() {
   const status = $("next-performance-status");
   const details = $("next-performance-details");
   try {
-    const response = await fetch("../next-performance.json? t=" .replace(" ", "") + Date.now(), { cache: "no-store" });
+    const response = await fetch("../next-performance.json?t=" + Date.now(), { cache: "no-store" });
     if (!response.ok) throw new Error("Calendar feed unavailable");
     const event = await response.json();
     if (!event || !event.date || !event.title) {
