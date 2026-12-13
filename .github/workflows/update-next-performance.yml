@@ -22,12 +22,12 @@ jobs:
         run: node scripts/update-next-performance.js
       - name: Publish updated event data
         run: |
-          if git diff --quiet -- next-performance.json; then
+          git add next-performance.json
+          if git diff --cached --quiet; then
             echo "Next performance data is already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add next-performance.json
           git commit -m "Update next upcoming performance"
           git push
