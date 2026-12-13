@@ -25,10 +25,10 @@ function unescapeIcs(value = "") {
 }
 
 function localParts(value, params) {
-  const dateOnly = value.match(/^(\\d{4})(\\d{2})(\\d{2})$/);
+  const dateOnly = value.match(/^(\d{4})(\d{2})(\d{2})$/);
   if (dateOnly) return { y:+dateOnly[1], m:+dateOnly[2], d:+dateOnly[3], hh:0, mm:0, allDay:true };
 
-  const utc = value.match(/^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(\\d{2})Z$/);
+  const utc = value.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/);
   if (utc) {
     const instant = new Date(Date.UTC(+utc[1], +utc[2]-1, +utc[3], +utc[4], +utc[5], +utc[6]));
     const parts = new Intl.DateTimeFormat("en-US", {
@@ -39,7 +39,7 @@ function localParts(value, params) {
     return { y:+p.year, m:+p.month, d:+p.day, hh:+p.hour, mm:+p.minute, allDay:false };
   }
 
-  const local = value.match(/^(\\d{4})(\\d{2})(\\d{2})T(\\d{2})(\\d{2})(?:\\d{2})?$/);
+  const local = value.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(?:\d{2})?$/);
   if (!local) return null;
   return { y:+local[1], m:+local[2], d:+local[3], hh:+local[4], mm:+local[5], allDay:false };
 }
