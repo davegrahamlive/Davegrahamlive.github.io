@@ -21,15 +21,17 @@ Add a video-streaming experience that feels like a natural second panel/page con
 - Confirm Q2n-4K webcam/capture mode, second-camera compatibility, audio routing, resolution/frame rate, synchronization, and upload bandwidth before finalizing setup instructions.
 - Avoid buying additional hardware until the Q2n-4K and laptop have been tested.
 
-## Homepage live indicator
+## Site-wide LIVE NOW navigation button
 
-- Add a small, noticeable **LIVE NOW** button/pop-up on the homepage only while Dave's YouTube livestream is confirmed active.
-- Activating the button takes the visitor directly to the website's Streaming page.
-- The button must be absent entirely when no livestream is active; do not leave an empty space or inactive placeholder.
+- Add a small, noticeable **LIVE NOW** button to the site's shared main navigation on every page, immediately before **SONG LIST**.
+- Activating the button takes the visitor directly to the Streaming page.
+- Show the button only while Dave's YouTube livestream is confirmed active.
+- When no livestream is active, remove the button entirely; do not leave an empty space or inactive placeholder in the navigation.
 - Show/hide state must use the same reliable live-status detection as the Streaming page, rather than a separate or inconsistent check.
-- The indicator should be easy to notice without obscuring the homepage hero, content, or primary booking call-to-action.
-- Make it responsive and accessible on desktop and mobile; do not rely on animation alone to communicate that the stream is live.
-- When the livestream ends, remove the homepage button automatically. The Streaming page then displays the designated promotional video.
+- When the livestream ends, remove the button automatically. The Streaming page then displays the designated promotional video.
+- Keep the button visible but unobtrusive, and make it accessible on desktop and mobile.
+- On narrow mobile layouts, adapt the shared navigation/menu so LIVE NOW remains easy to find without crowding, wrapping, or breaking the existing navigation.
+- Do not use a homepage pop-up; the shared navigation button is the single site-wide live indicator.
 
 ## Navigation and page relationship
 
@@ -117,7 +119,7 @@ The behavior depends on whether the displayed content is a current livestream or
 10. Layout and playback are usable on desktop, laptop, tablet, and mobile Safari, including phone landscape mode.
 11. OBS can receive both camera feeds and switch views without disrupting the YouTube stream.
 12. Camera audio/video synchronization and stream upload stability are verified in a real test.
-13. The homepage LIVE NOW button appears only during a confirmed active livestream, opens the Streaming page, and disappears automatically when the stream ends.
+13. The site-wide LIVE NOW button appears in the shared navigation immediately before SONG LIST on every page only during a confirmed active livestream, opens the Streaming page, and disappears automatically when the stream ends. The mobile navigation remains usable.
 
 ## Open technical checks before implementation
 
