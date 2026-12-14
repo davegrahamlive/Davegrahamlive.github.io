@@ -21,17 +21,18 @@ Add a video-streaming experience that feels like a natural second panel/page con
 - Confirm Q2n-4K webcam/capture mode, second-camera compatibility, audio routing, resolution/frame rate, synchronization, and upload bandwidth before finalizing setup instructions.
 - Avoid buying additional hardware until the Q2n-4K and laptop have been tested.
 
-## Site-wide LIVE NOW navigation button
+## Site-wide LIVE NOW sticker in the navigation
 
-- Add a small, noticeable **LIVE NOW** button to the site's shared main navigation on every page, immediately before **SONG LIST**.
-- Activating the button takes the visitor directly to the Streaming page.
-- Show the button only while Dave's YouTube livestream is confirmed active.
-- When no livestream is active, remove the button entirely; do not leave an empty space or inactive placeholder in the navigation.
+- Add a small, noticeable **LIVE NOW** sticker-style button to the site's shared header/navigation on every page, positioned directly above the **SONG LIST** navigation item.
+- Use the extra vertical space in the header created by the LOGO3 logo being taller than the navigation text; do not increase the overall header height or push page content down if the existing layout allows.
+- The treatment should feel like a playful, slightly tilted, hand-drawn/shaky sticker rather than a conventional nav link or a large pop-up. Keep it legible and consistent with the site's dark, gold/yellow, and blue visual identity.
+- Activating the sticker takes the visitor directly to the Streaming page.
+- Show the sticker only while Dave's YouTube livestream is confirmed active.
+- When no livestream is active, remove the sticker entirely; do not leave an empty space or inactive placeholder.
 - Show/hide state must use the same reliable live-status detection as the Streaming page, rather than a separate or inconsistent check.
-- When the livestream ends, remove the button automatically. The Streaming page then displays the designated promotional video.
-- Keep the button visible but unobtrusive, and make it accessible on desktop and mobile.
-- On narrow mobile layouts, adapt the shared navigation/menu so LIVE NOW remains easy to find without crowding, wrapping, or breaking the existing navigation.
-- Do not use a homepage pop-up; the shared navigation button is the single site-wide live indicator.
+- When the livestream ends, remove the sticker automatically. The Streaming page then displays the designated promotional video.
+- Make it accessible and usable on desktop and mobile. On narrow mobile layouts, adapt its placement within the responsive header/menu so it remains easy to find without crowding, wrapping, or breaking navigation.
+- Do not use a homepage pop-up; the site-wide navigation sticker is the single live indicator.
 
 ## Navigation and page relationship
 
@@ -119,7 +120,7 @@ The behavior depends on whether the displayed content is a current livestream or
 10. Layout and playback are usable on desktop, laptop, tablet, and mobile Safari, including phone landscape mode.
 11. OBS can receive both camera feeds and switch views without disrupting the YouTube stream.
 12. Camera audio/video synchronization and stream upload stability are verified in a real test.
-13. The site-wide LIVE NOW button appears in the shared navigation immediately before SONG LIST on every page only during a confirmed active livestream, opens the Streaming page, and disappears automatically when the stream ends. The mobile navigation remains usable.
+13. The site-wide LIVE NOW sticker appears directly above SONG LIST in the shared header/navigation on every page only during a confirmed active livestream, opens the Streaming page, and disappears automatically when the stream ends. It fits the existing header without pushing content down, and the mobile navigation remains usable.
 
 ## Open technical checks before implementation
 
