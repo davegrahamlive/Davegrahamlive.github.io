@@ -10,13 +10,16 @@ Add a video-streaming experience that feels like a natural second panel/page con
 
 ## Capture and streaming setup
 
-- Camera: Zoom Q2 series camera (exact model and supported USB/capture mode to be confirmed).
-- Computer: Lenovo laptop.
+- Primary camera: Zoom Q2n-4K.
+- Computer: Lenovo laptop, believed to be running Windows 11 (verify during setup).
+- Two-camera capability is desired: primary Q2n-4K plus a second camera, with OBS Studio as the planned production/streaming software.
+- OBS should support switching between camera angles and, if useful, a picture-in-picture layout. The second camera model and connection method are not yet selected.
 - Source format: landscape 16:9.
 - Destination: YouTube livestream.
 - Target presentation: responsive video that uses the available screen well on desktop, laptop, and mobile.
 - On phones, landscape orientation is recommended for the largest viewing area, but do not force rotation or make portrait viewing unusable.
-- Confirm the exact Q2 model, capture path, audio routing, resolution/frame rate, and upload bandwidth before finalizing setup instructions.
+- Confirm Q2n-4K webcam/capture mode, second-camera compatibility, audio routing, resolution/frame rate, synchronization, and upload bandwidth before finalizing setup instructions.
+- Avoid buying additional hardware until the Q2n-4K and laptop have been tested.
 
 ## Navigation and page relationship
 
@@ -29,7 +32,7 @@ Add a video-streaming experience that feels like a natural second panel/page con
 
 ## Playback rules — important distinction
 
-The behavior depends on whether the displayed video is a current livestream or an archived performance.
+The behavior depends on whether the displayed content is a current livestream or the between-stream promotional video.
 
 ### Current livestream
 
@@ -42,17 +45,19 @@ The behavior depends on whether the displayed video is a current livestream or a
 
 **Reason:** A viewer may want to keep watching and listening to the performance while browsing the catalog and submitting a song request.
 
-### Archived performance
+### Between-stream promotional video
 
-1. When no livestream is active, show the most recent archived performance.
-2. Do not autoplay; require the visitor to press Play.
-3. If the visitor leaves the streaming page for the Song List, pause the archived video.
-4. When the visitor returns to the streaming page, leave the archive paused. Do not automatically resume it.
-5. The visitor must press Play to continue.
+1. When no livestream is active, show Dave's own edited promotional video, approximately 15–20 minutes long.
+2. This polished promo replaces the previous idea of showing the latest archived performance livestream.
+3. Do not autoplay; require the visitor to press Play.
+4. If the visitor leaves the streaming page for the Song List while the promo is playing, pause it.
+5. When the visitor returns to the streaming page, leave the promo paused. Do not automatically resume it.
+6. The visitor must press Play to continue.
+7. The promo should be hosted/embedded in a reliable way that supports the desired player controls and full-screen playback.
 
 ### Playback behavior summary
 
-| Visitor action | Current livestream | Archived performance |
+| Visitor action | Current livestream | Between-stream promo |
 |---|---|---|
 | Enter streaming page | Wait for Play | Wait for Play |
 | Press Play | Play with sound | Play |
@@ -60,51 +65,55 @@ The behavior depends on whether the displayed video is a current livestream or a
 | Return to streaming page | Continue same live stream | Remain paused |
 | Extra Engage / unmute button | Not wanted | Not needed |
 
-## Live-versus-archive selection
+## Live-versus-promo selection
 
 - The page should show the active YouTube livestream when one is currently running.
-- When no livestream is active, show the latest completed livestream recording/archive.
-- Select the most recent *performance livestream archive*, not simply the most recently uploaded YouTube video. Promotional clips or unrelated uploads must not replace the replay.
+- When no livestream is active, show Dave's designated 15–20-minute promotional video.
+- Do not automatically select the latest YouTube upload; the offline content is a specific promotional video chosen by Dave.
 - Prefer an automated live/offline transition so Dave does not have to edit the website after each show.
-- Confirm the safest reliable method for detecting the active stream and identifying the latest completed livestream archive. If YouTube API access or channel configuration is required, document the required credentials/settings securely; never commit API secrets to the repository.
-- Account for YouTube archive processing delay after a livestream ends. Until the new archive is ready, use a sensible fallback rather than displaying a broken player.
+- Confirm the safest reliable method for detecting the active stream and switching the page between the live player and the designated promo.
+- If YouTube API access or channel configuration is required, document the required credentials/settings securely; never commit API secrets to the repository.
+- Account for startup/ending transition delays and avoid displaying a broken or empty player while the live state changes.
 
 ## Player and responsive presentation
 
-- Use the YouTube embedded player within the streaming page.
-- Support normal YouTube playback controls and full-screen playback.
+- Use the YouTube embedded player within the streaming page for the live broadcast. The promo may also use YouTube if that is the most reliable hosting choice.
+- Support normal player controls and full-screen playback.
 - Keep the player responsive and landscape-oriented (16:9 presentation where appropriate).
-- Do not autoplay either live or archived content on page entry.
+- Do not autoplay either live or promotional content on page entry.
 - Ensure navigation away from the page does not accidentally destroy an active livestream player.
-- Archived-player pause behavior must be tied to page visibility/navigation state, not merely hiding the player visually.
+- Promo pause behavior must be tied to page visibility/navigation state, not merely hiding the player visually.
 - Test YouTube browser autoplay/audio restrictions and mobile Safari behavior. User-initiated Play is the expected start action.
 
 ## Design direction
 
 - Match the existing Dave Graham Live visual identity and site styling.
 - Keep the video prominent and the surrounding interface uncluttered.
-- Make the live-versus-replay state clear with a small status label (for example, LIVE or REPLAY).
+- Make the live-versus-promo state clear with a small status label (for example, LIVE or PROMO).
 - Keep navigation back to the Song List easy to find.
 - Do not add an Engage button or any control that mutes/pauses an active livestream when the visitor goes to request a song.
 
 ## Acceptance tests
 
 1. A visitor can swipe from Song List to the streaming page and can also find a visible navigation control.
-2. Neither a live stream nor an archive starts until the visitor presses Play.
+2. Neither a live stream nor the promotional video starts until the visitor presses Play.
 3. Start a livestream, swipe to Song List, browse and submit a request: live audio continues uninterrupted.
 4. Return to the streaming page: the same live broadcast is still playing.
-5. With an archived show playing, swipe to Song List: the archive pauses.
-6. Return to the streaming page: the archive remains paused until Play is pressed again.
+5. With the promotional video playing, swipe to Song List: the promo pauses.
+6. Return to the streaming page: the promo remains paused until Play is pressed again.
 7. The page selects an active livestream when available.
-8. When offline, the page displays the latest completed livestream archive, not an unrelated recent upload.
+8. When offline, the page displays Dave's designated promotional video, not a recent livestream archive or unrelated upload.
 9. Song List state and an in-progress request are preserved when navigating between pages.
 10. Layout and playback are usable on desktop, laptop, tablet, and mobile Safari, including phone landscape mode.
+11. OBS can receive both camera feeds and switch views without disrupting the YouTube stream.
+12. Camera audio/video synchronization and stream upload stability are verified in a real test.
 
 ## Open technical checks before implementation
 
-- Confirm exact Zoom Q2 model and capture/USB capabilities.
-- Confirm Lenovo operating system and intended streaming software/capture workflow.
-- Confirm how audio will reach the laptop/stream and how synchronization will be checked.
-- Confirm YouTube channel/live-stream settings and archive availability.
-- Choose and test a reliable method to detect the active livestream and fetch the latest livestream archive.
+- Confirm Lenovo is running Windows 11.
+- Test the Zoom Q2n-4K as a USB webcam/capture source.
+- Select the second camera and verify it works alongside the Q2n-4K in OBS.
+- Confirm how performance audio will reach the laptop/stream and how synchronization will be checked.
+- Confirm YouTube channel/live-stream settings and the best way to detect the active livestream.
+- Decide where the designated promotional video will be hosted and how its URL/ID will be configured.
 - Inspect the existing site navigation and Song List implementation before choosing the swipe/navigation integration point.
