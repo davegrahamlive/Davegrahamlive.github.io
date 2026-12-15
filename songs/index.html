@@ -806,8 +806,8 @@ function render() {
 );
 
 updateRequestCart();
-$("count").textContent = "Loading the live song catalog…";
 render();
+$("count").textContent = "Loading the live song catalog…";
 
 window.handleSongCatalog = function(payload) {
   if (!payload) return;
