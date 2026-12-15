@@ -293,7 +293,6 @@ td {
 #submit-request { margin-top: 10px; border: 1px solid var(--yellow); border-radius: 6px; padding: 11px 16px; background: var(--yellow); color: #090b10; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
 #submit-request:disabled { opacity: .45; cursor: not-allowed; }
 @media (max-width: 650px) {
-    th:last-child, td:last-child { display: table-cell; }
     .add-song { font-size: 11px; padding: 6px; }
 }
 
@@ -491,7 +490,6 @@ td {
                 <th>Decade</th>
                 <th>Genre</th>
                 <th>Categories</th>
-                <th>Details</th>
             </tr>
         </thead>
 
@@ -793,11 +791,6 @@ function render() {
             td.textContent = v || '';
             tr.append(td);
         }
-        const action = document.createElement('td');
-        const selected = requestSelections.some(item => item.song === s);
-        action.textContent = selected ? 'Added' : '—';
-        action.setAttribute('aria-label', selected ? 'Already in your request' : 'Open song title for details');
-        tr.append(action);
         return tr;
     }));
 }
