@@ -12,16 +12,25 @@ on:
 permissions:
   contents: write
 
+# Prevent overlapping scheduled runs from racing to update the same file.
+concurrency:
+  group: update-next-performance
+  cancel-in-progress: false
+
 jobs:
   update-next-performance:
     runs-on: ubuntu-latest
     steps:
       - name: Check out website
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Generate next performance data
         run: node scripts/update-next-performance.js
       - name: Publish updated event data
+        shell: bash
         run: |
+          set -e
           git add next-performance.json
           if git diff --cached --quiet; then
             echo "Next performance data is already current."
@@ -30,5 +39,17 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update next upcoming performance"
-          git pull --rebase origin main
-          git push
+
+          # Rebase onto the latest main and retry if another push wins the race.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then
+              echo "Published next performance data."
+              exit 0
+            fi
+            echo "Push attempt $attempt raced with another update; retrying."
+          done
+
+          echo "Could not publish after 3 attempts."
+          exit 1
