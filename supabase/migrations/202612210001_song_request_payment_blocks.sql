@@ -10,7 +10,6 @@ alter table public.requests
   add column if not exists payment_updated_at timestamptz;
 
 create index if not exists requests_email_show_idx on public.requests (email_hash, show_started_at, submitted_at);
-create unique index if not exists requests_submission_key_uidx on public.requests (submission_key) where submission_key is not null;
 alter table public.requests drop constraint if exists requests_payment_status_check;
 alter table public.requests add constraint requests_payment_status_check check (payment_status in ('free','pending','paid_venmo','paid_bucket','waived'));
 
