@@ -116,12 +116,14 @@ Deno.serve(async (req: Request) => {
       const rawFirstName = String(body.firstName ?? "").trim();
       const firstName = cleanText(rawFirstName, 40);
       const email = cleanText(body.email, 254).toLowerCase();
+      const newsletterEmail = cleanText(body.newsletterEmail ?? "", 254).toLowerCase();
       const consent = body.newsletterConsent === true;
       const selections = Array.isArray(body.songs) ? body.songs : [];
       const writeInRequest = cleanText(body.writeInRequest, 200);
       if (!firstName) return json({ error: "Enter your first name." }, 400);
       if (rawFirstName.length > 40) return json({ error: "Your first name must be 40 characters or fewer." }, 400);
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid booking email address." }, 400);
+      if (consent && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletterEmail)) return json({ error: "Enter a valid newsletter email address or uncheck newsletter signup." }, 400);
       const totalRequested = selections.length + (writeInRequest ? 1 : 0);
       if (totalRequested < 1 || totalRequested > 3) return json({ error: "Choose or write in between 1 and 3 songs per submission." }, 400);
       const showMode = await readShowMode(db);
@@ -147,7 +149,7 @@ Deno.serve(async (req: Request) => {
       const digest = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, new TextEncoder().encode(normalizedEmail)));
       const emailHash = Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
       const { data: result, error: submitError } = await db.rpc("submit_song_request", {
-        p_first_name: firstName, p_email_hash: emailHash, p_email: consent ? email : null,
+        p_first_name: firstName, p_email_hash: emailHash, p_email: consent ? newsletterEmail : null,
         p_newsletter_consent: consent, p_contribution_type: contribution,
         p_write_in_request: writeInRequest || null, p_songs: normalized,
         p_submission_key: submissionKey, p_show_started_at: showMode.showStartedAt,
