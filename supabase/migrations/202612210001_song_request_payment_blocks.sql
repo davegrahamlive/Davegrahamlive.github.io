@@ -16,7 +16,7 @@ alter table public.requests add constraint requests_payment_status_check check (
 create or replace function public.submit_song_request(
  p_first_name text,p_email_hash text,p_email text,p_newsletter_consent boolean,
  p_contribution_type text,p_write_in_request text,p_songs jsonb,p_submission_key uuid,p_show_started_at timestamptz
-) returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+) returns jsonb language plpgsql security invoker set search_path=public,pg_temp as $$
 declare
  v_existing public.requests%rowtype; v_request_id uuid;
  v_total integer:=0; v_paid_blocks integer:=0; v_pending_blocks integer:=0;
