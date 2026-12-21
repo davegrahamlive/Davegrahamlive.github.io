@@ -581,6 +581,7 @@ submitForm.addEventListener("submit", async event => {
     submissionPending = true;
     submitButton.disabled = true;
     $("submit-status").textContent = "Sending your request…";
+    let successMessage = null;
     try {
         const response = await fetch(REQUEST_ENDPOINT + "?action=submit", {
             method: "POST",
@@ -602,7 +603,7 @@ submitForm.addEventListener("submit", async event => {
         requestSelections.length = 0;
         $("write-in-request").value = "";
         submitForm.reset();
-        $("submit-status").textContent =
+        successMessage =
             "Request received! Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them.";
         updateRequestCart();
         render();
@@ -611,6 +612,7 @@ submitForm.addEventListener("submit", async event => {
     } finally {
         submissionPending = false;
         updateSubmitState();
+        if (successMessage) $("submit-status").textContent = successMessage;
     }
 });
 
