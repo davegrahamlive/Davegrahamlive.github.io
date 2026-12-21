@@ -385,8 +385,11 @@ td {
         <div class="request-checkout">
             <label for="guest-name">Your first name</label>
             <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
-            <label for="guest-email">Email address</label>
-            <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
+            <label for="guest-email">Booking email (song requests only)</label>
+            <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Email for this song request" required>
+            <label for="newsletter-email">Newsletter email (newsletter only)</label>
+            <input id="newsletter-email" type="email" maxlength="254" autocomplete="email" placeholder="Email for show announcements">
+            <p class="request-note" id="email-copy-prompt" role="status" aria-live="polite"></p>
             <label for="write-in-request">Don't see your song? Write it in here.</label>
             <textarea id="write-in-request" maxlength="200" rows="2" placeholder="Song title and artist"></textarea>
             <p class="request-note">A write-in counts as one of your 3 song requests.</p>
@@ -395,7 +398,7 @@ td {
                 <input id="newsletter-consent" type="checkbox">
                 Yes, email me occasional show announcements and updates.
             </label>
-            <p class="request-note">Newsletter signup is optional. If checked, your email is submitted to the same MailerLite mailing list used on the Contact page. Your song request does not depend on checking this box.</p>
+            <p class="request-note">Newsletter signup is optional. If checked, only the Newsletter Email above is sent to the MailerLite list. Your song request does not depend on checking this box.</p>
             <div class="ml-embedded ml-request-embedded" data-form="kOe1Kh" aria-hidden="true"></div>
             <p class="request-note" id="newsletter-submit-status" role="status" aria-live="polite"></p>
             <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
@@ -575,6 +578,13 @@ submitForm.addEventListener("submit", async event => {
         return;
     }
     const wantsNewsletter = $("newsletter-consent").checked;
+    const newsletterEmailInput = $("newsletter-email");
+    const newsletterEmail = newsletterEmailInput.value.trim();
+    if (wantsNewsletter && (!newsletterEmail || !newsletterEmailInput.checkValidity())) {
+        newsletterEmailInput.reportValidity();
+        $("newsletter-submit-status").textContent = "Enter a valid Newsletter Email, or uncheck newsletter signup.";
+        return;
+    }
     if (wantsNewsletter) {
         const mailerLiteForm = document.querySelector(".ml-request-embedded form");
         const mailerLiteEmail = document.querySelector(".ml-request-embedded input[type='email']");
@@ -599,6 +609,7 @@ submitForm.addEventListener("submit", async event => {
             body: JSON.stringify({
                 firstName: name,
                 email,
+                newsletterEmail: wantsNewsletter ? newsletterEmail : null,
                 website: $("website-field").value,
                 songs: requestSelections.map(item => ({ title: item.song["Song Title"], artist: item.song.Artist })),
                 writeInRequest,
@@ -610,7 +621,7 @@ submitForm.addEventListener("submit", async event => {
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.error || "Your request could not be submitted.");
         if (wantsNewsletter) {
-            $("newsletter-submit-status").textContent = submitToMailerLite(email)
+            $("newsletter-submit-status").textContent = submitToMailerLite(newsletterEmail)
                 ? "You're on the mailing list."
                 : "Request sent, but the mailing-list signup didn't go through.";
         }
@@ -641,6 +652,20 @@ submitForm.addEventListener("submit", async event => {
 
 $("guest-name").addEventListener("input", updateSubmitState);
 $("guest-email").addEventListener("input", updateSubmitState);
+$("newsletter-email").addEventListener("input", () => {
+    $("newsletter-submit-status").textContent = "";
+});
+function offerEmailCopy(targetId, sourceId, sourceLabel) {
+    const target = $(targetId);
+    const source = $(sourceId);
+    if (target.value.trim() || !source.value.trim()) return;
+    if (confirm("Copy email from " + sourceLabel + " field?")) {
+        target.value = source.value.trim();
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+}
+$("guest-email").addEventListener("focus", () => offerEmailCopy("guest-email", "newsletter-email", "Newsletter"));
+$("newsletter-email").addEventListener("focus", () => offerEmailCopy("newsletter-email", "guest-email", "Booking"));
 $("write-in-request").addEventListener("input", updateRequestCart);
 $("clear-requests").addEventListener("click", () => {
     requestSelections.length = 0;
