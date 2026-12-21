@@ -60,9 +60,9 @@ async function readShowMode(db: ReturnType<typeof adminDb>) {
     await db.from("app_settings").update({
       show_mode_enabled: false, show_mode_enabled_at: null, auto_off_at: null, updated_at: new Date().toISOString(),
     }).eq("singleton", true);
-    return { enabled: false, autoOffAt: null };
+    return { enabled: false, autoOffAt: null, showStartedAt: null };
   }
-  return { enabled: data.show_mode_enabled === true, autoOffAt: data.auto_off_at };
+  return { enabled: data.show_mode_enabled === true, autoOffAt: data.auto_off_at, showStartedAt: data.show_mode_enabled_at ?? null };
 }
 
 function cleanText(value: unknown, max: number) {
@@ -113,62 +113,62 @@ Deno.serve(async (req: Request) => {
     if (req.method === "POST" && action === "submit") {
       const body = await req.json();
       if (cleanText(body.website, 200)) return json({ ok: true, message: "Request received." });
-      const firstName = cleanText(body.firstName, 60);
+      const rawFirstName = String(body.firstName ?? "").trim();
+      const firstName = cleanText(rawFirstName, 40);
       const email = cleanText(body.email, 254).toLowerCase();
       const consent = body.newsletterConsent === true;
       const selections = Array.isArray(body.songs) ? body.songs : [];
+      const writeInRequest = cleanText(body.writeInRequest, 200);
       if (!firstName) return json({ error: "Enter your first name." }, 400);
+      if (rawFirstName.length > 40) return json({ error: "Your first name must be 40 characters or fewer." }, 400);
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: "Enter a valid email address." }, 400);
-      if (selections.length < 1 || selections.length > 3) return json({ error: "Choose between 1 and 3 songs." }, 400);
+      const totalRequested = selections.length + (writeInRequest ? 1 : 0);
+      if (totalRequested < 1 || totalRequested > 3) return json({ error: "Choose or write in between 1 and 3 songs per submission." }, 400);
       const showMode = await readShowMode(db);
       if (!showMode.enabled) return json({ error: "Dave is not accepting song requests right now." }, 409);
+      if (!showMode.showStartedAt) return json({ error: "Show Mode is missing its start time. Please ask Dave to restart Show Mode." }, 409);
       const contribution = body.contribution === "cash" ? "cash" : "none";
-      const { data: activeSongs, error: songError } = await db.from("songs")
-        .select("title,artist").eq("active", true);
+      const { data: activeSongs, error: songError } = await db.from("songs").select("title,artist").eq("active", true);
       if (songError) throw songError;
       const catalog = new Map((activeSongs ?? []).map((s) => [s.title + "\u0000" + s.artist, s]));
-      const normalized = [];
-      const seen = new Set();
+      const normalized = [], seen = new Set();
       for (const item of selections) {
-        const title = cleanText(item?.title, 120);
-        const artist = cleanText(item?.artist, 120);
+        const title = cleanText(item?.title, 120), artist = cleanText(item?.artist, 120);
         const key = title + "\u0000" + artist;
         if (!title || !artist || !catalog.has(key)) return json({ error: "One of the selected songs is no longer available. Refresh the list and try again." }, 400);
         if (seen.has(key)) return json({ error: "A song can only be requested once per submission." }, 400);
-        seen.add(key);
-        normalized.push({ song_title: title, artist, sort_order: normalized.length + 1 });
+        seen.add(key); normalized.push({ song_title: title, artist, sort_order: normalized.length + 1 });
       }
       const submissionKey = String(body.submissionKey ?? "");
       if (!/^[0-9a-f-]{36}$/i.test(submissionKey)) return json({ error: "Please retry your submission." }, 400);
-      const { data: prior } = await db.from("requests").select("id").eq("submission_key", submissionKey).maybeSingle();
-      if (prior) return json({ ok: true, duplicate: true, requestId: prior.id });
-      const { data: request, error: insertError } = await db.from("requests").insert({
-        first_name: firstName,
-        contribution_type: contribution,
-        contribution_note: contribution === "cash" ? "Cash tip claimed — verify at venue" : "None",
-        status: "New",
-        newsletter_consent: consent,
-        email: consent ? email : null,
-        submission_key: submissionKey,
-      }).select("id").single();
-      if (insertError) {
-        if (insertError.code === "23505") {
-          const { data: repeated } = await db.from("requests").select("id").eq("submission_key", submissionKey).maybeSingle();
-          if (repeated) return json({ ok: true, duplicate: true, requestId: repeated.id });
-        }
-        throw insertError;
-      }
-      const { error: detailError } = await db.from("request_songs").insert(
-        normalized.map((s) => ({ ...s, request_id: request.id })),
-      );
-      if (detailError) {
-        await db.from("requests").delete().eq("id", request.id);
-        throw detailError;
-      }
-      return json({
-        ok: true, requestId: request.id,
-        message: "Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them.",
+      const at = email.lastIndexOf("@");
+      const normalizedEmail = email.slice(0, at).split("+")[0] + "@" + email.slice(at + 1);
+      const hmacKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(SECRET_KEY), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const digest = new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, new TextEncoder().encode(normalizedEmail)));
+      const emailHash = Array.from(digest, b => b.toString(16).padStart(2, "0")).join("");
+      const { data: result, error: submitError } = await db.rpc("submit_song_request", {
+        p_first_name: firstName, p_email_hash: emailHash, p_email: consent ? email : null,
+        p_newsletter_consent: consent, p_contribution_type: contribution,
+        p_write_in_request: writeInRequest || null, p_songs: normalized,
+        p_submission_key: submissionKey, p_show_started_at: showMode.showStartedAt,
       });
+      if (submitError) throw submitError;
+      if (!result?.ok) return json({ error: result?.error || "Your request could not be submitted." }, result?.status || 409);
+      const amountDue = Number(result.amountDue || 0);
+      const paymentMessage = amountDue > 0
+        ? "$" + amountDue + " is due. Each $20 payment covers one additional block of 3 song requests. Pay by Venmo or in Dave’s tip bucket; Dave confirms cash in person."
+        : "";
+      try {
+        const songsText = [...normalized.map(s => s.song_title), ...(writeInRequest ? [writeInRequest] : [])].join(", ");
+        const pushBody = amountDue > 0 ? "$" + amountDue + " PENDING: " + firstName + " requested: " + songsText : firstName + " requested: " + songsText;
+        const pushResponse = await fetch(`${SUPABASE_URL}/functions/v1/song-request-push?action=send`, {
+          method: "POST", headers: { "Content-Type": "application/json", "apikey": PUBLISHABLE_KEY, "Authorization": `Bearer ${SECRET_KEY}` },
+          body: JSON.stringify({ title: "New song request", body: pushBody, requestId: result.requestId }),
+        });
+        if (!pushResponse.ok) console.warn("Request saved, push delivery unavailable:", await pushResponse.text());
+      } catch (pushError) { console.warn("Request saved, push delivery failed:", pushError); }
+      return json({ ok: true, requestId: result.requestId, amountDue, paymentStatus: result.paymentStatus, paymentMessage,
+        message: "Request received! Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them." });
     }
 
     if (action === "admin") {
@@ -182,10 +182,10 @@ Deno.serve(async (req: Request) => {
         }
         if (view === "settings") return json({ showMode: await readShowMode(admin), user: user.email });
         const { data, error } = await admin.from("requests")
-          .select("id,submitted_at,first_name,contribution_note,status,newsletter_consent,email,request_songs(song_title,artist,sort_order)")
+          .select("id,submitted_at,first_name,contribution_note,write_in_request,status,newsletter_consent,email,payment_status,payment_amount,payment_blocks,request_songs(song_title,artist,sort_order)")
           .order("submitted_at", { ascending: false }).limit(250);
         if (error) throw error;
-        return json({ requests: data ?? [], user: user.email });
+        return json({ requests: (data ?? []).map((r) => ({ ...r, request_songs: [...(r.request_songs ?? []), ...(r.write_in_request ? [{ song_title: "WRITE-IN: " + r.write_in_request, artist: "", sort_order: 99 }] : [])] })), user: user.email });
       }
 
       const body = await req.json();
@@ -198,6 +198,29 @@ Deno.serve(async (req: Request) => {
         const { error } = await admin.from("app_settings").update(update).eq("singleton", true);
         if (error) throw error;
         return json({ ok: true, showMode: await readShowMode(admin) });
+      }
+      if (body.operation === "payment") {
+        if ((user.email ?? "").toLowerCase() !== "davegrahamlive@gmail.com") return json({ error: "Only Dave’s signed-in account can confirm or waive payments." }, 403);
+        const requestId = typeof body.requestId === "string" ? body.requestId : "";
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) return json({ error: "Invalid request ID." }, 400);
+        const paymentStatus = body.paymentStatus;
+        if (!["paid_venmo", "paid_bucket", "waived"].includes(paymentStatus)) return json({ error: "Invalid payment action." }, 400);
+        const { data, error } = await admin.from("requests").update({
+          payment_status: paymentStatus, status: "Accepted", payment_updated_at: new Date().toISOString()
+        }).eq("id", requestId).eq("payment_status", "pending").select("id").maybeSingle();
+        if (error) throw error;
+        if (!data) return json({ error: "That payment is no longer pending or the request was not found." }, 409);
+        return json({ ok: true, requestId: data.id, paymentStatus });
+      }
+      if (body.operation === "delete-request") {
+        const requestId = typeof body.requestId === "string" ? body.requestId : "";
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
+          return json({ error: "Invalid request ID." }, 400);
+        }
+        const { data, error } = await admin.from("requests").delete().eq("id", requestId).select("id").maybeSingle();
+        if (error) throw error;
+        if (!data) return json({ error: "That request was not found. It may already have been deleted." }, 404);
+        return json({ ok: true, deletedRequestId: data.id });
       }
       if (body.operation === "status") {
         const allowed = ["New", "Accepted", "Played", "Unable"];
