@@ -299,6 +299,7 @@ td {
 .song-details-kicker { margin: 0 0 8px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
 .song-details-content h2 { margin: 0 0 4px; color: var(--yellow); font-family: 'Anton', sans-serif; font-size: 30px; font-weight: 400; line-height: 1.2; }
 .song-details-artist { margin: 0 0 18px; color: var(--white); font-size: 16px; font-weight: 600; }
+.song-details-closed { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
 .song-details-meta { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 0 0 22px; }
 .song-details-meta div { padding: 10px 12px; border: 1px solid var(--border); border-radius: 7px; background: #090e17; }
 .song-details-meta dt { color: var(--muted); font-size: 10px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; }
@@ -496,6 +497,7 @@ td {
         <h2 id="song-details-title"></h2>
         <p class="song-details-artist" id="song-details-artist"></p>
         <dl class="song-details-meta" id="song-details-meta"></dl>
+        <p id="song-details-closed" class="song-details-closed" hidden>Song requests open during live shows.</p>
         <div class="song-details-actions">
             <button type="button" class="primary" id="song-add-and-request">Add to Request</button>
             <button type="button" id="song-add-and-continue">Add &amp; Continue Shopping</button>
@@ -761,6 +763,9 @@ function openSongDetails(song, trigger) {
     $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : atLimit ? "3-Song Limit Reached" : "Add to Request";
     $("song-add-and-continue").disabled = !showModeOpen || alreadySelected || atLimit;
     $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "3-Song Limit Reached" : "Add & Continue Shopping";
+    $("song-add-and-request").hidden = !showModeOpen;
+    $("song-add-and-continue").hidden = !showModeOpen;
+    $("song-details-closed").hidden = showModeOpen;
     if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
     else songDetailsDialog.setAttribute("open", "");
 }
