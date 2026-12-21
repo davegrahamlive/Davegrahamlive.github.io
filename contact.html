@@ -428,7 +428,6 @@ footer p { margin: 5px 0; }
 
       <input type="hidden" name="_subject" value="New Dave Graham Live Website Inquiry">
       <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
-      <input type="hidden" id="inquiry-email" name="email">
 
       <div class="field">
         <textarea id="message"
@@ -454,6 +453,11 @@ footer p { margin: 5px 0; }
       </div>
 
       <div class="field">
+        <label for="booking-email">BOOKING EMAIL *</label>
+        <input type="email" id="booking-email" name="email" autocomplete="email" placeholder="Email for event inquiries" required>
+      </div>
+
+      <div class="field">
         <label for="phone">PHONE NUMBER (OPTIONAL)</label>
         <input type="tel"
                id="phone"
@@ -465,8 +469,8 @@ footer p { margin: 5px 0; }
 
     <!-- MailerLite shared email field -->
     <div class="email-area">
-      <label class="email-label">EMAIL ADDRESS *</label>
-      <div class="ml-embedded" data-form="kOe1Kh"></div>
+      <label class="email-label" for="newsletter-email">NEWSLETTER EMAIL</label>
+      <div class="ml-embedded" id="newsletter-signup" data-form="kOe1Kh"></div>
     </div>
 
     <div class="action-buttons">
@@ -595,38 +599,62 @@ footer p { margin: 5px 0; }
   const inquiryStatus = document.getElementById('inquiry-status');
   const mailingStatus = document.getElementById('mailing-status');
 
-  function getEmail() {
-    return document.querySelector('.ml-embedded input[type="email"]');
+  function getBookingEmail() {
+    return document.getElementById('booking-email');
   }
 
-  function validateEmail() {
-    const email = getEmail();
+  function getNewsletterEmail() {
+    return document.querySelector('#newsletter-signup input[type="email"]');
+  }
 
-    if (!email || !email.value.trim() || !email.checkValidity()) {
-      if (email) {
-        email.setCustomValidity('Please enter a valid email address.');
-        email.reportValidity();
-        email.setCustomValidity('');
+  function validateEmail(field, message) {
+    if (!field || !field.value.trim() || !field.checkValidity()) {
+      if (field) {
+        field.setCustomValidity(message);
+        field.reportValidity();
+        field.setCustomValidity('');
       } else {
         mailingStatus.textContent =
-          'The email signup form is still loading. Please wait a moment and try again.';
+          'The newsletter signup form is still loading. Please wait a moment and try again.';
       }
       return null;
     }
-
-    return email.value.trim();
+    return field.value.trim();
   }
+
+  /* Offer to copy an address only when the destination field is empty. */
+  document.addEventListener('focusin', function (event) {
+    const target = event.target;
+    let source = null;
+    let sourceLabel = '';
+
+    if (target && target.id === 'booking-email') {
+      source = getNewsletterEmail();
+      sourceLabel = 'Newsletter';
+    } else if (target && target.matches && target.matches('#newsletter-signup input[type="email"]')) {
+      source = getBookingEmail();
+      sourceLabel = 'Booking';
+    } else {
+      return;
+    }
+
+    if (!source || !source.value.trim() || target.value.trim()) return;
+
+    if (window.confirm('Copy email from ' + sourceLabel + ' field?')) {
+      target.value = source.value.trim();
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
 
   /* Formspree event inquiry */
   inquiryButton.addEventListener('click', async function () {
     inquiryStatus.textContent = '';
     mailingStatus.textContent = '';
 
-    const email = validateEmail();
+    const email = validateEmail(getBookingEmail(), 'Please enter a valid booking email address.');
 
     if (!email || !inquiryForm.reportValidity()) return;
-
-    document.getElementById('inquiry-email').value = email;
 
     inquiryButton.disabled = true;
     inquiryButton.textContent = 'SENDING...';
@@ -659,11 +687,11 @@ footer p { margin: 5px 0; }
   mailingButton.addEventListener('click', function () {
     mailingStatus.textContent = '';
 
-    const email = validateEmail();
+    const mailerLiteEmail = getNewsletterEmail();
+    const email = validateEmail(mailerLiteEmail, 'Please enter a valid newsletter email address.');
     if (!email) return;
 
-    const form = document.querySelector('.ml-embedded form');
-    const mailerLiteEmail = getEmail();
+    const form = document.querySelector('#newsletter-signup form');
 
     if (!form || !mailerLiteEmail) {
       mailingStatus.textContent =
