@@ -162,10 +162,13 @@ Deno.serve(async (req: Request) => {
         const songsText = [...normalized.map(s => s.song_title), ...(writeInRequest ? [writeInRequest] : [])].join(", ");
         const pushBody = amountDue > 0 ? "$" + amountDue + " PENDING: " + firstName + " requested: " + songsText : firstName + " requested: " + songsText;
         const pushResponse = await fetch(`${SUPABASE_URL}/functions/v1/song-request-push?action=send`, {
-          method: "POST", headers: { "Content-Type": "application/json", "apikey": PUBLISHABLE_KEY, "Authorization": `Bearer ${SECRET_KEY}` },
+          method: "POST", headers: { "Content-Type": "application/json", "apikey": PUBLISHABLE_KEY, "x-internal-secret": SECRET_KEY },
           body: JSON.stringify({ title: "New song request", body: pushBody, requestId: result.requestId }),
         });
-        if (!pushResponse.ok) console.warn("Request saved, push delivery unavailable:", await pushResponse.text());
+        const pushResult = await pushResponse.json().catch(() => ({}));
+        if (!pushResponse.ok || pushResult.ok !== true || Number(pushResult.sent || 0) < 1) {
+          console.warn("Request saved, push delivery unavailable:", pushResponse.status, pushResult.error || pushResult);
+        }
       } catch (pushError) { console.warn("Request saved, push delivery failed:", pushError); }
       return json({ ok: true, requestId: result.requestId, amountDue, paymentStatus: result.paymentStatus, paymentMessage,
         message: "Request received! Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them." });
