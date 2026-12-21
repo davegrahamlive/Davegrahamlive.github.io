@@ -132,6 +132,22 @@ h1 {
     font-size: 15px;
 }
 
+.jump-to-songs {
+    display: inline-block;
+    margin: -10px 0 22px;
+    padding: 11px 18px;
+    border: 1px solid var(--yellow);
+    border-radius: 6px;
+    background: var(--yellow);
+    color: #090b10;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    transition: filter .2s ease;
+}
+.jump-to-songs:hover,
+.jump-to-songs:focus { filter: brightness(1.12); }
+
 .catalog-panel {
     padding: 22px;
     background: var(--panel);
@@ -374,6 +390,8 @@ td {
         Get a feel for the music you'll hear at a Dave Graham Live show.
     </p>
 
+    <a href="#q" class="jump-to-songs" id="jump-to-songs">Find a song ↓</a>
+
 
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
@@ -500,6 +518,11 @@ td {
     let songs = [];
   
 const $ = x => document.getElementById(x);
+$("jump-to-songs").addEventListener("click", event => {
+  event.preventDefault();
+  $("q").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("q").focus({ preventScroll: true });
+});
 const unique = a => [...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 function populateFilters() {
   for (const id of ["genre","decade","category"]) {
