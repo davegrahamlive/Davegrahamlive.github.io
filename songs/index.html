@@ -575,14 +575,18 @@ submitForm.addEventListener("submit", async event => {
         return;
     }
     const wantsNewsletter = $("newsletter-consent").checked;
-    if (wantsNewsletter && !submitToMailerLite(email)) {
-        $("newsletter-submit-status").textContent =
-            "The mailing-list form is still loading. Please wait a moment and submit your request again, or uncheck the newsletter box.";
-        return;
+    if (wantsNewsletter) {
+        const mailerLiteForm = document.querySelector(".ml-request-embedded form");
+        const mailerLiteEmail = document.querySelector(".ml-request-embedded input[type='email']");
+        const mailerLiteSubmit = mailerLiteForm &&
+            mailerLiteForm.querySelector("button[type='submit'], input[type='submit']");
+        if (!mailerLiteForm || !mailerLiteForm.isConnected || !mailerLiteEmail || !mailerLiteSubmit) {
+            $("newsletter-submit-status").textContent =
+                "The mailing-list form is still loading. Please wait a moment and try again, or uncheck the newsletter box.";
+            return;
+        }
     }
-    $("newsletter-submit-status").textContent = wantsNewsletter
-        ? "Your email has been sent to MailerLite for signup."
-        : "";
+    $("newsletter-submit-status").textContent = "";
     pendingSubmissionKey = pendingSubmissionKey || crypto.randomUUID();
     submissionPending = true;
     submitButton.disabled = true;
@@ -605,6 +609,11 @@ submitForm.addEventListener("submit", async event => {
         });
         const result = await response.json();
         if (!response.ok || !result.ok) throw new Error(result.error || "Your request could not be submitted.");
+        if (wantsNewsletter) {
+            $("newsletter-submit-status").textContent = submitToMailerLite(email)
+                ? "You're on the mailing list."
+                : "Request sent, but the mailing-list signup didn't go through.";
+        }
         pendingSubmissionKey = null;
         requestSelections.length = 0;
         $("write-in-request").value = "";
