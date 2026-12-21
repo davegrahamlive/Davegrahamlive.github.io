@@ -604,7 +604,9 @@ footer p { margin: 5px 0; }
   }
 
   function getNewsletterEmail() {
-    return document.querySelector('#newsletter-signup input[type="email"]');
+    const field = document.querySelector('#newsletter-signup input[type="email"]');
+    if (field) field.id = 'newsletter-email';
+    return field;
   }
 
   function validateEmail(field, message) {
