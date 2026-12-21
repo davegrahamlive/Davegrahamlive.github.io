@@ -131,6 +131,8 @@ h1 {
     color: var(--muted);
     font-size: 15px;
 }
+.jump-to-songs { display:inline-block; margin:-10px 0 22px; padding:11px 18px; border:1px solid var(--yellow); border-radius:6px; background:var(--yellow); color:#090b10; font-size:13px; font-weight:800; text-decoration:none; }
+.jump-to-songs:hover,.jump-to-songs:focus { filter:brightness(1.12); }
 
 .catalog-panel {
     padding: 22px;
@@ -301,7 +303,9 @@ td {
 .song-title-trigger { padding: 0; border: 0; background: transparent; color: var(--yellow); font: inherit; font-weight: 700; text-align: left; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; cursor: pointer; }
 .song-title-trigger:hover { color: #fff; text-decoration-color: var(--yellow); }
 .song-title-trigger:focus-visible { color: #fff; text-decoration-color: var(--yellow); outline: 2px solid var(--yellow); outline-offset: 4px; border-radius: 2px; }
-.song-details-dialog { width: min(520px, calc(100% - 28px)); max-width: 520px; padding: 0; border: 1px solid #43536a; border-radius: 12px; background: var(--panel); color: var(--white); box-shadow: 0 20px 70px rgba(0,0,0,.65); }
+.song-details-dialog { width: min(560px, calc(100vw - 32px)); max-width: calc(100vw - 32px); box-sizing: border-box; padding: 0; border: 1px solid #43536a; border-radius: 12px; background: var(--panel); color: var(--white); box-shadow: 0 20px 70px rgba(0,0,0,.65); }
+.song-details-dialog * { box-sizing: border-box; }
+.song-details-closed { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
 .song-details-dialog::backdrop { background: rgba(0,0,0,.78); backdrop-filter: blur(3px); }
 .song-details-content { padding: 24px; }
 .song-details-kicker { margin: 0 0 8px; color: var(--blue); font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
@@ -317,7 +321,7 @@ td {
 .song-details-actions button:disabled { opacity: .45; cursor: not-allowed; }
 .song-details-actions button:hover:not(:disabled) { filter: brightness(1.15); }
 .song-details-close { display: block; margin: 14px 0 0 auto; padding: 5px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
-@media (max-width: 480px) { .song-details-content { padding: 19px; } .song-details-meta { grid-template-columns: 1fr 1fr; } .song-details-actions { flex-direction: column; } }
+@media (max-width: 480px) { .song-details-content { padding: 19px; } .song-details-meta { grid-template-columns: 1fr; } .song-details-actions { flex-direction: column; } }
 
 /* Mobile layout */
 
@@ -398,6 +402,7 @@ td {
         Get a feel for the music you'll hear at a Dave Graham Live show.
     </p>
 
+    <a href="#q" class="jump-to-songs" id="jump-to-songs">Find a song ↓</a>
 
     <section class="next-performance" id="next-performance" aria-live="polite">
         <p class="next-performance-copy">Song requests are open during live performances.</p>
@@ -504,6 +509,7 @@ td {
         <h2 id="song-details-title"></h2>
         <p class="song-details-artist" id="song-details-artist"></p>
         <dl class="song-details-meta" id="song-details-meta"></dl>
+        <p id="song-details-closed" class="song-details-closed" hidden>Song requests open during live shows.</p>
         <div class="song-details-actions">
             <button type="button" class="primary" id="song-add-and-request">Add to Request</button>
             <button type="button" id="song-add-and-continue">Add &amp; Continue Shopping</button>
@@ -519,6 +525,12 @@ td {
     let songs = [];
   
 const $ = x => document.getElementById(x);
+const jumpButton = $("jump-to-songs");
+if (jumpButton) jumpButton.addEventListener("click", event => {
+  event.preventDefault();
+  $("q").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("q").focus({ preventScroll: true });
+});
 const unique = a => [...new Set(a.filter(Boolean))].sort((a,b)=>a.localeCompare(b));
 function populateFilters() {
   for (const id of ["genre","decade","category"]) {
@@ -711,6 +723,9 @@ function openSongDetails(song, trigger) {
     $("song-add-and-request").textContent = alreadySelected ? "Already in Request" : atLimit ? "3-Song Limit Reached" : "Add to Request";
     $("song-add-and-continue").disabled = !showModeOpen || alreadySelected || atLimit;
     $("song-add-and-continue").textContent = alreadySelected ? "Already Added" : atLimit ? "3-Song Limit Reached" : "Add & Continue Shopping";
+    $("song-add-and-request").hidden = !showModeOpen;
+    $("song-add-and-continue").hidden = !showModeOpen;
+    $("song-details-closed").hidden = showModeOpen;
     if (typeof songDetailsDialog.showModal === "function") songDetailsDialog.showModal();
     else songDetailsDialog.setAttribute("open", "");
 }
