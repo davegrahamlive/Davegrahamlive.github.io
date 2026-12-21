@@ -22,6 +22,7 @@ ml('account', '2816980');
 </script>
 
 <style>
+.payment-due{margin:14px 0;padding:14px;border:2px solid #fff000;border-radius:8px;background:#1b202b}.payment-due p{margin:4px 0 10px}.payment-due .button{display:inline-block;padding:10px 16px;border-radius:6px;background:#fff000;color:#111;text-decoration:none;font-weight:800}
 :root {
     --bg: #090b10;
     --panel: #121722;
@@ -389,7 +390,7 @@ td {
             <label for="write-in-request">Don't see your song? Write it in here.</label>
             <textarea id="write-in-request" maxlength="200" rows="2" placeholder="Song title and artist"></textarea>
             <p class="request-note">A write-in counts as one of your 3 song requests.</p>
-            <div class="rule" id="request-rule">You can request up to 3 songs.</div>
+            <div class="rule" id="request-rule">Up to 3 free songs per show. After that, each block of 3 songs is $20.</div>
             <label class="choice" for="newsletter-consent">
                 <input id="newsletter-consent" type="checkbox">
                 Yes, email me occasional show announcements and updates.
@@ -398,6 +399,11 @@ td {
             <div class="ml-embedded ml-request-embedded" data-form="kOe1Kh" aria-hidden="true"></div>
             <p class="request-note" id="newsletter-submit-status" role="status" aria-live="polite"></p>
             <p class="request-note">Requests are not guaranteed. Dave decides whether and when to play them.</p>
+            <div id="payment-due" hidden class="payment-due" role="status" aria-live="polite">
+                <p id="payment-due-text"></p>
+                <a id="venmo-link" class="button" href="https://venmo.com/u/singingmailman" target="_blank" rel="noopener">Pay Dave with Venmo</a>
+                <p class="request-note">Cash is also accepted in the tip bucket. Dave will confirm cash payments in person.</p>
+            </div>
             <form id="request-submit-form">
                 <input type="hidden" name="firstName" id="submit-first-name">
                 <input type="hidden" name="email" id="submit-email">
@@ -592,7 +598,7 @@ submitForm.addEventListener("submit", async event => {
                 website: $("website-field").value,
                 songs: requestSelections.map(item => ({ title: item.song["Song Title"], artist: item.song.Artist })),
                 writeInRequest,
-                contribution: totalRequested >= 4 ? "cash" : "none",
+                contribution: "none",
                 newsletterConsent: wantsNewsletter,
                 submissionKey: pendingSubmissionKey
             })
@@ -603,8 +609,16 @@ submitForm.addEventListener("submit", async event => {
         requestSelections.length = 0;
         $("write-in-request").value = "";
         submitForm.reset();
-        successMessage =
-            "Request received! Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them.";
+        const amountDue = Number(result.amountDue || 0);
+        if (amountDue > 0) {
+            $("payment-due-text").textContent = result.paymentMessage ||
+                "$" + amountDue + " is due for your additional song-request block.";
+            $("payment-due").hidden = false;
+        } else {
+            $("payment-due").hidden = true;
+        }
+        successMessage = result.message ||
+            "Request received! Requests are not guarantees; Dave decides whether and when to play them.";
         updateRequestCart();
         render();
     } catch (error) {
@@ -666,8 +680,8 @@ function updateRequestCart() {
     }
     $('clear-requests').disabled = total === 0;
     $("request-rule").textContent = total === 0
-        ? "You can request up to 3 songs."
-        : total + " of 3 song" + (total === 1 ? "" : "s") + " selected.";
+        ? "Up to 3 free songs per show. After that, each block of 3 songs is $20."
+        : total + " of 3 songs in this submission. The first 3 songs per show are free; each additional block of 3 is $20.";
     updateSubmitState();
 }
 
@@ -678,7 +692,7 @@ function toggleRequest(song) {
         requestSelections.splice(index, 1);
     } else {
         if (requestSelections.length + ($("write-in-request").value.trim() ? 1 : 0) >= 3) {
-            $("submit-status").textContent = "You can request a maximum of 3 songs per show. Remove a song before adding another.";
+            $("submit-status").textContent = "You can submit up to 3 songs at a time. The free allowance and paid blocks are counted across the whole show.";
             return;
         }
         requestSelections.push({ song });
@@ -727,7 +741,7 @@ function addPopupSong(continueShopping) {
     if (!showModeOpen || !activeSongForPopup) return;
     if (requestSelections.some(item => item.song === activeSongForPopup)) return;
     if (requestSelections.length >= 3) {
-        $("submit-status").textContent = "You can request a maximum of 3 songs per show. Remove a song before adding another.";
+        $("submit-status").textContent = "You can submit up to 3 songs at a time. The free allowance and paid blocks are counted across the whole show.";
         return;
     }
     requestSelections.push({ song: activeSongForPopup });
