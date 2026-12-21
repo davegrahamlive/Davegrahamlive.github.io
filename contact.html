@@ -247,10 +247,20 @@ main {
   cursor: pointer;
 }
 
-/* Shared MailerLite email field */
+/* Separate visible newsletter field */
 .email-area { margin-top: 28px; }
 
 .email-label { margin-bottom: 9px; }
+
+/* Keep MailerLite's native form active for its submission handler, but off-screen. */
+#newsletter-signup {
+  position: absolute !important;
+  left: -10000px !important;
+  top: auto !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
 
 /* Hide MailerLite's own button.
    The visible JOIN button below triggers its native submission. */
@@ -477,11 +487,17 @@ footer p { margin: 5px 0; }
 
     </form>
 
-    <!-- MailerLite shared email field -->
+    <!-- Separate visible newsletter email field; submitted through MailerLite below. -->
     <div class="email-area">
       <label class="email-label" for="newsletter-email">NEWSLETTER EMAIL</label>
-      <div class="ml-embedded" id="newsletter-signup" data-form="kOe1Kh"></div>
+      <input type="email"
+             id="newsletter-email"
+             autocomplete="email"
+             placeholder="Email for newsletter updates">
     </div>
+
+    <!-- MailerLite's native form is kept available for its own submission handler. -->
+    <div class="ml-embedded" id="newsletter-signup" data-form="kOe1Kh" aria-hidden="true"></div>
 
     <div class="action-buttons">
       <button type="button"
@@ -614,9 +630,11 @@ footer p { margin: 5px 0; }
   }
 
   function getNewsletterEmail() {
-    const field = document.querySelector('#newsletter-signup input[type="email"]');
-    if (field) field.id = 'newsletter-email';
-    return field;
+    return document.getElementById('newsletter-email');
+  }
+
+  function getMailerLiteEmail() {
+    return document.querySelector('#newsletter-signup input[type="email"]');
   }
 
   function validateEmail(field, message) {
@@ -650,9 +668,14 @@ footer p { margin: 5px 0; }
       return;
     }
 
-    if (!source || !source.value.trim() || target.value.trim()) return;
+    if (!source || !source.value.trim() || source.value.trim() === target.value.trim()) return;
 
-    if (window.confirm('Copy email from ' + sourceLabel + ' field?')) {
+    const destinationLabel = target.id === 'booking-email' ? 'Booking' : 'Newsletter';
+    const question = target.value.trim()
+      ? 'Replace the ' + destinationLabel + ' email with the address from the ' + sourceLabel + ' field?'
+      : 'Copy email from ' + sourceLabel + ' field?';
+
+    if (window.confirm(question)) {
       target.value = source.value.trim();
       target.dispatchEvent(new Event('input', { bubbles: true }));
       target.dispatchEvent(new Event('change', { bubbles: true }));
@@ -699,10 +722,11 @@ footer p { margin: 5px 0; }
   mailingButton.addEventListener('click', function () {
     mailingStatus.textContent = '';
 
-    const mailerLiteEmail = getNewsletterEmail();
-    const email = validateEmail(mailerLiteEmail, 'Please enter a valid newsletter email address.');
+    const visibleNewsletterEmail = getNewsletterEmail();
+    const email = validateEmail(visibleNewsletterEmail, 'Please enter a valid newsletter email address.');
     if (!email) return;
 
+    const mailerLiteEmail = getMailerLiteEmail();
     const form = document.querySelector('#newsletter-signup form');
 
     if (!form || !mailerLiteEmail) {
