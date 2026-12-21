@@ -1,12 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="canonical" href="https://davegrahamlive.com/contact.html">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contact | Dave Graham Live</title>
 <meta name="description" content="Get in touch with Dave Graham Live about live music for weddings, private parties, corporate events and venues throughout New Hampshire, or join the mailing list for show updates.">
 
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dave Graham Live">
+<meta property="og:title" content="Contact & Booking | Dave Graham Live">
+<meta property="og:description" content="Contact Dave Graham Live about live music for weddings, private parties, corporate events and venues throughout New Hampshire.">
+<meta property="og:url" content="https://davegrahamlive.com/contact.html">
+<meta property="og:image" content="https://davegrahamlive.com/LOGO3.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Contact & Booking | Dave Graham Live">
+<meta name="twitter:description" content="Contact Dave Graham Live about live music for weddings, private parties, corporate events and venues throughout New Hampshire.">
+<meta name="twitter:image" content="https://davegrahamlive.com/LOGO3.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -179,7 +188,6 @@ main {
 
 .contact-panel input,
 .contact-panel textarea,
-.contact-panel select,
 .ml-embedded input[type="email"] {
   width: 100% !important;
   min-height: 50px;
@@ -194,7 +202,6 @@ main {
 
 .contact-panel input:focus,
 .contact-panel textarea:focus,
-.contact-panel select:focus,
 .ml-embedded input[type="email"]:focus {
   outline: none;
   border-color: var(--blue) !important;
@@ -206,14 +213,8 @@ main {
   color: #858d9b !important;
 }
 
-.contact-panel select {
-  appearance: none;
-  cursor: pointer;
-}
-.contact-panel select option { background: var(--field); color: var(--white); }
-
 .contact-panel textarea {
-  min-height: 150px;
+  min-height: 190px;
   resize: vertical;
   line-height: 1.6;
 }
@@ -246,10 +247,20 @@ main {
   cursor: pointer;
 }
 
-/* Shared MailerLite email field */
+/* Separate visible newsletter field */
 .email-area { margin-top: 28px; }
 
 .email-label { margin-bottom: 9px; }
+
+/* Keep MailerLite's native form active for its submission handler, but off-screen. */
+#newsletter-signup {
+  position: absolute !important;
+  left: -10000px !important;
+  top: auto !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+}
 
 /* Hide MailerLite's own button.
    The visible JOIN button below triggers its native submission. */
@@ -420,7 +431,6 @@ footer p { margin: 5px 0; }
   <div class="intro">
     <p><strong>Whether you're planning an event or simply want to stay in the loop, you're in the right place.</strong></p>
     <p>Tell me about your event, ask about availability or pricing, or sign up for occasional Dave Graham Live updates. You can do either or both.</p>
-    <p><strong>Prefer to text?</strong> <a href="sms:+16032193778" style="color:var(--yellow);font-weight:800;">Text Dave: 603-219-3778</a></p>
   </div>
 
   <section class="contact-panel">
@@ -428,7 +438,7 @@ footer p { margin: 5px 0; }
     <h2 class="message-heading">TELL ME ABOUT YOUR EVENT</h2>
 
     <p class="message-prompt">
-      Planning an event? Share as much detail as you can using the fields below—date, location, event type, guest count, and what you have in mind. Already had Dave perform? You can also use this form to share a few words about your experience. With your permission, your comments may be featured on the website or social media.
+      Planning an event? Helpful details include the date, location, approximate hours, type of event, expected crowd, and any special requests. Already had Dave perform? You can also share a few words about your experience. With your permission, your comments may be featured on the website or social media.
     </p>
 
     <!-- Formspree event inquiry -->
@@ -438,45 +448,11 @@ footer p { margin: 5px 0; }
 
       <input type="hidden" name="_subject" value="New Dave Graham Live Website Inquiry">
       <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
-      <input type="hidden" id="inquiry-email" name="email">
 
       <div class="field">
-        <label for="event-type">TYPE OF EVENT</label>
-        <select id="event-type" name="event_type">
-          <option value="">Select an event type (optional)</option>
-          <option>Birthday party</option>
-          <option>Anniversary party</option>
-          <option>Wedding</option>
-          <option>Company or corporate event</option>
-          <option>Restaurant, bar, or club</option>
-          <option>Community event or Old Home Day</option>
-          <option>Cookout or private party</option>
-          <option>Other</option>
-        </select>
-      </div>
-
-      <div class="field">
-        <label for="event-date">EVENT DATE</label>
-        <input type="date" id="event-date" name="event_date">
-      </div>
-
-      <div class="field">
-        <label for="event-location">EVENT LOCATION</label>
-        <input type="text" id="event-location" name="event_location"
-               placeholder="Town, venue, or address">
-      </div>
-
-      <div class="field">
-        <label for="attendance">APPROXIMATE NUMBER OF GUESTS</label>
-        <input type="number" id="attendance" name="approximate_attendance"
-               min="1" max="100000" placeholder="Optional">
-      </div>
-
-      <div class="field">
-        <label for="message">TELL ME A LITTLE MORE</label>
         <textarea id="message"
                   name="message"
-                  placeholder="Approximate hours, music or entertainment preferences, special requests, budget, or anything else you'd like me to know. If you're sharing feedback about a past show, I'd love to hear that too..."
+                  placeholder="Tell me about your event and what you have in mind for entertainment—or share a few words about a past show..."
                   required></textarea>
       </div>
 
@@ -497,6 +473,11 @@ footer p { margin: 5px 0; }
       </div>
 
       <div class="field">
+        <label for="booking-email">BOOKING EMAIL *</label>
+        <input type="email" id="booking-email" name="email" autocomplete="email" placeholder="Email for event inquiries" required>
+      </div>
+
+      <div class="field">
         <label for="phone">PHONE NUMBER (OPTIONAL)</label>
         <input type="tel"
                id="phone"
@@ -506,11 +487,17 @@ footer p { margin: 5px 0; }
 
     </form>
 
-    <!-- MailerLite shared email field -->
+    <!-- Separate visible newsletter email field; submitted through MailerLite below. -->
     <div class="email-area">
-      <label class="email-label">EMAIL ADDRESS *</label>
-      <div class="ml-embedded" data-form="kOe1Kh"></div>
+      <label class="email-label" for="newsletter-email">NEWSLETTER EMAIL</label>
+      <input type="email"
+             id="newsletter-email"
+             autocomplete="email"
+             placeholder="Email for newsletter updates">
     </div>
+
+    <!-- MailerLite's native form is kept available for its own submission handler. -->
+    <div class="ml-embedded" id="newsletter-signup" data-form="kOe1Kh" aria-hidden="true"></div>
 
     <div class="action-buttons">
       <button type="button"
@@ -638,38 +625,71 @@ footer p { margin: 5px 0; }
   const inquiryStatus = document.getElementById('inquiry-status');
   const mailingStatus = document.getElementById('mailing-status');
 
-  function getEmail() {
-    return document.querySelector('.ml-embedded input[type="email"]');
+  function getBookingEmail() {
+    return document.getElementById('booking-email');
   }
 
-  function validateEmail() {
-    const email = getEmail();
+  function getNewsletterEmail() {
+    return document.getElementById('newsletter-email');
+  }
 
-    if (!email || !email.value.trim() || !email.checkValidity()) {
-      if (email) {
-        email.setCustomValidity('Please enter a valid email address.');
-        email.reportValidity();
-        email.setCustomValidity('');
+  function getMailerLiteEmail() {
+    return document.querySelector('#newsletter-signup input[type="email"]');
+  }
+
+  function validateEmail(field, message) {
+    if (!field || !field.value.trim() || !field.checkValidity()) {
+      if (field) {
+        field.setCustomValidity(message);
+        field.reportValidity();
+        field.setCustomValidity('');
       } else {
         mailingStatus.textContent =
-          'The email signup form is still loading. Please wait a moment and try again.';
+          'The newsletter signup form is still loading. Please wait a moment and try again.';
       }
       return null;
     }
-
-    return email.value.trim();
+    return field.value.trim();
   }
+
+  /* Offer to copy an address only when the destination field is empty. */
+  document.addEventListener('focusin', function (event) {
+    const target = event.target;
+    let source = null;
+    let sourceLabel = '';
+
+    if (target && target.id === 'booking-email') {
+      source = getNewsletterEmail();
+      sourceLabel = 'Newsletter';
+    } else if (target && target.matches && target.matches('#newsletter-signup input[type="email"]')) {
+      source = getBookingEmail();
+      sourceLabel = 'Booking';
+    } else {
+      return;
+    }
+
+    if (!source || !source.value.trim() || source.value.trim() === target.value.trim()) return;
+
+    const destinationLabel = target.id === 'booking-email' ? 'Booking' : 'Newsletter';
+    const question = target.value.trim()
+      ? 'Replace the ' + destinationLabel + ' email with the address from the ' + sourceLabel + ' field?'
+      : 'Copy email from ' + sourceLabel + ' field?';
+
+    if (window.confirm(question)) {
+      target.value = source.value.trim();
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+      target.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  });
 
   /* Formspree event inquiry */
   inquiryButton.addEventListener('click', async function () {
     inquiryStatus.textContent = '';
     mailingStatus.textContent = '';
 
-    const email = validateEmail();
+    const email = validateEmail(getBookingEmail(), 'Please enter a valid booking email address.');
 
     if (!email || !inquiryForm.reportValidity()) return;
-
-    document.getElementById('inquiry-email').value = email;
 
     inquiryButton.disabled = true;
     inquiryButton.textContent = 'SENDING...';
@@ -702,11 +722,12 @@ footer p { margin: 5px 0; }
   mailingButton.addEventListener('click', function () {
     mailingStatus.textContent = '';
 
-    const email = validateEmail();
+    const visibleNewsletterEmail = getNewsletterEmail();
+    const email = validateEmail(visibleNewsletterEmail, 'Please enter a valid newsletter email address.');
     if (!email) return;
 
-    const form = document.querySelector('.ml-embedded form');
-    const mailerLiteEmail = getEmail();
+    const mailerLiteEmail = getMailerLiteEmail();
+    const form = document.querySelector('#newsletter-signup form');
 
     if (!form || !mailerLiteEmail) {
       mailingStatus.textContent =
