@@ -429,13 +429,15 @@ td {
             <label for="guest-email">Email address</label>
             <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
             <div class="rule" id="request-rule">3 songs per person per show. Each additional block of 3 costs $20.</div>
-            <label for="payment-method">Payment method, if you need an additional block</label>
-            <select id="payment-method">
-                <option value="none">No additional block</option>
-                <option value="venmo">Venmo</option>
-                <option value="cash">Cash in Dave’s tip bucket</option>
-            </select>
-            <p class="request-note">If this request needs a paid block, it stays pending until Dave confirms the $20 payment. For Venmo, include the request code shown after submission in the payment note. For the tip bucket, give Dave that code after adding the cash. Payment does not guarantee a song will be performed.</p>
+            <div id="payment-method-picker" hidden>
+                <label for="payment-method">Choose how you’ll pay for the additional 3-song block</label>
+                <select id="payment-method">
+                    <option value="">Choose a payment method</option>
+                    <option value="venmo">Venmo</option>
+                    <option value="cash">Cash in Dave’s tip bucket</option>
+                </select>
+                <p class="request-note">This $20 block will stay pending until Dave confirms payment in the Admin dashboard. For Venmo, include the request code shown after submission in the payment note. For the tip bucket, give Dave that code after adding the cash. Payment does not guarantee a song will be performed.</p>
+            </div>
             <p class="rule" id="payment-due" role="status" aria-live="polite" hidden></p>
             <p class="request-note" id="venmo-payment-link" hidden>Pay Dave on Venmo: <a href="https://venmo.com/u/singingmailman" target="_blank" rel="noopener noreferrer">@singingmailman</a>. Add the request code above to the payment note.</p>
             <label class="choice" for="newsletter-consent">
@@ -564,6 +566,7 @@ const submitForm = $("request-submit-form");
 let submissionPending = false;
 let pendingSubmissionKey = null;
 let showModeOpen = false;
+let paymentChoiceRequired = false;
 
 function updateSubmitState() {
     const name = $("guest-name").value.trim();
@@ -622,7 +625,12 @@ submitForm.addEventListener("submit", async event => {
         ? "Your email has been sent to MailerLite for signup."
         : "";
     pendingSubmissionKey = pendingSubmissionKey || crypto.randomUUID();
-    const paymentMethod = $("payment-method").value;
+    const paymentMethod = paymentChoiceRequired ? $("payment-method").value : "none";
+    if (paymentChoiceRequired && !paymentMethod) {
+        $("submit-status").textContent = "Choose Venmo or cash in Dave’s tip bucket to request the additional block.";
+        $("payment-method").focus();
+        return;
+    }
     submissionPending = true;
     submitButton.disabled = true;
     $("submit-status").textContent = "Sending your request…";
@@ -641,11 +649,20 @@ submitForm.addEventListener("submit", async event => {
             })
         });
         const result = await response.json();
+        if (response.status === 402 && !paymentChoiceRequired) {
+            paymentChoiceRequired = true;
+            $("payment-method-picker").hidden = false;
+            $("submit-status").textContent = "You’ve used your 3 free songs for this show. Choose a payment method for the next 3-song block, then submit again. Dave must confirm payment in the Admin dashboard before it can be accepted.";
+            $("payment-method").focus();
+            return;
+        }
         if (!response.ok || !result.ok) throw new Error(result.error || "Your request could not be submitted.");
         pendingSubmissionKey = null;
         requestSelections.length = 0;
+        paymentChoiceRequired = false;
         submitForm.reset();
-        $("payment-method").value = "none";
+        $("payment-method-picker").hidden = true;
+        $("payment-method").value = "";
         const amountDue = Number(result.amountDue || 0);
         const paymentNotice = $("payment-due");
         if (amountDue > 0) {
@@ -886,7 +903,12 @@ function applyShowMode(enabled) {
   $("request-submit-form").hidden = !showModeOpen;
   // Clear an in-progress guest cart only when the server closes Show Mode.
   // Repeated catalog/status updates must not discard selections.
-  if (wasShowModeOpen && !showModeOpen) requestSelections.length = 0;
+  if (wasShowModeOpen && !showModeOpen) {
+    requestSelections.length = 0;
+    paymentChoiceRequired = false;
+    $("payment-method-picker").hidden = true;
+    $("payment-method").value = "";
+  }
   updateRequestCart();
   render();
 }
