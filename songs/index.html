@@ -586,7 +586,11 @@ function updateSubmitState() {
         else if (!showModeOpen) $("submit-status").textContent = "Song requests are currently closed.";
         else $("submit-status").textContent = "Complete the required fields to send your request.";
     } else {
-        $("submit-status").textContent = "Ready to send your request to Dave.";
+        $("submit-status").textContent = paymentChoiceRequired
+            ? ($("payment-method").value
+                ? "Ready to submit the additional block. Dave must confirm payment in the Admin dashboard before it can be accepted."
+                : "Choose Venmo or cash in Dave’s tip bucket to request the additional block.")
+            : "Ready to send your request to Dave.";
     }
 }
 
@@ -688,6 +692,7 @@ submitForm.addEventListener("submit", async event => {
 
 $("guest-name").addEventListener("input", updateSubmitState);
 $("guest-email").addEventListener("input", updateSubmitState);
+$("payment-method").addEventListener("change", updateSubmitState);
 
 
 function updateRequestCart() {
