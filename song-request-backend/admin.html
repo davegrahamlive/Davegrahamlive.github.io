@@ -22,7 +22,7 @@
     <div class="row"><input id="email" type="email" autocomplete="email" placeholder="Email address"><button id="send-link">Send sign-in link</button></div>
     <p id="login-status" class="status"></p>
     <div style="margin-top:18px">
-      <p><strong>Already received your sign-in email?</strong> In Mail, touch and hold the “Sign in” link, choose Copy Link, return here, and paste it below. Do not open the link in Safari.</p>
+      <p><strong>Already received your sign-in email?</strong> In Mail, touch and hold the “Sign in” link, choose Copy Link, return here, and paste it below. Copying does not use the link. Do not tap or open it first; sign-in links can only be used once.</p>
       <textarea id="magic-link" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste the sign-in link copied from your email"></textarea>
       <div class="row" style="margin-top:8px"><button id="complete-link" type="button" class="secondary">Complete sign-in in this app</button></div>
       <p id="paste-status" class="status"></p>
@@ -141,12 +141,21 @@ $("complete-link").addEventListener("click",async()=>{
   message("paste-status","Verifying your secure sign-in link…");
   try{
     const parsed=new URL(raw);
-    const tokenHash=parsed.searchParams.get("token_hash")||parsed.searchParams.get("token");
+    const tokenHash=parsed.searchParams.get("token_hash");
+    const token=parsed.searchParams.get("token");
     const type=parsed.searchParams.get("type")||"magiclink";
-    if(!tokenHash)throw new Error("That link does not contain a sign-in token. In Mail, touch and hold the Sign in link and choose Copy Link.");
-    if(type!=="magiclink")throw new Error("This is not a magic sign-in link. Request a fresh link from this page.");
-    const {error}=await supabase.auth.verifyOtp({token_hash:tokenHash,type:"magiclink"});
-    if(error)throw error;
+    if(!tokenHash&&!token)throw new Error("That link does not contain a sign-in token. In Mail, touch and hold the Sign in link and choose Copy Link.");
+    if(type!=="magiclink"&&type!=="email")throw new Error("This is not a magic sign-in link. Request a fresh link from this page.");
+    const email=$("email").value.trim().toLowerCase();
+    if(email!=="davegrahamlive@gmail.com")throw new Error("Enter your authorized admin email above, then paste the copied link again.");
+    const result=tokenHash
+      ? await supabase.auth.verifyOtp({token_hash:tokenHash,type:"magiclink"})
+      : await supabase.auth.verifyOtp({email,token,type:"magiclink"});
+    if(result.error){
+      const detail=String(result.error.message||"").toLowerCase();
+      if(detail.includes("expired")||detail.includes("invalid")||detail.includes("token not found"))throw new Error("This sign-in link has already been opened or has expired. Copying alone does not use it. Request a fresh link and paste it without opening it.");
+      throw result.error;
+    }
     $("magic-link").value="";
     message("paste-status","Sign-in successful. Opening your Admin dashboard…");
     await start();
