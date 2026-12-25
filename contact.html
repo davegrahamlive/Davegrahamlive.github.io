@@ -652,6 +652,9 @@ footer p { margin: 5px 0; }
     if (target && target.id === 'booking-email') {
       source = getNewsletterEmail();
       sourceLabel = 'Newsletter';
+    } else if (target && target.id === 'newsletter-email') {
+      source = getBookingEmail();
+      sourceLabel = 'Booking';
     } else if (target && target.matches && target.matches('#newsletter-signup input[type="email"]')) {
       source = getBookingEmail();
       sourceLabel = 'Booking';
