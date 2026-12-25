@@ -437,6 +437,7 @@ td {
             </select>
             <p class="request-note">If this request needs a paid block, it stays pending until Dave confirms the $20 payment. For Venmo, include the request code shown after submission in the payment note. For the tip bucket, give Dave that code after adding the cash. Payment does not guarantee a song will be performed.</p>
             <p class="rule" id="payment-due" role="status" aria-live="polite" hidden></p>
+            <p class="request-note" id="venmo-payment-link" hidden>Pay Dave on Venmo: <a href="https://venmo.com/u/singingmailman" target="_blank" rel="noopener noreferrer">@singingmailman</a>. Add the request code above to the payment note.</p>
             <label class="choice" for="newsletter-consent">
                 <input id="newsletter-consent" type="checkbox">
                 Yes, email me occasional show announcements and updates.
@@ -621,6 +622,7 @@ submitForm.addEventListener("submit", async event => {
         ? "Your email has been sent to MailerLite for signup."
         : "";
     pendingSubmissionKey = pendingSubmissionKey || crypto.randomUUID();
+    const paymentMethod = $("payment-method").value;
     submissionPending = true;
     submitButton.disabled = true;
     $("submit-status").textContent = "Sending your request…";
@@ -633,7 +635,7 @@ submitForm.addEventListener("submit", async event => {
                 email,
                 website: $("website-field").value,
                 songs: requestSelections.map(item => ({ title: item.song["Song Title"], artist: item.song.Artist })),
-                contribution: $("payment-method").value,
+                contribution: paymentMethod,
                 newsletterConsent: wantsNewsletter,
                 submissionKey: pendingSubmissionKey
             })
@@ -649,9 +651,11 @@ submitForm.addEventListener("submit", async event => {
         if (amountDue > 0) {
             paymentNotice.textContent = result.paymentMessage || "Payment is pending. Dave must confirm receipt before this paid block can be used.";
             paymentNotice.hidden = false;
+            $("venmo-payment-link").hidden = paymentMethod !== "venmo";
         } else {
             paymentNotice.textContent = "";
             paymentNotice.hidden = true;
+            $("venmo-payment-link").hidden = true;
         }
         $("submit-status").textContent = result.message ||
             "Request received. Dave decides whether and when to play each song.";
