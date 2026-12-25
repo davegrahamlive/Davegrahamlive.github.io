@@ -418,7 +418,7 @@ td {
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
-        <p>Select up to 3 songs, enter your first name and email address, and send your request to Dave. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded.</p>
+        <p>Submit up to 3 songs at a time. Each person gets 3 songs per show; use the same email for every request. After that, each $20 payment unlocks 3 more songs. Dave confirms payments and decides which songs to perform. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
@@ -428,7 +428,15 @@ td {
             <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
             <label for="guest-email">Email address</label>
             <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
-            <div class="rule" id="request-rule">You can request up to 3 songs.</div>
+            <div class="rule" id="request-rule">3 songs per person per show. Each additional block of 3 costs $20.</div>
+            <label for="payment-method">Payment method, if you need an additional block</label>
+            <select id="payment-method">
+                <option value="none">No additional block</option>
+                <option value="venmo">Venmo</option>
+                <option value="cash">Cash in Dave’s tip bucket</option>
+            </select>
+            <p class="request-note">If this request needs a paid block, it stays pending until Dave confirms the $20 payment. For Venmo, include the request code shown after submission in the payment note. For the tip bucket, give Dave that code after adding the cash. Payment does not guarantee a song will be performed.</p>
+            <p class="rule" id="payment-due" role="status" aria-live="polite" hidden></p>
             <label class="choice" for="newsletter-consent">
                 <input id="newsletter-consent" type="checkbox">
                 Yes, email me occasional show announcements and updates.
@@ -570,7 +578,7 @@ function updateSubmitState() {
         if (!name) $("submit-status").textContent = "Enter your first name to continue.";
         else if (!validEmail) $("submit-status").textContent = "Enter a valid email address to continue.";
         else if (count === 0) $("submit-status").textContent = "Choose at least one song.";
-        else if (count > 3) $("submit-status").textContent = "You can request a maximum of 3 songs per show.";
+        else if (count > 3) $("submit-status").textContent = "Submit up to 3 songs at a time.";
         else if (!showModeOpen) $("submit-status").textContent = "Song requests are currently closed.";
         else $("submit-status").textContent = "Complete the required fields to send your request.";
     } else {
@@ -625,7 +633,7 @@ submitForm.addEventListener("submit", async event => {
                 email,
                 website: $("website-field").value,
                 songs: requestSelections.map(item => ({ title: item.song["Song Title"], artist: item.song.Artist })),
-                contribution: "none",
+                contribution: $("payment-method").value,
                 newsletterConsent: wantsNewsletter,
                 submissionKey: pendingSubmissionKey
             })
@@ -635,8 +643,18 @@ submitForm.addEventListener("submit", async event => {
         pendingSubmissionKey = null;
         requestSelections.length = 0;
         submitForm.reset();
-        $("submit-status").textContent =
-            "Request received! Thanks for sending Dave your song request. Requests are not guarantees; Dave decides whether and when to play them.";
+        $("payment-method").value = "none";
+        const amountDue = Number(result.amountDue || 0);
+        const paymentNotice = $("payment-due");
+        if (amountDue > 0) {
+            paymentNotice.textContent = result.paymentMessage || "Payment is pending. Dave must confirm receipt before this paid block can be used.";
+            paymentNotice.hidden = false;
+        } else {
+            paymentNotice.textContent = "";
+            paymentNotice.hidden = true;
+        }
+        $("submit-status").textContent = result.message ||
+            "Request received. Dave decides whether and when to play each song.";
         updateRequestCart();
         render();
     } catch (error) {
@@ -675,8 +693,8 @@ function updateRequestCart() {
     $('clear-requests').disabled = requestSelections.length === 0;
     const count = requestSelections.length;
     $("request-rule").textContent = count === 0
-        ? "You can request up to 3 songs."
-        : count + " song" + (count === 1 ? "" : "s") + " selected.";
+        ? "Up to 3 songs per submission. The free limit is 3 songs per person per show; each additional block of 3 costs $20."
+        : count + " song" + (count === 1 ? "" : "s") + " selected (up to 3 per submission).";
     updateSubmitState();
 }
 

@@ -1,0 +1,150 @@
+alter table public.requests
+  drop constraint if exists requests_contribution_type_check;
+
+alter table public.requests
+  add constraint requests_contribution_type_check
+  check (contribution_type = any (array['none'::text, 'cash'::text, 'venmo'::text]));
+
+create or replace function public.submit_song_request(
+  p_first_name text,
+  p_email_hash text,
+  p_email text,
+  p_newsletter_consent boolean,
+  p_contribution_type text,
+  p_write_in_request text,
+  p_songs jsonb,
+  p_submission_key uuid,
+  p_show_started_at timestamp with time zone
+)
+returns jsonb
+language plpgsql
+set search_path to 'public', 'pg_temp'
+as $function$
+declare
+  v_existing public.requests%rowtype;
+  v_request_id uuid;
+  v_total integer := 0;
+  v_paid_blocks integer := 0;
+  v_pending_blocks integer := 0;
+  v_unlocked integer := 3;
+  v_new_total integer := 0;
+  v_new_blocks integer := 0;
+  v_amount_due integer := 0;
+  v_last_submitted timestamptz;
+  v_payment_method text := case when p_contribution_type in ('venmo', 'cash') then p_contribution_type else 'none' end;
+  v_song_count integer := jsonb_array_length(coalesce(p_songs, '[]'::jsonb))
+    + case when nullif(trim(coalesce(p_write_in_request, '')), '') is null then 0 else 1 end;
+begin
+  if p_submission_key is null or p_email_hash is null or p_email_hash = '' or p_show_started_at is null then
+    return jsonb_build_object('ok', false, 'status', 400, 'error', 'Please retry your submission.');
+  end if;
+  if v_song_count < 1 or v_song_count > 3 then
+    return jsonb_build_object('ok', false, 'status', 400, 'error', 'Submit between 1 and 3 songs at a time.');
+  end if;
+
+  select * into v_existing
+  from public.requests
+  where submission_key = p_submission_key
+  limit 1;
+
+  if found then
+    return jsonb_build_object(
+      'ok', true,
+      'requestId', v_existing.id,
+      'paymentStatus', v_existing.payment_status,
+      'amountDue', v_existing.payment_amount
+    );
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(p_email_hash || '|' || p_show_started_at::text, 0));
+
+  select * into v_existing
+  from public.requests
+  where submission_key = p_submission_key
+  limit 1;
+
+  if found then
+    return jsonb_build_object(
+      'ok', true,
+      'requestId', v_existing.id,
+      'paymentStatus', v_existing.payment_status,
+      'amountDue', v_existing.payment_amount
+    );
+  end if;
+
+  select
+    coalesce(sum(requested_song_count), 0),
+    coalesce(sum(payment_blocks) filter (where payment_status in ('paid_venmo', 'paid_bucket', 'waived')), 0),
+    coalesce(sum(payment_blocks) filter (where payment_status = 'pending'), 0),
+    max(submitted_at)
+  into v_total, v_paid_blocks, v_pending_blocks, v_last_submitted
+  from public.requests
+  where email_hash = p_email_hash and show_started_at = p_show_started_at;
+
+  if v_pending_blocks > 0 then
+    return jsonb_build_object(
+      'ok', false,
+      'status', 409,
+      'error', 'Your previous paid block is waiting for Dave to confirm payment. Please wait before sending more requests.'
+    );
+  end if;
+
+  if v_last_submitted is not null and v_last_submitted > now() - interval '30 seconds' then
+    return jsonb_build_object('ok', false, 'status', 429, 'error', 'Please wait 30 seconds between song-request submissions.');
+  end if;
+
+  v_unlocked := 3 + 3 * v_paid_blocks;
+  v_new_total := v_total + v_song_count;
+
+  if v_new_total > v_unlocked then
+    v_new_blocks := ceil((v_new_total - v_unlocked)::numeric / 3)::integer;
+    if v_payment_method = 'none' then
+      return jsonb_build_object(
+        'ok', false,
+        'status', 402,
+        'error', 'You have used your 3 songs for this show. Choose Venmo or Dave’s tip bucket to request the next $20 block of 3 songs.'
+      );
+    end if;
+  end if;
+
+  v_amount_due := v_new_blocks * 20;
+
+  insert into public.requests (
+    first_name, contribution_type, contribution_note, write_in_request, status,
+    newsletter_consent, email, submission_key, email_hash, show_started_at,
+    requested_song_count, payment_status, payment_amount, payment_blocks
+  )
+  values (
+    trim(p_first_name),
+    case when v_new_blocks > 0 then v_payment_method else 'none' end,
+    case
+      when v_new_blocks > 0 and v_payment_method = 'cash' then 'Tip bucket payment pending — Dave must confirm receipt.'
+      when v_new_blocks > 0 and v_payment_method = 'venmo' then 'Venmo payment pending — Dave must confirm receipt using the request code.'
+      else 'None'
+    end,
+    nullif(trim(coalesce(p_write_in_request, '')), ''),
+    'New',
+    coalesce(p_newsletter_consent, false),
+    case when coalesce(p_newsletter_consent, false) then p_email else null end,
+    p_submission_key,
+    p_email_hash,
+    p_show_started_at,
+    v_song_count,
+    case when v_new_blocks > 0 then 'pending' else 'free' end,
+    v_amount_due,
+    v_new_blocks
+  )
+  returning id into v_request_id;
+
+  insert into public.request_songs (request_id, song_title, artist, sort_order)
+  select v_request_id, item->>'song_title', item->>'artist', coalesce((item->>'sort_order')::smallint, ordinality::smallint)
+  from jsonb_array_elements(coalesce(p_songs, '[]'::jsonb)) with ordinality as songs(item, ordinality);
+
+  return jsonb_build_object(
+    'ok', true,
+    'requestId', v_request_id,
+    'paymentStatus', case when v_new_blocks > 0 then 'pending' else 'free' end,
+    'amountDue', v_amount_due
+  );
+end;
+$function$;
