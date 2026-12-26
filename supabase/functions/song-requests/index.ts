@@ -218,7 +218,7 @@ Deno.serve(async (req: Request) => {
         const pushTitleText = firstName + " requested: " + songsText;
         const pushTitle = pushTitleText.length > 120 ? pushTitleText.slice(0, 119) + "…" : pushTitleText;
         const payMethod = contribution === "venmo" ? "Venmo" : "tip bucket";
-        const pushBody = amountDue > 0 ? "$" + amountDue + " pending · " + payMethod + " · code " + requestCode : "Tap to review on the dashboard.";
+        const pushBody = amountDue > 0 ? songsText + " — $" + amountDue + " pending · " + payMethod + " · code " + requestCode : songsText;
         const pushResponse = await fetch(`${SUPABASE_URL}/functions/v1/song-request-push?action=send`, {
           method: "POST", headers: { "Content-Type": "application/json", "apikey": PUBLISHABLE_KEY, "x-internal-secret": SECRET_KEY },
           body: JSON.stringify({ title: pushTitle, body: pushBody, requestId: result.requestId }),
