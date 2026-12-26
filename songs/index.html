@@ -39,11 +39,18 @@ ml('account', '2816980');
 }
 
 html {
+    width: 100%;
+    overflow-x: hidden;
     scroll-behavior: smooth;
     scroll-padding-top: 110px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
 
 body {
+    width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
     margin: 0;
     background: var(--bg);
     color: var(--white);
@@ -369,13 +376,28 @@ td {
     }
 
     table {
+        width: 100%;
+        table-layout: fixed;
         font-size: 12px;
     }
 
     th,
     td {
         padding: 8px 6px;
+        overflow-wrap: anywhere;
     }
+
+    th:nth-child(1),
+    td:nth-child(1) { width: 34%; }
+
+    th:nth-child(2),
+    td:nth-child(2) { width: 24%; }
+
+    th:nth-child(4),
+    td:nth-child(4) { width: 18%; }
+
+    th:nth-child(5),
+    td:nth-child(5) { width: 24%; }
 
     th:nth-child(3),
     td:nth-child(3) {
