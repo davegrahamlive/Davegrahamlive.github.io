@@ -215,10 +215,13 @@ Deno.serve(async (req: Request) => {
         : "";
       try {
         const songsText = [...normalized.map(s => s.song_title), ...(writeInRequest ? [writeInRequest] : [])].join(", ");
-        const pushBody = amountDue > 0 ? "$" + amountDue + " PENDING (" + contribution + ", code " + requestCode + "): " + firstName + " requested: " + songsText : firstName + " requested: " + songsText;
+        const pushTitleText = firstName + " requested: " + songsText;
+        const pushTitle = pushTitleText.length > 120 ? pushTitleText.slice(0, 119) + "…" : pushTitleText;
+        const payMethod = contribution === "venmo" ? "Venmo" : "tip bucket";
+        const pushBody = amountDue > 0 ? "$" + amountDue + " pending · " + payMethod + " · code " + requestCode : "Tap to review on the dashboard.";
         const pushResponse = await fetch(`${SUPABASE_URL}/functions/v1/song-request-push?action=send`, {
           method: "POST", headers: { "Content-Type": "application/json", "apikey": PUBLISHABLE_KEY, "x-internal-secret": SECRET_KEY },
-          body: JSON.stringify({ title: "New song request", body: pushBody, requestId: result.requestId }),
+          body: JSON.stringify({ title: pushTitle, body: pushBody, requestId: result.requestId }),
         });
         const pushResult = await pushResponse.json().catch(() => ({}));
         if (!pushResponse.ok || pushResult.ok !== true || Number(pushResult.sent || 0) < 1) {
