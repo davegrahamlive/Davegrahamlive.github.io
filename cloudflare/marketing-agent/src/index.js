@@ -31,6 +31,7 @@ async function supabaseRequest(env, path, options = {}) {
     ...options,
     headers: {
       "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
       "content-type": "application/json",
       "accept": "application/json",
       ...(options.headers || {})
