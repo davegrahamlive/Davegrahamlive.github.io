@@ -70,6 +70,15 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/health") {
+      let supabaseConnection = "not_tested";
+      if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
+        try {
+          await supabaseRequest(env, "dgl_marketing_queue?select=id&limit=1");
+          supabaseConnection = "connected";
+        } catch {
+          supabaseConnection = "failed";
+        }
+      }
       return json({
         ok: true,
         service: env.APP_NAME || "Dave Graham Live Marketing Agent",
@@ -79,6 +88,7 @@ export default {
           supabase_service_role_key_present: Boolean(env.SUPABASE_SERVICE_ROLE_KEY),
           agent_secret_present: Boolean(env.AGENT_SECRET)
         },
+        supabase_connection: supabaseConnection,
         publishing_enabled: false,
         timestamp: new Date().toISOString()
       }, 200, origin);
