@@ -74,6 +74,11 @@ export default {
         ok: true,
         service: env.APP_NAME || "Dave Graham Live Marketing Agent",
         mode: "queue-api",
+        configuration: {
+          supabase_url_present: Boolean(env.SUPABASE_URL),
+          supabase_service_role_key_present: Boolean(env.SUPABASE_SERVICE_ROLE_KEY),
+          agent_secret_present: Boolean(env.AGENT_SECRET)
+        },
         publishing_enabled: false,
         timestamp: new Date().toISOString()
       }, 200, origin);
