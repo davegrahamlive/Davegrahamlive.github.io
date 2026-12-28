@@ -1,6 +1,7 @@
 name = "dgl-marketing-agent"
 main = "src/index.js"
 compatibility_date = "2026-12-28"
+keep_vars = true
 
 [vars]
 APP_NAME = "Dave Graham Live Marketing Agent"
