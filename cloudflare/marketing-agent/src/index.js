@@ -71,12 +71,15 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/health") {
       let supabaseConnection = "not_tested";
+      let supabaseConnectionError = null;
       if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
         try {
           await supabaseRequest(env, "dgl_marketing_queue?select=id&limit=1");
           supabaseConnection = "connected";
-        } catch {
+        } catch (error) {
           supabaseConnection = "failed";
+          const match = String(error.message || "").match(/Supabase returned (\\d{3})/);
+          supabaseConnectionError = match ? `HTTP ${match[1]}` : "Network or configuration error";
         }
       }
       return json({
@@ -89,6 +92,7 @@ export default {
           agent_secret_present: Boolean(env.AGENT_SECRET)
         },
         supabase_connection: supabaseConnection,
+        supabase_connection_error: supabaseConnectionError,
         publishing_enabled: false,
         timestamp: new Date().toISOString()
       }, 200, origin);
