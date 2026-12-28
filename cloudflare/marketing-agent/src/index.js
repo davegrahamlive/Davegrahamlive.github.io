@@ -72,14 +72,20 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") {
       let supabaseConnection = "not_tested";
       let supabaseConnectionError = null;
+      let supabaseErrorType = null;
+      let supabaseUrlHost = null;
       if (env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY) {
         try {
+          const parsedSupabaseUrl = new URL(env.SUPABASE_URL);
+          supabaseUrlHost = parsedSupabaseUrl.host;
+          if (parsedSupabaseUrl.protocol !== "https:") throw new Error("Supabase URL must use HTTPS");
           await supabaseRequest(env, "dgl_marketing_queue?select=id&limit=1");
           supabaseConnection = "connected";
         } catch (error) {
           supabaseConnection = "failed";
+          supabaseErrorType = error.name || "Error";
           const match = String(error.message || "").match(/Supabase returned (\\d{3})/);
-          supabaseConnectionError = match ? `HTTP ${match[1]}` : "Network or configuration error";
+          supabaseConnectionError = match ? `HTTP ${match[1]}` : String(error.message || "Unknown error").slice(0, 160);
         }
       }
       return json({
@@ -93,6 +99,8 @@ export default {
         },
         supabase_connection: supabaseConnection,
         supabase_connection_error: supabaseConnectionError,
+        supabase_error_type: supabaseErrorType,
+        supabase_url_host: supabaseUrlHost,
         publishing_enabled: false,
         timestamp: new Date().toISOString()
       }, 200, origin);
