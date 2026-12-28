@@ -5,3 +5,4 @@ compatibility_date = "2026-12-28"
 [vars]
 APP_NAME = "Dave Graham Live Marketing Agent"
 TIMEZONE = "America/New_York"
+SUPABASE_URL = "https://slmunjihfwabskjqrofn.supabase.co"
