@@ -46,7 +46,7 @@ async function init(){
 }
 $("send").onclick=async()=>{const email=$("email").value.trim().toLowerCase();if(email!=="davegrahamlive@gmail.com"){say("loginStatus","Use the authorized Dave Graham Live administrator email.");return}
  $("send").disabled=true;say("loginStatus","Sending secure sign-in link…");
- const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:location.href,shouldCreateUser:false}});
+ const {error}=await db.auth.signInWithOtp({email,options:{emailRedirectTo:"https://davegrahamlive.com/song-request-backend/admin.html",shouldCreateUser:false}});
  say("loginStatus",error?error.message:"Check your inbox for the sign-in link.");$("send").disabled=false};
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
 $("refresh").onclick=load;
