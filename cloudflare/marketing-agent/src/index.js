@@ -23,6 +23,31 @@ function authorized(request, env) {
   return Boolean(expected && supplied === `Bearer ${expected}`);
 }
 
+async function supabaseRequest(env, path, options = {}) {
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("Supabase credentials are not configured.");
+  }
+  const response = await fetch(`${env.SUPABASE_URL}/rest/v1/${path}`, {
+    ...options,
+    headers: {
+      "apikey": env.SUPABASE_SERVICE_ROLE_KEY,
+      "authorization": `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "content-type": "application/json",
+      "accept": "application/json",
+      ...(options.headers || {})
+    }
+  });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(`Supabase returned ${response.status}: ${text.slice(0, 500)}`);
+  }
+  return text ? JSON.parse(text) : null;
+}
+
+function cleanString(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -36,7 +61,7 @@ export default {
         status: 204,
         headers: {
           "access-control-allow-origin": origin,
-          "access-control-allow-methods": "GET, OPTIONS",
+          "access-control-allow-methods": "GET, POST, OPTIONS",
           "access-control-allow-headers": "Authorization, Content-Type",
           "access-control-max-age": "86400",
           "vary": "Origin"
@@ -48,7 +73,7 @@ export default {
       return json({
         ok: true,
         service: env.APP_NAME || "Dave Graham Live Marketing Agent",
-        mode: "starter",
+        mode: "queue-api",
         publishing_enabled: false,
         timestamp: new Date().toISOString()
       }, 200, origin);
@@ -64,9 +89,81 @@ export default {
           ok: true,
           supabase_configured: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
           agent_secret_configured: Boolean(env.AGENT_SECRET),
-          publishing_enabled: false,
-          note: "This starter worker is read-only and does not publish content."
+          publishing_enabled: false
         }, 200, origin);
+      }
+
+      if (url.pathname === "/api/queue" && request.method === "GET") {
+        try {
+          const status = cleanString(url.searchParams.get("status"), 40);
+          const allowed = new Set(["draft", "awaiting_approval", "approved", "scheduled", "published", "failed", "archived"]);
+          const filter = status && allowed.has(status) ? `&status=eq.${encodeURIComponent(status)}` : "";
+          const rows = await supabaseRequest(
+            env,
+            `dgl_marketing_queue?select=id,title,caption,platforms,content_type,scheduled_at,timezone,status,campaign,notes,created_at,updated_at&order=created_at.desc&limit=100${filter}`
+          );
+          return json({ ok: true, items: rows || [] }, 200, origin);
+        } catch (error) {
+          return json({ error: "Queue retrieval failed", detail: error.message }, 503, origin);
+        }
+      }
+
+      if (url.pathname === "/api/queue" && request.method === "POST") {
+        let body;
+        try {
+          const raw = await request.text();
+          if (raw.length > 30000) return json({ error: "Request too large" }, 413, origin);
+          body = JSON.parse(raw);
+        } catch {
+          return json({ error: "Invalid JSON body" }, 400, origin);
+        }
+
+        const title = cleanString(body.title, 160);
+        const caption = cleanString(body.caption, 5000);
+        if (!title || !caption) {
+          return json({ error: "Title and caption are required." }, 400, origin);
+        }
+        const platforms = Array.isArray(body.platforms)
+          ? body.platforms.filter(p => ["facebook", "instagram", "tiktok", "youtube", "x"].includes(p)).slice(0, 5)
+          : [];
+        const contentType = ["reel", "short", "image", "text", "video", "story"].includes(body.content_type)
+          ? body.content_type : "text";
+        const row = {
+          title,
+          caption,
+          platforms,
+          content_type: contentType,
+          campaign: cleanString(body.campaign, 120) || null,
+          notes: cleanString(body.notes, 2000) || null,
+          scheduled_at: typeof body.scheduled_at === "string" && !Number.isNaN(Date.parse(body.scheduled_at))
+            ? new Date(body.scheduled_at).toISOString() : null,
+          timezone: "America/New_York",
+          status: "awaiting_approval",
+          approval_requested_at: new Date().toISOString()
+        };
+
+        try {
+          const inserted = await supabaseRequest(env, "dgl_marketing_queue", {
+            method: "POST",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify(row)
+          });
+          const item = inserted && inserted[0];
+          if (item?.id) {
+            await supabaseRequest(env, "dgl_marketing_activity", {
+              method: "POST",
+              headers: { "Prefer": "return=minimal" },
+              body: JSON.stringify({
+                queue_id: item.id,
+                event: "submitted_for_approval",
+                details: { source: "cloudflare_marketing_agent" }
+              })
+            });
+          }
+          return json({ ok: true, item }, 201, origin);
+        } catch (error) {
+          return json({ error: "Queue save failed", detail: error.message }, 503, origin);
+        }
       }
 
       return json({ error: "Not found" }, 404, origin);
@@ -74,7 +171,7 @@ export default {
 
     return json({
       service: env.APP_NAME || "Dave Graham Live Marketing Agent",
-      endpoints: ["/health", "/api/status"],
+      endpoints: ["/health", "/api/status", "/api/queue"],
       publishing_enabled: false
     }, 200, origin);
   }
