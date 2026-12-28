@@ -84,8 +84,8 @@ export default {
         } catch (error) {
           supabaseConnection = "failed";
           supabaseErrorType = error.name || "Error";
-          const match = String(error.message || "").match(/Supabase returned (\\d{3})/);
-          supabaseConnectionError = match ? `HTTP ${match[1]}` : String(error.message || "Unknown error").slice(0, 160);
+          const match = String(error.message || "").match(/Supabase returned ([0-9]{3})/);
+          supabaseConnectionError = match ? `HTTP ${match[1]}` : "Connection check failed";
         }
       }
       return json({
