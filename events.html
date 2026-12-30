@@ -550,9 +550,10 @@
         { title: "Henry LaLiberte Band - Revo Casino, Keene NH", start: "2027-12-04", end: "2027-12-05", location: "Revo Casino, Keene, NH", allDay: true },
         { title: "Hilltop Pizza in Epsom with Dave Ayotte", start: "2027-12-17T19:00:00-05:00", end: "2027-12-17T22:00:00-05:00", location: "Hilltop Pizza, Epsom, NH" },
         { title: "Henry LaLiberte Band - Woodstock Inn, Woodstock NH", start: "2027-12-18T20:30:00-05:00", end: "2027-12-19T00:00:00-05:00", location: "Woodstock Inn, Woodstock, NH" }
-      ];;
+      ];
 
       const toUtcStamp = value => new Date(value).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+      const dateStamp = value => value.replace(/-/g, "");
       const escapeIcs = value => value.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
 
       function calendarFile(show) {
