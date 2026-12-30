@@ -183,6 +183,73 @@
       transform: translateY(-2px);
     }
 
+    .show-save-section {
+      max-width: 1000px;
+      margin: 28px auto 0;
+      padding: 28px 20px 8px;
+      border-top: 1px solid rgba(35,133,232,.25);
+    }
+
+    .show-save-section h2 {
+      color: var(--yellow);
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      margin: 0 0 10px;
+    }
+
+    .show-save-section > p {
+      color: var(--muted);
+      line-height: 1.7;
+      margin: 0 auto 20px;
+      max-width: 720px;
+    }
+
+    .public-show-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+      text-align: left;
+    }
+
+    .public-show {
+      background: var(--panel);
+      border: 1px solid rgba(35,133,232,.35);
+      border-radius: 9px;
+      padding: 15px;
+    }
+
+    .public-show h3 {
+      color: var(--white);
+      font-size: 1.2rem;
+      margin: 0 0 7px;
+    }
+
+    .public-show-date {
+      color: var(--muted);
+      font-size: .88rem;
+      margin-bottom: 12px;
+    }
+
+    .show-calendar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .show-calendar-actions a {
+      display: inline-block;
+      background: var(--blue);
+      color: #fff;
+      border-radius: 5px;
+      padding: 8px 10px;
+      text-decoration: none;
+      font-size: .75rem;
+      font-weight: 800;
+    }
+
+    .show-calendar-actions a:hover {
+      background: #1763b3;
+    }
+
     /* INFORMATION SECTION */
 
     .info-section {
@@ -348,6 +415,12 @@
           OPEN FULL GOOGLE CALENDAR
         </a>
       </div>
+
+      <section class="show-save-section" aria-labelledby="save-shows-heading">
+        <h2 id="save-shows-heading">SAVE A SHOW TO YOUR CALENDAR</h2>
+        <p>Choose a public show below, then add it to Google Calendar, Outlook, or download the calendar file for Apple Calendar.</p>
+        <div id="public-show-list" class="public-show-list" aria-live="polite"></div>
+      </section>
     </section>
 
     <section class="info-section">
@@ -437,6 +510,104 @@
       Dave Graham Live · New Hampshire · © 2026
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const shows = [
+        { title: "Hilltop Pizza with Dave Ayotte", start: "2027-01-01T19:00:00-05:00", end: "2027-01-01T22:00:00-05:00", location: "Hilltop Pizza, Epsom, NH" },
+        { title: "Flannel Tavern", start: "2027-01-03T16:00:00-05:00", end: "2027-01-03T19:00:00-05:00", location: "Flannel Tavern, Chichester, NH" },
+        { title: "Franklin Elks", start: "2027-01-16T18:00:00-05:00", end: "2027-01-16T21:00:00-05:00", location: "Franklin Elks, Franklin, NH" },
+        { title: "Hilltop Pizza with Dave Ayotte", start: "2027-03-12T19:00:00-05:00", end: "2027-03-12T22:00:00-05:00", location: "Hilltop Pizza, Epsom, NH" },
+        { title: "Patrick's Pub", start: "2027-04-17T18:00:00-04:00", end: "2027-04-17T21:00:00-04:00", location: "Patrick's Pub, Gilford, NH" },
+        { title: "Patrick's Pub", start: "2027-05-01T18:00:00-04:00", end: "2027-05-01T21:00:00-04:00", location: "Patrick's Pub, Gilford, NH" },
+        { title: "Back Door Grill", start: "2027-05-21T18:00:00-04:00", end: "2027-05-21T21:00:00-04:00", location: "Back Door Grill, Center Barnstead, NH" },
+        { title: "Back Door Grill", start: "2027-07-23T18:00:00-04:00", end: "2027-07-23T21:00:00-04:00", location: "Back Door Grill, Center Barnstead, NH" },
+        { title: "Patrick's Pub", start: "2027-08-07T19:00:00-04:00", end: "2027-08-07T22:00:00-04:00", location: "Patrick's Pub, Gilford, NH" },
+        { title: "Back Door Grill", start: "2027-09-17T18:00:00-04:00", end: "2027-09-17T21:00:00-04:00", location: "Back Door Grill, Center Barnstead, NH" },
+        { title: "Patrick's Pub", start: "2027-10-16T18:00:00-04:00", end: "2027-10-16T21:00:00-04:00", location: "Patrick's Pub, Gilford, NH" },
+        { title: "Hilltop Pizza with Dave Ayotte", start: "2027-10-29T19:00:00-04:00", end: "2027-10-29T22:00:00-04:00", location: "Hilltop Pizza, Epsom, NH" }
+      ];
+
+      const toUtcStamp = value => new Date(value).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+      const escapeIcs = value => value.replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\n/g, "\\n");
+
+      function calendarFile(show) {
+        const lines = [
+          "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Dave Graham Live//Public Shows//EN",
+          "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+          "UID:" + toUtcStamp(show.start) + "-" + show.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "@davegrahamlive.com",
+          "DTSTAMP:" + toUtcStamp(new Date().toISOString()),
+          "DTSTART:" + toUtcStamp(show.start), "DTEND:" + toUtcStamp(show.end),
+          "SUMMARY:" + escapeIcs("Dave Graham Live - " + show.title),
+          "LOCATION:" + escapeIcs(show.location),
+          "URL:https://davegrahamlive.com/events.html",
+          "END:VEVENT", "END:VCALENDAR"
+        ];
+        return new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+      }
+
+      function googleUrl(show) {
+        const params = new URLSearchParams({
+          action: "TEMPLATE",
+          text: "Dave Graham Live - " + show.title,
+          dates: toUtcStamp(show.start) + "/" + toUtcStamp(show.end),
+          details: "Live music with Dave Graham Live. More details: https://davegrahamlive.com/events.html",
+          location: show.location,
+          ctz: "America/New_York"
+        });
+        return "https://calendar.google.com/calendar/render?" + params.toString();
+      }
+
+      function outlookUrl(show) {
+        const params = new URLSearchParams({
+          path: "/calendar/action/compose",
+          rru: "addevent",
+          subject: "Dave Graham Live - " + show.title,
+          startdt: new Date(show.start).toISOString(),
+          enddt: new Date(show.end).toISOString(),
+          location: show.location,
+          body: "Live music with Dave Graham Live. More details: https://davegrahamlive.com/events.html"
+        });
+        return "https://outlook.live.com/calendar/0/deeplink/compose?" + params.toString();
+      }
+
+      const list = document.getElementById("public-show-list");
+      if (!list) return;
+      shows.forEach(show => {
+        const card = document.createElement("article");
+        card.className = "public-show";
+        const heading = document.createElement("h3");
+        heading.textContent = show.title;
+        const date = document.createElement("div");
+        date.className = "public-show-date";
+        date.textContent = new Date(show.start).toLocaleString("en-US", {
+          timeZone: "America/New_York", weekday: "short", month: "short",
+          day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"
+        }) + " – " + new Date(show.end).toLocaleTimeString("en-US", {
+          timeZone: "America/New_York", hour: "numeric", minute: "2-digit"
+        });
+        const actions = document.createElement("div");
+        actions.className = "show-calendar-actions";
+        const google = document.createElement("a");
+        google.href = googleUrl(show);
+        google.target = "_blank";
+        google.rel = "noopener";
+        google.textContent = "GOOGLE";
+        const outlook = document.createElement("a");
+        outlook.href = outlookUrl(show);
+        outlook.target = "_blank";
+        outlook.rel = "noopener";
+        outlook.textContent = "OUTLOOK";
+        const apple = document.createElement("a");
+        apple.href = URL.createObjectURL(calendarFile(show));
+        apple.download = "dave-graham-live-" + show.start.slice(0, 10) + ".ics";
+        apple.textContent = "APPLE / .ICS";
+        actions.append(google, outlook, apple);
+        card.append(heading, date, actions);
+        list.appendChild(card);
+      });
+    })();
+  </script>
 
   <!-- Metricool tracking -->
   <script>
