@@ -1,3 +1,5 @@
+import { getPublishingCapabilities } from "./publishing.js";
+
 const ALLOWED_ORIGINS = new Set([
   "https://davegrahamlive.com",
   "https://www.davegrahamlive.com",
@@ -109,6 +111,15 @@ export default {
     if (url.pathname.startsWith("/api/")) {
       if (!authorized(request, env)) {
         return json({ error: "Unauthorized" }, 401, origin);
+      }
+
+      if (request.method === "GET" && url.pathname === "/api/publishing/capabilities") {
+        return json({
+          ok: true,
+          publishing: getPublishingCapabilities(env),
+          approval_required: true,
+          automatic_publish_without_approval: false
+        }, 200, origin);
       }
 
       if (request.method === "GET" && url.pathname === "/api/status") {
