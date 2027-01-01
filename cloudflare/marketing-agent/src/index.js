@@ -194,7 +194,7 @@ export default {
             let verifiedMediaUrl = null;
             if (postType !== "text" && !mediaPath) throw new Error("A verified uploaded media file is required for this post type.");
             if (mediaPath) {
-              if (!/^\\d{4}-\\d{2}-\\d{2}\\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes("..")) throw new Error("Invalid media path.");
+              if (!/^\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes("..")) throw new Error("Invalid media path.");
               const encodedPath = mediaPath.split("/").map(encodeURIComponent).join("/");
               const publicUrl = `${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${encodedPath}`;
               const check = await fetch(publicUrl, { method: "HEAD" });
