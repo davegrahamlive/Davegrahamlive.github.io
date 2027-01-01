@@ -92,6 +92,7 @@ export default {
         { name: "get_status", description: "Check DGL Marketing Agent and Supabase connectivity. Does not publish.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
         { name: "create_media_upload_ticket", description: "After the user approves a media post in ChatGPT, create a short-lived, single-file Supabase upload authorization. The caller must upload the actual binary file to upload_url using the specified method and content type, then pass returned media_path and media_url to create_approved_post. Never call before explicit user approval.", inputSchema: { type: "object", properties: { user_approved: { type: "boolean" }, filename: { type: "string" }, content_type: { type: "string", enum: ["video/mp4", "video/quicktime", "video/webm", "image/jpeg", "image/png", "image/webp"] } }, required: ["user_approved", "filename", "content_type"], additionalProperties: false } },
         { name: "create_approved_post", description: "Create a post that has already been explicitly approved by Dave in ChatGPT. Only call after the user approves the complete caption, media, platforms and schedule in the conversation. Creates status approved; does not publish.", inputSchema: { type: "object", properties: { user_approved: { type: "boolean", description: "Must be true only after explicit user approval in ChatGPT." }, title: { type: "string" }, caption: { type: "string" }, platforms: { type: "array", items: { type: "string", enum: ["facebook", "instagram", "tiktok", "youtube", "x"] }, minItems: 1 }, content_type: { type: "string", enum: ["reel", "short", "image", "text", "video", "story"] }, media_path: { type: "string" }, media_url: { type: "string" }, scheduled_at: { type: "string" }, campaign: { type: "string" }, notes: { type: "string" } }, required: ["user_approved", "title", "caption", "platforms"], additionalProperties: false } },
+        { name: "verify_media_upload", description: "Verify that an approved media file has actually arrived in DGL Supabase Storage before creating its post.", inputSchema: { type: "object", properties: { media_path: { type: "string" }, content_type: { type: "string" } }, required: ["media_path", "content_type"], additionalProperties: false } },
         { name: "list_posts", description: "List DGL marketing posts and their current statuses.", inputSchema: { type: "object", properties: { status: { type: "string" } }, additionalProperties: false } },
         { name: "archive_post", description: "Archive an unpublished DGL marketing post. Does not delete publication history or media.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false } }
       ] });
@@ -117,9 +118,24 @@ export default {
             const ticket = JSON.parse(signedBody);
             const relative = ticket.url || ticket.signedURL || ticket.signedUrl;
             if (!relative) throw new Error("Supabase did not return a signed upload URL.");
-            const uploadUrl = new URL(relative, env.SUPABASE_URL).toString();
+            const uploadTarget = new URL(relative, env.SUPABASE_URL);
+            if (ticket.token && !uploadTarget.searchParams.has("token")) uploadTarget.searchParams.set("token", ticket.token);
+            const uploadUrl = uploadTarget.toString();
             const publicUrl = `${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
             data = { bucket: BUCKET, media_path: path, media_url: publicUrl, upload_url: uploadUrl, upload_token: ticket.token || null, method: "PUT", content_type: mime, max_bytes: MAX_MEDIA_BYTES, expires_in_seconds: 7200, note: "Upload the actual file bytes to upload_url with Content-Type set to content_type. Do not create the post until upload succeeds." };
+          } else if (name === "verify_media_upload") {
+            const mediaPath = cleanString(args.media_path, 500);
+            const mime = cleanString(args.content_type, 80).toLowerCase();
+            if (!/^\\d{4}-\\d{2}-\\d{2}\\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes("..")) throw new Error("Invalid media path.");
+            if (!MIME_EXT.has(mime)) throw new Error("Unsupported media type.");
+            const publicUrl = `${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${mediaPath.split("/").map(encodeURIComponent).join("/")}`;
+            const head = await fetch(publicUrl, { method: "HEAD" });
+            if (!head.ok) throw new Error(`Media is not yet available in storage (HTTP ${head.status}).`);
+            const bytes = Number(head.headers.get("content-length") || 0);
+            const storedType = (head.headers.get("content-type") || "").split(";")[0].toLowerCase();
+            if (bytes <= 0 || bytes > MAX_MEDIA_BYTES) throw new Error("Stored media size is empty or exceeds the 50 MiB limit.");
+            if (storedType && storedType !== mime) throw new Error("Stored media type does not match the approved file type.");
+            data = { uploaded: true, bucket: BUCKET, media_path: mediaPath, media_url: publicUrl, bytes, content_type: storedType || mime };
           } else if (name === "get_status") {
             const rows = await supabaseRequest(env, "dgl_marketing_queue?select=id&limit=1");
             data = { connected: true, service: env.APP_NAME || "Dave Graham Live Marketing Agent", media_bucket: BUCKET, max_media_bytes: MAX_MEDIA_BYTES, publishing_enabled: false, note: "Post creation is available after ChatGPT approval. Social publishing is not yet enabled." };
