@@ -80,6 +80,47 @@ export default {
     const auth = await authorized(request, env);
     if (!auth.ok) return json({ error: "Unauthorized" }, 401, origin);
 
+    // Backward-compatible routes for the existing Admin dashboard.
+    if (request.method === "GET" && url.pathname === "/api/status") {
+      return json({ ok: true, supabase_configured: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY), agent_secret_configured: Boolean(env.AGENT_SECRET), publishing_enabled: false }, 200, origin);
+    }
+    if (url.pathname === "/api/queue" && request.method === "GET") {
+      try {
+        const status = cleanString(url.searchParams.get("status"), 40);
+        const allowed = new Set(["draft", "awaiting_approval", "approved", "scheduled", "published", "failed", "archived"]);
+        const filter = status && allowed.has(status) ? `&status=eq.${encodeURIComponent(status)}` : "";
+        const rows = await supabaseRequest(env, `dgl_marketing_queue?select=id,title,caption,platforms,content_type,media_path,media_url,scheduled_at,timezone,status,campaign,notes,created_at,updated_at&order=created_at.desc&limit=100${filter}`);
+        return json({ ok: true, items: rows || [] }, 200, origin);
+      } catch (e) { return json({ error: "Queue retrieval failed.", detail: String(e.message || e).slice(0, 500) }, 503, origin); }
+    }
+    const legacyAction = url.pathname.match(/^\\/api\\/queue\\/([0-9a-f-]{36})\\/(approve|return|archive)$/i);
+    if (legacyAction && request.method === "POST") {
+      const [, id, action] = legacyAction;
+      try {
+        const rows = await supabaseRequest(env, `dgl_marketing_queue?id=eq.${id}&select=id,title,status`);
+        if (!rows?.length) return json({ error: "Queue item not found." }, 404, origin);
+        if (action === "approve" && !auth.userId) return json({ error: "A signed-in administrator must approve queue items." }, 403, origin);
+        const status = action === "approve" ? "approved" : action === "return" ? "draft" : "archived";
+        const updated = await supabaseRequest(env, `dgl_marketing_queue?id=eq.${id}&select=id,title,status,approved_at,approved_by`, { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status, approved_at: action === "approve" ? new Date().toISOString() : null, approved_by: action === "approve" ? auth.userId : null, updated_at: new Date().toISOString() }) });
+        await activity(env, id, action === "approve" ? "approved" : action === "return" ? "returned_to_draft" : "archived", { source: "admin_dashboard", actor: auth.email });
+        return json({ ok: true, item: updated?.[0] }, 200, origin);
+      } catch (e) { return json({ error: "Queue update failed.", detail: String(e.message || e).slice(0, 500) }, 503, origin); }
+    }
+    if (url.pathname === "/api/queue" && request.method === "POST") {
+      let body;
+      try { body = await request.json(); } catch { return json({ error: "Invalid JSON body." }, 400, origin); }
+      const title = cleanString(body.title, 160), caption = cleanString(body.caption, 5000);
+      if (!title || !caption) return json({ error: "Title and caption are required." }, 400, origin);
+      const platforms = Array.isArray(body.platforms) ? body.platforms.filter(p => ["facebook", "instagram", "tiktok", "youtube", "x"].includes(p)).slice(0, 5) : [];
+      const row = { title, caption, platforms, content_type: ["reel", "short", "image", "text", "video", "story"].includes(body.content_type) ? body.content_type : "text", campaign: cleanString(body.campaign, 120) || null, notes: cleanString(body.notes, 2000) || null, scheduled_at: typeof body.scheduled_at === "string" && !Number.isNaN(Date.parse(body.scheduled_at)) ? new Date(body.scheduled_at).toISOString() : null, timezone: "America/New_York", status: "awaiting_approval", approval_requested_at: new Date().toISOString() };
+      try {
+        const inserted = await supabaseRequest(env, "dgl_marketing_queue", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
+        const item = inserted?.[0];
+        if (item?.id) await activity(env, item.id, "submitted_for_approval", { source: "admin_dashboard" });
+        return json({ ok: true, item }, 201, origin);
+      } catch (e) { return json({ error: "Queue save failed.", detail: String(e.message || e).slice(0, 500) }, 503, origin); }
+    }
+
     if (request.method === "POST" && url.pathname === "/api/media") {
       const mime = (request.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
       if (!MIME_EXT.has(mime)) return json({ error: "Unsupported media type.", allowed: [...MIME_EXT.keys()] }, 415, origin);
@@ -104,7 +145,7 @@ export default {
       if (!platforms.length) return json({ error: "Select at least one platform." }, 400, origin);
       const mediaPath = cleanString(body.media_path, 500);
       const mediaUrl = cleanString(body.media_url, 2000);
-      if (mediaPath && !mediaPath.startsWith(new Date().toISOString().slice(0, 4) + "/") && mediaPath.includes("..")) return json({ error: "Invalid media path." }, 400, origin);
+      if (mediaPath && (!/^\\d{4}-\\d{2}-\\d{2}\\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes(".."))) return json({ error: "Invalid media path." }, 400, origin);
       const row = {
         title, caption, platforms, content_type: ["reel", "short", "image", "text", "video", "story"].includes(body.content_type) ? body.content_type : "video",
         media_path: mediaPath || null, media_url: mediaUrl || null, campaign: cleanString(body.campaign, 120) || null,
