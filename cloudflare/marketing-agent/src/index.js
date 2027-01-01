@@ -17,10 +17,26 @@ function json(data, status = 200, origin = "") {
   return new Response(JSON.stringify(data), { status, headers });
 }
 
-function authorized(request, env) {
-  const expected = env.AGENT_SECRET;
+async function authorized(request, env) {
   const supplied = request.headers.get("authorization") || "";
-  return Boolean(expected && supplied === `Bearer ${expected}`);
+  const expected = env.AGENT_SECRET;
+  if (expected && supplied === `Bearer ${expected}`) return { ok: true, userId: null, email: "agent-secret" };
+
+  const origin = request.headers.get("origin") || "";
+  const token = supplied.startsWith("Bearer ") ? supplied.slice(7) : "";
+  if (!token || !ALLOWED_ORIGINS.has(origin) || !env.SUPABASE_ANON_KEY) return { ok: false };
+
+  try {
+    const response = await fetch(`${env.SUPABASE_URL}/auth/v1/user`, {
+      headers: { apikey: env.SUPABASE_ANON_KEY, authorization: `Bearer ${token}` }
+    });
+    if (!response.ok) return { ok: false };
+    const user = await response.json();
+    if ((user.email || "").toLowerCase() !== "davegrahamlive@gmail.com") return { ok: false };
+    return { ok: true, userId: user.id, email: user.email };
+  } catch {
+    return { ok: false };
+  }
 }
 
 async function supabaseRequest(env, path, options = {}) {
@@ -61,7 +77,7 @@ export default {
         status: 204,
         headers: {
           "access-control-allow-origin": origin,
-          "access-control-allow-methods": "GET, POST, OPTIONS",
+          "access-control-allow-methods": "GET, POST, PATCH, OPTIONS",
           "access-control-allow-headers": "Authorization, Content-Type",
           "access-control-max-age": "86400",
           "vary": "Origin"
@@ -107,9 +123,8 @@ export default {
     }
 
     if (url.pathname.startsWith("/api/")) {
-      if (!authorized(request, env)) {
-        return json({ error: "Unauthorized" }, 401, origin);
-      }
+      const auth = await authorized(request, env);
+      if (!auth.ok) return json({ error: "Unauthorized" }, 401, origin);
 
       if (request.method === "GET" && url.pathname === "/api/status") {
         return json({
@@ -132,6 +147,36 @@ export default {
           return json({ ok: true, items: rows || [] }, 200, origin);
         } catch (error) {
           return json({ error: "Queue retrieval failed", detail: error.message }, 503, origin);
+        }
+      }
+
+      const actionMatch = url.pathname.match(/^\/api\/queue\/([0-9a-f-]{36})\/(approve|return|archive)$/i);
+      if (actionMatch && request.method === "POST") {
+        const [, id, action] = actionMatch;
+        const transitions = {
+          approve: { status: "approved", event: "approved", approved_at: new Date().toISOString(), approved_by: auth.userId },
+          return: { status: "draft", event: "returned_to_draft", approved_at: null, approved_by: null },
+          archive: { status: "archived", event: "archived", approved_at: null, approved_by: null }
+        };
+        if (action.toLowerCase() === "approve" && !auth.userId) {
+          return json({ error: "A signed-in administrator must approve queue items." }, 403, origin);
+        }
+        const transition = transitions[action.toLowerCase()];
+        try {
+          const updated = await supabaseRequest(env, `dgl_marketing_queue?id=eq.${encodeURIComponent(id)}&select=id,title,status,approved_at,approved_by`, {
+            method: "PATCH",
+            headers: { "Prefer": "return=representation" },
+            body: JSON.stringify({ status: transition.status, approved_at: transition.approved_at, approved_by: transition.approved_by, updated_at: new Date().toISOString() })
+          });
+          if (!updated?.length) return json({ error: "Queue item not found." }, 404, origin);
+          await supabaseRequest(env, "dgl_marketing_activity", {
+            method: "POST",
+            headers: { "Prefer": "return=minimal" },
+            body: JSON.stringify({ queue_id: id, event: transition.event, details: { source: "admin_dashboard", actor: auth.email } })
+          });
+          return json({ ok: true, item: updated[0] }, 200, origin);
+        } catch (error) {
+          return json({ error: "Queue update failed", detail: error.message }, 503, origin);
         }
       }
 
