@@ -126,7 +126,7 @@ export default {
           } else if (name === "verify_media_upload") {
             const mediaPath = cleanString(args.media_path, 500);
             const mime = cleanString(args.content_type, 80).toLowerCase();
-            if (!/^\\d{4}-\\d{2}-\\d{2}\\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes("..")) throw new Error("Invalid media path.");
+            if (!/^\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes("..")) throw new Error("Invalid media path.");
             if (!MIME_EXT.has(mime)) throw new Error("Unsupported media type.");
             const publicUrl = `${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${mediaPath.split("/").map(encodeURIComponent).join("/")}`;
             const head = await fetch(publicUrl, { method: "HEAD" });
