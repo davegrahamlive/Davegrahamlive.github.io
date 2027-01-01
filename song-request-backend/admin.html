@@ -52,6 +52,29 @@
       <p class="muted">Dashboard sound alerts are disabled. New requests use silent iPad notifications when enabled.</p>
       <div id="requests"><p class="muted">Loading requests…</p></div>
     </section>
+    <section class="panel" id="marketing-panel">
+      <h2>Marketing Queue</h2>
+      <p class="muted">Create content for review, then approve it here. Approval does not publish anything.</p>
+      <div class="grid">
+        <input id="marketing-title" maxlength="160" placeholder="Post title">
+        <select id="marketing-type"><option value="text">Text</option><option value="image">Image</option><option value="reel">Reel</option><option value="short">Short</option><option value="video">Video</option><option value="story">Story</option></select>
+      </div>
+      <p><textarea id="marketing-caption" maxlength="5000" placeholder="Caption / post copy"></textarea></p>
+      <div class="row" style="gap:14px">
+        <label><input type="checkbox" class="marketing-platform" value="facebook" checked> Facebook</label>
+        <label><input type="checkbox" class="marketing-platform" value="instagram"> Instagram</label>
+        <label><input type="checkbox" class="marketing-platform" value="tiktok"> TikTok</label>
+        <label><input type="checkbox" class="marketing-platform" value="youtube"> YouTube</label>
+        <label><input type="checkbox" class="marketing-platform" value="x"> X</label>
+      </div>
+      <div class="grid">
+        <input id="marketing-campaign" maxlength="120" placeholder="Campaign (optional)">
+        <input id="marketing-notes" maxlength="2000" placeholder="Internal notes (optional)">
+      </div>
+      <div class="row"><button id="marketing-submit" type="button">Submit for approval</button><button id="marketing-refresh" type="button" class="secondary">Refresh queue</button></div>
+      <p id="marketing-status" class="status"></p>
+      <div id="marketing-items"><p class="muted">Loading marketing queue…</p></div>
+    </section>
     <section class="panel">
       <h2>Song Catalog</h2>
       <form id="song-form">
@@ -177,7 +200,7 @@ async function start(){
     const test=await api("admin","GET",null,"settings");
     $("login").classList.add("hidden");$("app").classList.remove("hidden");
     $("signed-in").textContent="Signed in as "+(test.user||session.user.email);
-    updateShow(test.showMode);await loadRequests();await loadCatalog();await refreshPushState().catch(e=>message("push-status",e.message));
+    updateShow(test.showMode);await loadRequests();await loadCatalog();await loadMarketing();await refreshPushState().catch(e=>message("push-status",e.message));
     if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(()=>Promise.all([loadRequests(),loadSettings()]).catch(e=>toast(e.message)),15000);
   }catch(e){
     $("login").classList.remove("hidden");$("app").classList.add("hidden");
@@ -270,6 +293,56 @@ $("song-form").addEventListener("submit",async e=>{
   try{await api("admin","POST",{operation:"save-song",song});$("song-form").reset();message("song-status","Song saved.");await loadCatalog();}
   catch(err){message("song-status",err.message);}
 });
+const MARKETING_API = "https://dgl-marketing-agent.davidgraham193.workers.dev/api";
+async function marketingApi(path, options={}) {
+  if (!session?.access_token) throw new Error("Your admin session has expired. Sign in again.");
+  const response = await fetch(MARKETING_API + path, {
+    ...options,
+    headers: { "Content-Type":"application/json", "Authorization":"Bearer "+session.access_token, ...(options.headers||{}) }
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Marketing request failed.");
+  return data;
+}
+async function loadMarketing() {
+  const target=$("marketing-items");
+  try {
+    const data=await marketingApi("/queue");
+    const items=data.items||[];
+    if(!items.length){target.innerHTML='<p class="muted">No marketing items yet.</p>';return;}
+    target.replaceChildren(...items.map(item=>{
+      const card=document.createElement("article");card.className="request";
+      const heading=document.createElement("strong");heading.textContent=item.title+" · "+item.status;
+      const caption=document.createElement("p");caption.textContent=item.caption;
+      const meta=document.createElement("small");meta.className="muted";
+      meta.textContent=(item.platforms||[]).join(", ")+" · "+item.content_type+" · "+new Date(item.created_at).toLocaleString();
+      card.append(heading,caption,meta);
+      const actions=document.createElement("div");actions.className="row";actions.style.marginTop="10px";
+      const addAction=(label,action,klass)=>{
+        const b=document.createElement("button");b.type="button";b.textContent=label;if(klass)b.className=klass;
+        b.addEventListener("click",async()=>{b.disabled=true;try{await marketingApi("/queue/"+item.id+"/"+action,{method:"POST"});message("marketing-status","Queue updated.");await loadMarketing();}catch(e){message("marketing-status",e.message);b.disabled=false;}});
+        actions.append(b);
+      };
+      if(item.status==="awaiting_approval") { addAction("Approve","approve");addAction("Return to Draft","return","secondary");addAction("Archive","archive","danger"); }
+      else if(item.status==="draft") addAction("Submit for Approval","approve");
+      else if(item.status==="approved") { addAction("Return to Draft","return","secondary");addAction("Archive","archive","danger"); }
+      card.append(actions);return card;
+    }));
+  } catch(e) { target.innerHTML="";message("marketing-status","Marketing queue: "+e.message); }
+}
+$("marketing-submit").addEventListener("click",async()=>{
+  const title=$("marketing-title").value.trim(),caption=$("marketing-caption").value.trim();
+  const platforms=[...document.querySelectorAll(".marketing-platform:checked")].map(x=>x.value);
+  if(!title||!caption){message("marketing-status","Enter a title and caption.");return;}
+  if(!platforms.length){message("marketing-status","Choose at least one platform.");return;}
+  const button=$("marketing-submit");button.disabled=true;message("marketing-status","Submitting for approval…");
+  try{
+    await marketingApi("/queue",{method:"POST",body:JSON.stringify({title,caption,platforms,content_type:$("marketing-type").value,campaign:$("marketing-campaign").value,notes:$("marketing-notes").value})});
+    $("marketing-title").value="";$("marketing-caption").value="";$("marketing-campaign").value="";$("marketing-notes").value="";
+    message("marketing-status","Submitted. It is waiting for your approval.");await loadMarketing();
+  }catch(e){message("marketing-status",e.message);}finally{button.disabled=false;}
+});
+$("marketing-refresh").addEventListener("click",loadMarketing);
 $("sign-out").addEventListener("click",async()=>{if(pollTimer)clearInterval(pollTimer);await supabase.auth.signOut();location.reload();});
 supabase.auth.onAuthStateChange(()=>{start();});
 start();
