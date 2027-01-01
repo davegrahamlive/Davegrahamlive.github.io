@@ -76,6 +76,68 @@ export default {
       return json({ ok: true, service: env.APP_NAME || "Dave Graham Live Marketing Agent", mode: "chat-agent-api", supabase_connection: connection, supabase_error: error, supabase_host: host, media_bucket: BUCKET, max_media_bytes: MAX_MEDIA_BYTES, publishing_enabled: false, timestamp: new Date().toISOString() }, 200, origin);
     }
 
+    // ChatGPT MCP endpoint. Calls are authenticated with the existing AGENT_SECRET.
+    if (url.pathname === "/mcp" && request.method === "POST") {
+      const auth = await authorized(request, env);
+      if (!auth.ok || auth.email !== "agent-secret") return json({ error: "Unauthorized" }, 401, origin);
+      let rpc;
+      try { rpc = await request.json(); } catch { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400, origin); }
+      const reply = (result, status = 200) => json({ jsonrpc: "2.0", id: rpc.id ?? null, result }, status, origin);
+      const fail = (code, message) => json({ jsonrpc: "2.0", id: rpc.id ?? null, error: { code, message } }, 200, origin);
+      if (rpc.jsonrpc !== "2.0" || typeof rpc.method !== "string") return fail(-32600, "Invalid Request");
+      if (rpc.method === "notifications/initialized") return new Response(null, { status: 202 });
+      if (rpc.method === "initialize") return reply({ protocolVersion: "2025-03-26", capabilities: { tools: {} }, serverInfo: { name: "dgl-marketing-agent", version: "1.0.0" } });
+      if (rpc.method === "ping") return reply({});
+      if (rpc.method === "tools/list") return reply({ tools: [
+        { name: "get_status", description: "Check DGL Marketing Agent and Supabase connectivity. Does not publish.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+        { name: "create_approved_post", description: "Create a post that has already been explicitly approved by Dave in ChatGPT. Only call after the user approves the complete caption, media, platforms and schedule in the conversation. Creates status approved; does not publish.", inputSchema: { type: "object", properties: { user_approved: { type: "boolean", description: "Must be true only after explicit user approval in ChatGPT." }, title: { type: "string" }, caption: { type: "string" }, platforms: { type: "array", items: { type: "string", enum: ["facebook", "instagram", "tiktok", "youtube", "x"] }, minItems: 1 }, content_type: { type: "string", enum: ["reel", "short", "image", "text", "video", "story"] }, media_path: { type: "string" }, media_url: { type: "string" }, scheduled_at: { type: "string" }, campaign: { type: "string" }, notes: { type: "string" } }, required: ["user_approved", "title", "caption", "platforms"], additionalProperties: false } },
+        { name: "list_posts", description: "List DGL marketing posts and their current statuses.", inputSchema: { type: "object", properties: { status: { type: "string" } }, additionalProperties: false } },
+        { name: "archive_post", description: "Archive an unpublished DGL marketing post. Does not delete publication history or media.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false } }
+      ] });
+      if (rpc.method === "tools/call") {
+        const name = rpc.params?.name;
+        const args = rpc.params?.arguments || {};
+        try {
+          let data;
+          if (name === "get_status") {
+            const rows = await supabaseRequest(env, "dgl_marketing_queue?select=id&limit=1");
+            data = { connected: true, service: env.APP_NAME || "Dave Graham Live Marketing Agent", media_bucket: BUCKET, max_media_bytes: MAX_MEDIA_BYTES, publishing_enabled: false, note: "Post creation is available after ChatGPT approval. Social publishing is not yet enabled." };
+          } else if (name === "create_approved_post") {
+            if (args.user_approved !== true) throw new Error("Explicit ChatGPT approval is required before transfer to the agent.");
+            const title = cleanString(args.title, 160), caption = cleanString(args.caption, 5000);
+            const platforms = Array.isArray(args.platforms) ? [...new Set(args.platforms.filter(p => ["facebook", "instagram", "tiktok", "youtube", "x"].includes(p)))] : [];
+            if (!title || !caption || !platforms.length) throw new Error("Title, caption and at least one supported platform are required.");
+            const mediaPath = cleanString(args.media_path, 500);
+            if (mediaPath && (!/^\\d{4}-\\d{2}-\\d{2}\\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes(".."))) throw new Error("Invalid media path.");
+            const scheduledAt = typeof args.scheduled_at === "string" && !Number.isNaN(Date.parse(args.scheduled_at)) ? new Date(args.scheduled_at).toISOString() : null;
+            const row = { title, caption, platforms, content_type: ["reel", "short", "image", "text", "video", "story"].includes(args.content_type) ? args.content_type : "video", media_path: mediaPath || null, media_url: cleanString(args.media_url, 2000) || null, campaign: cleanString(args.campaign, 120) || null, notes: cleanString(args.notes, 2000) || null, scheduled_at: scheduledAt, timezone: "America/New_York", status: "approved", approved_at: new Date().toISOString(), approved_by: null };
+            const inserted = await supabaseRequest(env, "dgl_marketing_queue", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
+            const item = inserted?.[0];
+            if (item?.id) await activity(env, item.id, "approved_in_chat_and_received_by_agent", { source: "chatgpt", platforms });
+            data = { accepted: true, item, publishing_enabled: false, message: "Approved post received and recorded. It has not been published." };
+          } else if (name === "list_posts") {
+            const status = cleanString(args.status, 40);
+            const allowed = new Set(["draft", "awaiting_approval", "approved", "scheduled", "published", "failed", "archived"]);
+            const filter = status && allowed.has(status) ? "&status=eq." + encodeURIComponent(status) : "";
+            const items = await supabaseRequest(env, "dgl_marketing_queue?select=id,title,caption,platforms,content_type,media_path,media_url,scheduled_at,timezone,status,approved_at,created_at,updated_at,last_error&order=created_at.desc&limit=100" + filter);
+            data = { items: items || [] };
+          } else if (name === "archive_post") {
+            if (!isUuid(args.id)) throw new Error("A valid post id is required.");
+            const rows = await supabaseRequest(env, "dgl_marketing_queue?id=eq." + args.id + "&select=id,title,status");
+            if (!rows?.[0]) throw new Error("Post not found.");
+            if (rows[0].status === "published") throw new Error("Published posts cannot be archived.");
+            const updated = await supabaseRequest(env, "dgl_marketing_queue?id=eq." + args.id + "&select=id,title,status", { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "archived", updated_at: new Date().toISOString() }) });
+            await activity(env, args.id, "archived", { source: "chatgpt_mcp" });
+            data = { item: updated?.[0] };
+          } else { return fail(-32601, "Unknown tool: " + String(name)); }
+          return reply({ content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
+        } catch (e) {
+          return reply({ content: [{ type: "text", text: String(e.message || e) }], isError: true });
+        }
+      }
+      return fail(-32601, "Method not found");
+    }
+
     if (!url.pathname.startsWith("/api/")) return json({ service: env.APP_NAME || "Dave Graham Live Marketing Agent", mode: "chat-agent-api", endpoints: ["/health", "POST /api/media", "POST /api/posts", "GET /api/posts", "POST /api/posts/:id/approve", "POST /api/posts/:id/archive", "POST /api/posts/:id/publish"] }, 200, origin);
     const auth = await authorized(request, env);
     if (!auth.ok) return json({ error: "Unauthorized" }, 401, origin);
