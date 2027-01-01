@@ -90,6 +90,7 @@ export default {
       if (rpc.method === "ping") return reply({});
       if (rpc.method === "tools/list") return reply({ tools: [
         { name: "get_status", description: "Check DGL Marketing Agent and Supabase connectivity. Does not publish.", inputSchema: { type: "object", properties: {}, additionalProperties: false } },
+        { name: "upload_approved_media", description: "Transfer the actual ChatGPT attachment into DGL Supabase Storage. Use only after Dave explicitly approves the complete post in ChatGPT. ChatGPT supplies the file object; the Worker downloads the temporary file and streams it into storage. Returns the verified storage path and URL.", inputSchema: { type: "object", $defs: { OpenAIFile: { type: "object", properties: { download_url: { type: "string" }, file_id: { type: "string" }, mime_type: { type: "string" }, file_name: { type: "string" } }, required: ["download_url", "file_id"], additionalProperties: false } }, properties: { user_approved: { type: "boolean" }, file: { $ref: "#/$defs/OpenAIFile" } }, required: ["user_approved", "file"], additionalProperties: false }, _meta: { "openai/fileParams": ["file"] } },
         { name: "create_media_upload_ticket", description: "After the user approves a media post in ChatGPT, create a short-lived, single-file Supabase upload authorization. The caller must upload the actual binary file to upload_url using the specified method and content type, then pass returned media_path and media_url to create_approved_post. Never call before explicit user approval.", inputSchema: { type: "object", properties: { user_approved: { type: "boolean" }, filename: { type: "string" }, content_type: { type: "string", enum: ["video/mp4", "video/quicktime", "video/webm", "image/jpeg", "image/png", "image/webp"] } }, required: ["user_approved", "filename", "content_type"], additionalProperties: false } },
         { name: "create_approved_post", description: "Create a post that has already been explicitly approved by Dave in ChatGPT. Only call after the user approves the complete caption, media, platforms and schedule in the conversation. Creates status approved; does not publish.", inputSchema: { type: "object", properties: { user_approved: { type: "boolean", description: "Must be true only after explicit user approval in ChatGPT." }, title: { type: "string" }, caption: { type: "string" }, platforms: { type: "array", items: { type: "string", enum: ["facebook", "instagram", "tiktok", "youtube", "x"] }, minItems: 1 }, content_type: { type: "string", enum: ["reel", "short", "image", "text", "video", "story"] }, media_path: { type: "string" }, media_url: { type: "string" }, scheduled_at: { type: "string" }, campaign: { type: "string" }, notes: { type: "string" } }, required: ["user_approved", "title", "caption", "platforms"], additionalProperties: false } },
         { name: "verify_media_upload", description: "Verify that an approved media file has actually arrived in DGL Supabase Storage before creating its post.", inputSchema: { type: "object", properties: { media_path: { type: "string" }, content_type: { type: "string" } }, required: ["media_path", "content_type"], additionalProperties: false } },
@@ -101,7 +102,40 @@ export default {
         const args = rpc.params?.arguments || {};
         try {
           let data;
-          if (name === "create_media_upload_ticket") {
+          if (name === "upload_approved_media") {
+            if (args.user_approved !== true) throw new Error("Explicit ChatGPT approval is required before media transfer.");
+            const file = args.file || {};
+            const downloadUrl = cleanString(file.download_url, 4000);
+            const fileId = cleanString(file.file_id, 200);
+            const mime = cleanString(file.mime_type, 80).toLowerCase();
+            if (!fileId || !downloadUrl || !MIME_EXT.has(mime)) throw new Error("A valid ChatGPT file, download URL and supported media type are required.");
+            const sourceUrl = new URL(downloadUrl);
+            const host = sourceUrl.hostname.toLowerCase();
+            const allowedHost = host === "files.oaiusercontent.com" || host.endsWith(".oaiusercontent.com") || host === "chatgpt.com" || host.endsWith(".chatgpt.com") || host === "openai.com" || host.endsWith(".openai.com");
+            if (sourceUrl.protocol !== "https:" || !allowedHost) throw new Error("The supplied file URL is not an approved ChatGPT file host.");
+            const source = await fetch(sourceUrl.toString(), { method: "GET", redirect: "error" });
+            if (!source.ok || !source.body) throw new Error("ChatGPT could not provide the uploaded file bytes.");
+            const length = Number(source.headers.get("content-length") || 0);
+            if (length > MAX_MEDIA_BYTES) throw new Error("The file exceeds the 50 MiB DGL upload limit.");
+            const upstreamType = (source.headers.get("content-type") || "").split(";")[0].toLowerCase();
+            if (upstreamType && upstreamType !== mime && upstreamType !== "application/octet-stream") throw new Error("The file's actual content type does not match its declared type.");
+            const filename = safeName(file.file_name || "chatgpt-upload");
+            const base = filename.replace(/\.[^.]+$/, "") || "upload";
+            const path = \`\${new Date().toISOString().slice(0, 10)}/\${crypto.randomUUID()}-\${base}.\${MIME_EXT.get(mime)}\`;
+            const stored = await fetch(\`\${env.SUPABASE_URL}/storage/v1/object/\${BUCKET}/\${path}\`, {
+              method: "POST",
+              headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: \`Bearer \${env.SUPABASE_SERVICE_ROLE_KEY}\`, "content-type": mime, "x-upsert": "false" },
+              body: source.body
+            });
+            const storedText = await stored.text();
+            if (!stored.ok) throw new Error(\`Supabase storage upload failed (\${stored.status}): \${storedText.slice(0, 300)}\`);
+            const publicUrl = \`\${env.SUPABASE_URL}/storage/v1/object/public/\${BUCKET}/\${path}\`;
+            const verify = await fetch(publicUrl, { method: "HEAD" });
+            if (!verify.ok) throw new Error("The upload completed but the stored file could not be verified.");
+            const bytes = Number(verify.headers.get("content-length") || length || 0);
+            if (bytes <= 0 || bytes > MAX_MEDIA_BYTES) throw new Error("Stored file size is empty or exceeds the 50 MiB limit.");
+            data = { uploaded: true, verified: true, bucket: BUCKET, media_path: path, media_url: publicUrl, bytes, content_type: mime, file_id: fileId };
+          } else if (name === "create_media_upload_ticket") {
             if (args.user_approved !== true) throw new Error("Explicit ChatGPT approval is required before media transfer.");
             const mime = cleanString(args.content_type, 80).toLowerCase();
             if (!MIME_EXT.has(mime)) throw new Error("Unsupported media type.");
