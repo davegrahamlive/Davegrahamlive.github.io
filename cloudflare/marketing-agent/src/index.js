@@ -121,15 +121,15 @@ export default {
             if (upstreamType && upstreamType !== mime && upstreamType !== "application/octet-stream") throw new Error("The file's actual content type does not match its declared type.");
             const filename = safeName(file.file_name || "chatgpt-upload");
             const base = filename.replace(/\.[^.]+$/, "") || "upload";
-            const path = \`\${new Date().toISOString().slice(0, 10)}/\${crypto.randomUUID()}-\${base}.\${MIME_EXT.get(mime)}\`;
-            const stored = await fetch(\`\${env.SUPABASE_URL}/storage/v1/object/\${BUCKET}/\${path}\`, {
+            const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}-${base}.${MIME_EXT.get(mime)}`;
+            const stored = await fetch(`${env.SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
               method: "POST",
-              headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: \`Bearer \${env.SUPABASE_SERVICE_ROLE_KEY}\`, "content-type": mime, "x-upsert": "false" },
+              headers: { apikey: env.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`, "content-type": mime, "x-upsert": "false" },
               body: source.body
             });
             const storedText = await stored.text();
-            if (!stored.ok) throw new Error(\`Supabase storage upload failed (\${stored.status}): \${storedText.slice(0, 300)}\`);
-            const publicUrl = \`\${env.SUPABASE_URL}/storage/v1/object/public/\${BUCKET}/\${path}\`;
+            if (!stored.ok) throw new Error(`Supabase storage upload failed (${stored.status}): ${storedText.slice(0, 300)}`);
+            const publicUrl = `${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
             const verify = await fetch(publicUrl, { method: "HEAD" });
             if (!verify.ok) throw new Error("The upload completed but the stored file could not be verified.");
             const bytes = Number(verify.headers.get("content-length") || length || 0);
