@@ -93,7 +93,7 @@ export default {
         return json({ ok: true, items: rows || [] }, 200, origin);
       } catch (e) { return json({ error: "Queue retrieval failed.", detail: String(e.message || e).slice(0, 500) }, 503, origin); }
     }
-    const legacyAction = url.pathname.match(/^\\/api\\/queue\\/([0-9a-f-]{36})\\/(approve|return|archive)$/i);
+    const legacyAction = url.pathname.match(/^\/api\/queue\/([0-9a-f-]{36})\/(approve|return|archive)$/i);
     if (legacyAction && request.method === "POST") {
       const [, id, action] = legacyAction;
       try {
@@ -145,7 +145,7 @@ export default {
       if (!platforms.length) return json({ error: "Select at least one platform." }, 400, origin);
       const mediaPath = cleanString(body.media_path, 500);
       const mediaUrl = cleanString(body.media_url, 2000);
-      if (mediaPath && (!/^\\d{4}-\\d{2}-\\d{2}\\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes(".."))) return json({ error: "Invalid media path." }, 400, origin);
+      if (mediaPath && (!/^\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes(".."))) return json({ error: "Invalid media path." }, 400, origin);
       const row = {
         title, caption, platforms, content_type: ["reel", "short", "image", "text", "video", "story"].includes(body.content_type) ? body.content_type : "video",
         media_path: mediaPath || null, media_url: mediaUrl || null, campaign: cleanString(body.campaign, 120) || null,
