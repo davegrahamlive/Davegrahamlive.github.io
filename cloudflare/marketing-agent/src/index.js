@@ -105,7 +105,7 @@ export default {
             const mime = cleanString(args.content_type, 80).toLowerCase();
             if (!MIME_EXT.has(mime)) throw new Error("Unsupported media type.");
             const filename = safeName(args.filename || "upload");
-            const base = filename.replace(/\\.[^.]+$/, "") || "upload";
+            const base = filename.replace(/\.[^.]+$/, "") || "upload";
             const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}-${base}.${MIME_EXT.get(mime)}`;
             const signed = await fetch(`${env.SUPABASE_URL}/storage/v1/object/upload/sign/${BUCKET}/${path}`, {
               method: "POST",
