@@ -159,6 +159,17 @@ export default {
             data = { bucket: BUCKET, media_path: path, media_url: publicUrl, upload_url: uploadUrl, upload_token: ticket.token || null, method: "PUT", content_type: mime, max_bytes: MAX_MEDIA_BYTES, expires_in_seconds: 7200, note: "Upload the actual file bytes to upload_url with Content-Type set to content_type. Do not create the post until upload succeeds." };
           } else if (name === "verify_media_upload") {
             const mediaPath = cleanString(args.media_path, 500);
+            const postType = ["reel", "short", "image", "text", "video", "story"].includes(args.content_type) ? args.content_type : "video";
+            if (postType !== "text" && !mediaPath) throw new Error("A verified uploaded media file is required for this post type.");
+            let verifiedMediaUrl = null;
+            if (mediaPath) {
+              const checkUrl = `${env.SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${mediaPath.split("/").map(encodeURIComponent).join("/")}`;
+              const check = await fetch(checkUrl, { method: "HEAD" });
+              if (!check.ok) throw new Error("The approved media file has not arrived in storage. Upload and verify it before creating the post.");
+              const bytes = Number(check.headers.get("content-length") || 0);
+              if (bytes <= 0 || bytes > MAX_MEDIA_BYTES) throw new Error("The uploaded media is empty or exceeds the 50 MiB limit.");
+              verifiedMediaUrl = checkUrl;
+            }
             const mime = cleanString(args.content_type, 80).toLowerCase();
             if (!/^\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes("..")) throw new Error("Invalid media path.");
             if (!MIME_EXT.has(mime)) throw new Error("Unsupported media type.");
@@ -181,7 +192,7 @@ export default {
             const mediaPath = cleanString(args.media_path, 500);
             if (mediaPath && (!/^\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]+$/.test(mediaPath) || mediaPath.includes(".."))) throw new Error("Invalid media path.");
             const scheduledAt = typeof args.scheduled_at === "string" && !Number.isNaN(Date.parse(args.scheduled_at)) ? new Date(args.scheduled_at).toISOString() : null;
-            const row = { title, caption, platforms, content_type: ["reel", "short", "image", "text", "video", "story"].includes(args.content_type) ? args.content_type : "video", media_path: mediaPath || null, media_url: cleanString(args.media_url, 2000) || null, campaign: cleanString(args.campaign, 120) || null, notes: cleanString(args.notes, 2000) || null, scheduled_at: scheduledAt, timezone: "America/New_York", status: "approved", approved_at: new Date().toISOString(), approved_by: null };
+            const row = { title, caption, platforms, content_type: postType, media_path: mediaPath || null, media_url: verifiedMediaUrl, campaign: cleanString(args.campaign, 120) || null, notes: cleanString(args.notes, 2000) || null, scheduled_at: scheduledAt, timezone: "America/New_York", status: "approved", approved_at: new Date().toISOString(), approved_by: null };
             const inserted = await supabaseRequest(env, "dgl_marketing_queue", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
             const item = inserted?.[0];
             if (item?.id) await activity(env, item.id, "approved_in_chat_and_received_by_agent", { source: "chatgpt", platforms });
