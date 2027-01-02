@@ -621,6 +621,7 @@ let pendingSubmissionKey = null;
 let showModeOpen = false;
 let paymentChoiceRequired = false;
 let successfulSongCount = 0;
+let successfulRequestEmail = "";
 
 function updateSubmitState() {
     const name = $("guest-name").value.trim();
@@ -710,6 +711,7 @@ submitForm.addEventListener("submit", async event => {
         });
         const result = await response.json();
         if (response.status === 402 && !paymentChoiceRequired) {
+            successfulRequestEmail = email;
             paymentChoiceRequired = true;
             $("payment-method-picker").hidden = false;
             $("submit-status").textContent = "You’ve used your 3 free songs for this show. Choose a payment method for the next 3-song block, then submit again. Dave must confirm payment in the Admin dashboard before it can be accepted.";
@@ -718,6 +720,7 @@ submitForm.addEventListener("submit", async event => {
         }
         if (!response.ok || !result.ok) throw new Error(result.error || "Your request could not be submitted.");
         const submittedSongCount = requestCount();
+        successfulRequestEmail = email;
         successfulSongCount += submittedSongCount;
         pendingSubmissionKey = null;
         requestSelections.length = 0;
@@ -755,7 +758,17 @@ submitForm.addEventListener("submit", async event => {
 });
 
 $("guest-name").addEventListener("input", updateSubmitState);
-$("guest-email").addEventListener("input", updateSubmitState);
+$("guest-email").addEventListener("input", () => {
+    const currentEmail = $("guest-email").value.trim().toLowerCase();
+    if (successfulRequestEmail && currentEmail !== successfulRequestEmail) {
+        successfulSongCount = 0;
+        successfulRequestEmail = "";
+        paymentChoiceRequired = false;
+        $("payment-method-picker").hidden = true;
+        $("payment-method").value = "";
+    }
+    updateSubmitState();
+});
 $("payment-method").addEventListener("change", updateSubmitState);
 
 
