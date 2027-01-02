@@ -95,7 +95,10 @@ export default {
         { name: "create_approved_post", description: "Create a post that has already been explicitly approved by Dave in ChatGPT. Only call after the user approves the complete caption, media, platforms and schedule in the conversation. Creates status approved; does not publish.", inputSchema: { type: "object", properties: { user_approved: { type: "boolean", description: "Must be true only after explicit user approval in ChatGPT." }, title: { type: "string" }, caption: { type: "string" }, platforms: { type: "array", items: { type: "string", enum: ["facebook", "instagram", "tiktok", "youtube", "x"] }, minItems: 1 }, content_type: { type: "string", enum: ["reel", "short", "image", "text", "video", "story"] }, media_path: { type: "string" }, media_url: { type: "string" }, scheduled_at: { type: "string" }, campaign: { type: "string" }, notes: { type: "string" } }, required: ["user_approved", "title", "caption", "platforms"], additionalProperties: false } },
         { name: "verify_media_upload", description: "Verify that an approved media file has actually arrived in DGL Supabase Storage before creating its post.", inputSchema: { type: "object", properties: { media_path: { type: "string" }, content_type: { type: "string" } }, required: ["media_path", "content_type"], additionalProperties: false } },
         { name: "list_posts", description: "List DGL marketing posts and their current statuses.", inputSchema: { type: "object", properties: { status: { type: "string" } }, additionalProperties: false } },
-        { name: "archive_post", description: "Archive an unpublished DGL marketing post. Does not delete publication history or media.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false } }
+        { name: "archive_post", description: "Archive an unpublished DGL marketing post. Does not delete publication history or media.", inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false } },
+        { name: "list_prospects", description: "List Dave Graham Live booking prospects. Filter by status or search by business name/city. Default territory is 30-40 miles from Chichester, NH; larger opportunities may be farther away.", inputSchema: { type: "object", properties: { status: { type: "string", enum: ["new","researching","qualified","contacted","replied","follow_up","booked","not_fit","do_not_contact"] }, search: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 100 } }, additionalProperties: false } },
+        { name: "save_prospect", description: "Save a researched and relevant booking prospect to the DGL prospect database. Include source_url for verification and notes explaining the live-music opportunity. Do not invent contact details.", inputSchema: { type: "object", properties: { business_name: { type: "string" }, category: { type: "string" }, contact_name: { type: "string" }, contact_title: { type: "string" }, email: { type: "string" }, phone: { type: "string" }, website: { type: "string" }, address: { type: "string" }, city: { type: "string" }, state: { type: "string" }, postal_code: { type: "string" }, distance_miles: { type: "number" }, source_url: { type: "string" }, source_name: { type: "string" }, notes: { type: "string" }, tags: { type: "array", items: { type: "string" } } }, required: ["business_name","source_url","notes"], additionalProperties: false } },
+        { name: "update_prospect_status", description: "Update a DGL booking prospect's status and follow-up date. Use only after a real status change or user instruction.", inputSchema: { type: "object", properties: { id: { type: "string" }, status: { type: "string", enum: ["new","researching","qualified","contacted","replied","follow_up","booked","not_fit","do_not_contact"] }, notes: { type: "string" }, follow_up_due_at: { type: "string" } }, required: ["id","status"], additionalProperties: false } }
       ] });
       if (rpc.method === "tools/call") {
         const name = rpc.params?.name;
@@ -222,6 +225,60 @@ export default {
             if (rows[0].status === "published") throw new Error("Published posts cannot be archived.");
             const updated = await supabaseRequest(env, "dgl_marketing_queue?id=eq." + args.id + "&select=id,title,status", { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify({ status: "archived", updated_at: new Date().toISOString() }) });
             await activity(env, args.id, "archived", { source: "chatgpt_mcp" });
+            data = { item: updated?.[0] };
+          } else if (name === "list_prospects") {
+            const status = cleanString(args.status, 40);
+            const allowed = new Set(["new","researching","qualified","contacted","replied","follow_up","booked","not_fit","do_not_contact"]);
+            const limit = Math.max(1, Math.min(100, Number(args.limit) || 50));
+            const filters = ["select=id,business_name,category,contact_name,contact_title,email,phone,website,address,city,state,postal_code,distance_miles,source_url,source_name,status,last_contacted_at,follow_up_due_at,notes,tags,created_at,updated_at", "order=created_at.desc", "limit=" + limit];
+            if (status && allowed.has(status)) filters.push("status=eq." + encodeURIComponent(status));
+            const search = cleanString(args.search, 160);
+            if (search) filters.push("or=(" + ["business_name","city","category"].map(k => k + ".ilike.*" + encodeURIComponent(search) + "*").join(",") + ")");
+            const items = await supabaseRequest(env, "dgl_marketing_prospects?" + filters.join("&"));
+            data = { items: items || [], default_radius_miles: "30-40", expansion: "larger opportunities may be farther away" };
+          } else if (name === "save_prospect") {
+            const businessName = cleanString(args.business_name, 180);
+            const sourceUrl = cleanString(args.source_url, 2000);
+            const notes = cleanString(args.notes, 3000);
+            if (!businessName || !sourceUrl || !notes) throw new Error("Business name, source URL and opportunity notes are required.");
+            let parsedSource;
+            try { parsedSource = new URL(sourceUrl); } catch { throw new Error("A valid source URL is required."); }
+            if (parsedSource.protocol !== "https:" && parsedSource.protocol !== "http:") throw new Error("Source URL must use HTTP or HTTPS.");
+            const website = cleanString(args.website, 2000) || null;
+            const duplicateQuery = website
+              ? "dgl_marketing_prospects?website=eq." + encodeURIComponent(website) + "&select=id,business_name,status&limit=1"
+              : "dgl_marketing_prospects?business_name=ilike." + encodeURIComponent(businessName) + "&city=eq." + encodeURIComponent(cleanString(args.city, 120)) + "&select=id,business_name,status&limit=1";
+            const existing = await supabaseRequest(env, duplicateQuery);
+            if (existing?.[0]) { data = { saved: false, duplicate: true, existing: existing[0] }; }
+            else {
+              const row = {
+                business_name: businessName, category: cleanString(args.category, 80) || "venue",
+                contact_name: cleanString(args.contact_name, 160) || null, contact_title: cleanString(args.contact_title, 160) || null,
+                email: cleanString(args.email, 254) || null, phone: cleanString(args.phone, 80) || null,
+                website, address: cleanString(args.address, 300) || null, city: cleanString(args.city, 120) || null,
+                state: cleanString(args.state, 80) || null, postal_code: cleanString(args.postal_code, 20) || null,
+                distance_miles: Number.isFinite(Number(args.distance_miles)) ? Number(args.distance_miles) : null,
+                source_url: sourceUrl, source_name: cleanString(args.source_name, 160) || null,
+                notes, tags: Array.isArray(args.tags) ? args.tags.filter(x => typeof x === "string").slice(0, 20).map(x => x.slice(0, 50)) : [],
+                status: "new", metadata: { default_territory: "30-40 miles from Chichester, NH", expansion_allowed_for: "larger opportunities" }
+              };
+              const inserted = await supabaseRequest(env, "dgl_marketing_prospects", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify(row) });
+              const item = inserted?.[0];
+              if (item?.id) await supabaseRequest(env, "dgl_marketing_prospect_activity", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ prospect_id: item.id, event: "prospect_added", details: { source: "chatgpt_marketing_agent" } }) });
+              data = { saved: true, item };
+            }
+          } else if (name === "update_prospect_status") {
+            if (!isUuid(args.id)) throw new Error("A valid prospect id is required.");
+            const allowed = new Set(["new","researching","qualified","contacted","replied","follow_up","booked","not_fit","do_not_contact"]);
+            if (!allowed.has(args.status)) throw new Error("Unsupported prospect status.");
+            const rows = await supabaseRequest(env, "dgl_marketing_prospects?id=eq." + args.id + "&select=id,business_name,status");
+            if (!rows?.[0]) throw new Error("Prospect not found.");
+            const patch = { status: args.status, updated_at: new Date().toISOString() };
+            if (typeof args.notes === "string") patch.notes = cleanString(args.notes, 3000);
+            if (typeof args.follow_up_due_at === "string" && !Number.isNaN(Date.parse(args.follow_up_due_at))) patch.follow_up_due_at = new Date(args.follow_up_due_at).toISOString();
+            if (args.status === "contacted") patch.last_contacted_at = new Date().toISOString();
+            const updated = await supabaseRequest(env, "dgl_marketing_prospects?id=eq." + args.id + "&select=id,business_name,status,follow_up_due_at,last_contacted_at,notes", { method: "PATCH", headers: { Prefer: "return=representation" }, body: JSON.stringify(patch) });
+            await supabaseRequest(env, "dgl_marketing_prospect_activity", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ prospect_id: args.id, event: "status_updated", details: { status: args.status } }) });
             data = { item: updated?.[0] };
           } else { return fail(-32601, "Unknown tool: " + String(name)); }
           return reply({ content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data });
