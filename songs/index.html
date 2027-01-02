@@ -283,6 +283,8 @@ td {
 .request-checkout .rule { margin: 10px 0; padding: 10px 12px; background: #090e17; border-left: 3px solid var(--yellow); color: var(--muted); font-size: 12px; }
 .payment-choice-copy { margin: 4px 0; color: var(--white); font-size: 13px; font-weight: 700; }
 #optional-support a { color: #8fc6ff; font-weight: 700; text-underline-offset: 3px; }
+#optional-support .venmo-profile-link { display: inline-flex; align-items: center; gap: 10px; }
+#optional-support .venmo-logo { display: block; width: 58px; height: auto; }
 .request-checkout .submit-placeholder { opacity: .55; cursor: not-allowed; }
 
 .request-intro { margin: 24px 0 12px; color: var(--muted); font-size: 14px; }
@@ -468,7 +470,7 @@ td {
             <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
             <div class="rule" id="request-rule">3 songs free! Want up to 3 more?</div>
             <div class="rule" id="optional-support">
-                <a href="https://venmo.com/u/singingmailman" target="_blank" rel="noopener noreferrer">@singingmailman</a>
+                <a class="venmo-profile-link" href="https://venmo.com/u/singingmailman" target="_blank" rel="noopener noreferrer"><img class="venmo-logo" src="https://upload.wikimedia.org/wikipedia/commons/4/45/Venmo_Logo.svg" alt="Venmo"><span>@singingmailman</span></a>
             </div>
             <div id="payment-method-picker" hidden>
                 <p class="payment-choice-copy">3 songs free! Want up to 3 more?</p>
