@@ -341,7 +341,9 @@ td {
 .song-details-actions button.primary { border-color: var(--yellow); background: var(--yellow); color: #090b10; }
 .song-details-actions button:disabled { opacity: .45; cursor: not-allowed; }
 .song-details-actions button:hover:not(:disabled) { filter: brightness(1.15); }
-.song-details-close { display: block; margin: 14px 0 0 auto; padding: 5px 0; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.song-details-navigation { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.song-details-close { display: inline-block; margin: 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; background: #0d1521; color: var(--muted); font: inherit; font-size: 11px; line-height: 1.25; text-decoration: none; cursor: pointer; }
+.song-details-close:hover { border-color: var(--blue); color: var(--white); background: #10243a; }
 @media (max-width: 480px) { .song-details-content { padding: 19px; } .song-details-meta { grid-template-columns: 1fr; } .song-details-actions { flex-direction: column; } }
 
 /* Mobile layout */
@@ -577,8 +579,10 @@ td {
             <button type="button" class="primary" id="song-add-and-request">Add to Request</button>
             <button type="button" id="song-add-and-continue">Add &amp; Continue Shopping</button>
         </div>
-        <button type="button" class="song-details-close" id="song-return-to-list">Return to List</button>
-        <button type="button" class="song-details-close" id="song-return-to-cart">Return to Top to Submit Requests</button>
+        <div class="song-details-navigation">
+            <button type="button" class="song-details-close" id="song-return-to-list">Return to List</button>
+            <button type="button" class="song-details-close" id="song-return-to-cart">Return to Top to Submit Requests</button>
+        </div>
     </div>
 </dialog>
 <div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center">
