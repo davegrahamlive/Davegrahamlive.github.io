@@ -621,6 +621,7 @@ let pendingSubmissionKey = null;
 let showModeOpen = false;
 let paymentChoiceRequired = false;
 let successfulSongCount = 0;
+let unlockedSongLimit = 3;
 let successfulRequestEmail = "";
 
 function updateSubmitState() {
@@ -712,6 +713,7 @@ submitForm.addEventListener("submit", async event => {
         const result = await response.json();
         if (response.status === 402 && !paymentChoiceRequired) {
             successfulRequestEmail = email;
+            successfulSongCount = Math.max(successfulSongCount, unlockedSongLimit + 1 - requestCount());
             paymentChoiceRequired = true;
             $("payment-method-picker").hidden = false;
             $("submit-status").textContent = "You’ve used your 3 free songs for this show. Choose a payment method for the next 3-song block, then submit again. Dave must confirm payment in the Admin dashboard before it can be accepted.";
@@ -722,12 +724,15 @@ submitForm.addEventListener("submit", async event => {
         const submittedSongCount = requestCount();
         successfulRequestEmail = email;
         successfulSongCount += submittedSongCount;
+        if (result.paymentStatus !== "pending" && successfulSongCount > unlockedSongLimit) {
+            unlockedSongLimit = Math.ceil(successfulSongCount / 3) * 3;
+        }
         pendingSubmissionKey = null;
         requestSelections.length = 0;
         writeInRequest = "";
         $("write-in-song").value = "";
         $("write-in-status").textContent = "";
-        paymentChoiceRequired = successfulSongCount >= 3 && result.paymentStatus !== "pending";
+        paymentChoiceRequired = successfulSongCount >= unlockedSongLimit && result.paymentStatus !== "pending";
         submitForm.reset();
         $("payment-method-picker").hidden = !paymentChoiceRequired;
         $("payment-method").value = "";
@@ -762,6 +767,7 @@ $("guest-email").addEventListener("input", () => {
     const currentEmail = $("guest-email").value.trim().toLowerCase();
     if (successfulRequestEmail && currentEmail !== successfulRequestEmail) {
         successfulSongCount = 0;
+        unlockedSongLimit = 3;
         successfulRequestEmail = "";
         paymentChoiceRequired = false;
         $("payment-method-picker").hidden = true;
