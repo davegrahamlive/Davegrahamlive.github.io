@@ -281,6 +281,8 @@ td {
 .request-checkout .choice { display: flex; align-items: flex-start; gap: 9px; margin: 9px 0; color: var(--muted); font-size: 13px; }
 .request-checkout .choice input { width: auto; margin-top: 4px; }
 .request-checkout .rule { margin: 10px 0; padding: 10px 12px; background: #090e17; border-left: 3px solid var(--yellow); color: var(--muted); font-size: 12px; }
+.payment-choice-copy { margin: 4px 0; color: var(--white); font-size: 13px; font-weight: 700; }
+#optional-support a { color: #8fc6ff; font-weight: 700; text-underline-offset: 3px; }
 .request-checkout .submit-placeholder { opacity: .55; cursor: not-allowed; }
 
 .request-intro { margin: 24px 0 12px; color: var(--muted); font-size: 14px; }
@@ -452,7 +454,7 @@ td {
     <section class="request-cart" id="request-cart" aria-live="polite">
         <p id="request-availability" class="request-note" role="status">Song requests are currently closed. Please check back during a live show.</p>
         <h2>Your Song Requests <span id="request-total">(0)</span></h2>
-        <p>Submit up to 3 songs at a time. Each person gets 3 songs per show; use the same email for every request. After that, each $20 payment unlocks 3 more songs. Dave confirms payments and decides which songs to perform. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded.</p>
+        <p>Your first 3 songs are free. Use the same email for every request. After that, each additional block of 3 songs is $20. Dave confirms payments and decides which songs to perform. Your email is kept only if you check the newsletter box below; otherwise it is used to process your request and then discarded.</p>
         <ul id="request-list"><li>No songs selected yet.</li></ul>
         <div class="request-actions">
             <button type="button" id="clear-requests" disabled>Clear selections</button>
@@ -462,15 +464,21 @@ td {
             <input id="guest-name" type="text" maxlength="40" autocomplete="given-name" placeholder="Enter your first name" required>
             <label for="guest-email">Email address</label>
             <input id="guest-email" type="email" maxlength="254" autocomplete="email" placeholder="Enter your email address" required>
-            <div class="rule" id="request-rule">3 songs per person per show. Each additional block of 3 costs $20.</div>
+            <div class="rule" id="request-rule">3 songs free! Want up to 3 more?</div>
+            <div class="rule" id="optional-support">
+                Want to support the show? <a href="https://venmo.com/u/singingmailman" target="_blank" rel="noopener noreferrer">Send an optional Venmo contribution of any amount</a>. No minimum, and it is not required to request your first 3 songs.
+            </div>
             <div id="payment-method-picker" hidden>
-                <label for="payment-method">Choose how you’ll pay for the additional 3-song block</label>
+                <p class="payment-choice-copy">3 songs free! Want up to 3 more?</p>
+                <p class="payment-choice-copy">The next block of 3 is $20 please.</p>
+                <p class="payment-choice-copy">Choose how you pay.</p>
+                <label for="payment-method">Payment method</label>
                 <select id="payment-method">
                     <option value="">Choose a payment method</option>
                     <option value="venmo">Venmo</option>
                     <option value="cash">Cash in Dave’s tip bucket</option>
                 </select>
-                <p class="request-note">This $20 block will stay pending until Dave confirms payment in the Admin dashboard. For Venmo, include the request code shown after submission in the payment note. For the tip bucket, give Dave that code after adding the cash.</p>
+                <p class="request-note">This $20 block stays pending until Dave confirms payment in the Admin dashboard. For Venmo, include the request code shown after submission in the payment note. For the tip bucket, give Dave that code after adding the cash.</p>
             </div>
             <p class="rule" id="payment-due" role="status" aria-live="polite" hidden></p>
             <p class="request-note" id="venmo-payment-link" hidden>Pay Dave on Venmo: <a href="https://venmo.com/u/singingmailman" target="_blank" rel="noopener noreferrer">@singingmailman</a>. Add the request code above to the payment note.</p>
@@ -568,6 +576,7 @@ td {
             <button type="button" id="song-add-and-continue">Add &amp; Continue Shopping</button>
         </div>
         <button type="button" class="song-details-close" id="song-return-to-list">Return to List</button>
+        <button type="button" class="song-details-close" id="song-return-to-cart">Return to Top to Submit Requests</button>
     </div>
 </dialog>
 <div style="max-width:1150px;margin:0 auto;padding:0 22px 24px;text-align:center">
@@ -611,6 +620,7 @@ let submissionPending = false;
 let pendingSubmissionKey = null;
 let showModeOpen = false;
 let paymentChoiceRequired = false;
+let successfulSongCount = 0;
 
 function updateSubmitState() {
     const name = $("guest-name").value.trim();
@@ -619,7 +629,8 @@ function updateSubmitState() {
     const count = requestCount();
     const validEmail = email.length > 0 && emailInput.checkValidity();
     const allowed = showModeOpen && count > 0 && count <= 3 &&
-        name.length > 0 && validEmail;
+        name.length > 0 && validEmail &&
+        (!paymentChoiceRequired || Boolean($("payment-method").value));
     submitButton.disabled = !REQUEST_ENDPOINT || !allowed || submissionPending;
 
     if (!allowed) {
@@ -706,14 +717,16 @@ submitForm.addEventListener("submit", async event => {
             return;
         }
         if (!response.ok || !result.ok) throw new Error(result.error || "Your request could not be submitted.");
+        const submittedSongCount = requestCount();
+        successfulSongCount += submittedSongCount;
         pendingSubmissionKey = null;
         requestSelections.length = 0;
         writeInRequest = "";
         $("write-in-song").value = "";
         $("write-in-status").textContent = "";
-        paymentChoiceRequired = false;
+        paymentChoiceRequired = successfulSongCount >= 3 && result.paymentStatus !== "pending";
         submitForm.reset();
-        $("payment-method-picker").hidden = true;
+        $("payment-method-picker").hidden = !paymentChoiceRequired;
         $("payment-method").value = "";
         const amountDue = Number(result.amountDue || 0);
         const paymentNotice = $("payment-due");
@@ -728,6 +741,9 @@ submitForm.addEventListener("submit", async event => {
         }
         $("submit-status").textContent = result.message ||
             "Request received. Dave decides whether and when to play each song.";
+        if (amountDue > 0) {
+            $("payment-method-picker").hidden = true;
+        }
         updateRequestCart();
         render();
     } catch (error) {
@@ -854,6 +870,11 @@ function addPopupSong(continueShopping) {
 $("song-add-and-request").addEventListener("click", () => addPopupSong(false));
 $("song-add-and-continue").addEventListener("click", () => addPopupSong(true));
 $("song-return-to-list").addEventListener("click", closeSongDetails);
+$("song-return-to-cart").addEventListener("click", () => {
+    closeSongDetails();
+    $("request-cart").scrollIntoView({ behavior: "smooth", block: "start" });
+    $("guest-name").focus({ preventScroll: true });
+});
 songDetailsDialog.addEventListener("click", event => {
     if (event.target === songDetailsDialog) closeSongDetails();
 });
